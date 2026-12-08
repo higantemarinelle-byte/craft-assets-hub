@@ -4,7 +4,7 @@
 - Events content is a new `events` part of the theme, edited in Craft Studio through the existing save draft and publish flow. Code holds the defaults (the mockup's copy), so this draft shows the full site with no data written.
 - Layout, sections, copy and style follow the approved mockup, with the styled collage hero (`.hero2`). The yellow review bar is left out.
 - The quote form gains optional Pick & Press items (with sizes and quantity) and photo booth prints.
-- Unchanged from the first plan: header links and "Request a quote" button in code, cart button only when the cart has items, no search icon, CTA band above the Studio footer, all existing addresses kept, admin Event Quotes list and detail, Lato added to the font list, sitemap, privacy page, no prices and nothing invented.
+- Unchanged: header in code, cart button only when the cart has items, no search icon, CTA band above the Studio footer, existing addresses kept, admin Event Quotes, Lato in the font list, sitemap, privacy page (mockup wording plus the site's cookie-free visit statistics), no prices, nothing invented.
 
 ## Pages (as in the mockup)
 Home, /pick-and-press (with `#how`), /photo-booth (icon and text only, no images), /packages, /quote, /quote/thanks, /print-services, /gallery, /privacy, and /about (only its page title and description change in code).
@@ -16,7 +16,7 @@ Home, /pick-and-press (with `#how`), /photo-booth (icon and text only, no images
 - The thanks page and the admin detail page list the chosen items, sizes, quantities and prints.
 
 ## How the server checks these lists (recommendation: shape and limits only)
-The lists are now editable, so checking a request against the published lists would reject a real customer whenever the owner edits a list while that customer has the form open, and a lost request costs more than an odd label. So the server checks shape and size only: up to 20 items; item name up to 80 characters; up to 20 sizes of up to 40 characters each; quantity a whole number from 1 to 100000; detail up to 200 characters; up to 10 prints of up to 80 characters each; service and package up to 80 characters. The text is saved as submitted and shown as plain text in admin. The form itself only offers the published options.
+Checking against the published lists would reject a real customer whenever the owner edits a list while that customer has the form open. So the server checks shape and size only: up to 20 items; item name up to 80 characters; up to 20 sizes of up to 40 characters each; quantity a whole number from 1 to 100000; detail up to 200 characters; up to 10 prints of up to 80 characters each; service and package up to 80 characters. The text is saved as submitted and shown as plain text in admin. The form itself only offers the published options.
 
 ## Craft Studio: new "Events site" editor
 Opened from the Storefront editor group; uses the same draft, Save draft and Publish buttons as the other builders, so version snapshots and rollback cover it. Tabs:

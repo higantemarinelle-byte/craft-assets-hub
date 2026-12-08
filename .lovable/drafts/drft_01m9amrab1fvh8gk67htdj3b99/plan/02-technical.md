@@ -5,11 +5,10 @@
 - `src/lib/storefront/tokens.validation.ts`: `eventsSchema` in `validateThemeDraft`, run only when `events` is present. Limits: short text 120, body text 600, 12 packages per service with 12 inclusions each, 30 FAQs, 12 print cards, 20 event types, 20 items with 20 sizes each, 10 print options, 60 gallery photos, 3 collage photos; asset IDs must be uuids.
 - `src/lib/storefront/asset-usage.ts`: gallery and collage asset IDs are reported so the asset library shows them as in use.
 - `src/lib/storefront/events.ts`: `useEventsContent()` reads the published theme's `events` (already merged with defaults) and resolves photos: asset library ID first, bundled photo otherwise.
-- No server function writes `theme_settings` or `theme_versions` except the existing owner-triggered save, publish and revert.
 
 ### New files
 - `src/assets/events/*.asset.json`: 10 photos in three widths (resized originals only) plus a 1200x630 crop of photo 01 for link previews.
-- `src/components/site/events/`: `HeroCollage.tsx` (soft brand shapes behind the photos, clear of the text), `EventPhoto.tsx` (srcset, sizes, lazy below the fold), `ServiceCards.tsx`, `Steps.tsx`, `PackageCard.tsx`, `FaqList.tsx`, `CtaBand.tsx`, `QuoteForm.tsx`, `ItemPicker.tsx`, `ChipGroup.tsx`.
+- `src/components/site/events/`: hero collage (soft brand shapes behind the photos, clear of the text), responsive photo, service cards, steps, package card, FAQ list, CTA band, quote form, item picker, chip group. Token classes only.
 - Routes: `pick-and-press.tsx`, `photo-booth.tsx`, `packages.tsx`, `quote.index.tsx`, `quote.thanks.tsx` (noindex), `print-services.tsx`, `gallery.tsx`, `privacy.tsx`.
 - `src/lib/event-quotes/`: `event-quotes.schema.ts`, `event-quotes.server.ts` (service client, staff check, insert/list/update, marked no-op `notifyOwnerOfEventQuote()`), `event-quotes.functions.ts`, `event-quotes.schema.test.ts`.
 - `src/lib/theme.events.test.ts`: missing `events` gives defaults; partial `events` keeps saved fields and fills the rest; over-limit lists are rejected.
@@ -17,9 +16,6 @@
 
 ### Changed files
 `Header.tsx`, `__root.tsx` (default title, description, share image, CTA band), `index.tsx` (new homepage), `about.tsx` (title and description only), `fonts.ts` (Lato 400/700/900), `craft-studio.ts` (Events site link), `NavigationBuilder.tsx` and `ContentEditors.tsx` (notices), `portal-admin/route.tsx` (sidebar), `sitemap[.]xml.ts`, `AGENTS.md`.
-
-### Styling
-Token classes only (ink, magenta, cyan, yellow, cream) with opacity for the soft shapes and gradient; rounded cards and ink bands as in the mockup.
 
 ### Final migration (run from the main project after the owner approves; not attempted here)
 ```sql
@@ -73,4 +69,4 @@ CREATE TRIGGER trg_assign_event_quote_reference
 CREATE INDEX event_quote_requests_status_idx
   ON public.event_quote_requests (status, created_at DESC);
 ```
-The number keeps counting across years rather than restarting each January.
+The number keeps counting across years.
