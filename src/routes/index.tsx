@@ -69,10 +69,10 @@ function Home() {
               View gallery
             </Link>
           </div>
-          <ul className="mt-5 flex list-none snap-x snap-mandatory gap-3.5 overflow-x-auto p-0 pb-2" tabIndex={0} aria-label="Photos from a recent event">
+          <ul className="mt-5 flex list-none snap-x snap-mandatory gap-3.5 overflow-x-auto p-0 [scrollbar-width:none] lg:grid lg:snap-none lg:grid-cols-[4fr_9fr_4fr_9fr_9fr] lg:items-start lg:overflow-visible [&::-webkit-scrollbar]:hidden" tabIndex={0} aria-label="Photos from a recent event">
             {STRIP_BUNDLED.map((p) => (
-              <li key={p.id} className="shrink-0 snap-start">
-                <EventPhoto bundled={p.id} alt={p.alt} sizes="390px" className="h-[190px] w-auto rounded-2xl sm:h-[260px]" />
+              <li key={p.id} className="shrink-0 snap-start lg:min-w-0">
+                <EventPhoto bundled={p.id} alt={p.alt} sizes="390px" className="h-[190px] w-auto rounded-2xl sm:h-[260px] lg:h-auto lg:w-full" />
               </li>
             ))}
           </ul>

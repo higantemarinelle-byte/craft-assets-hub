@@ -27,10 +27,12 @@ import {
   moreLinkClass,
 } from "./ui";
 
+// Stacking: the bottom photo sits lowest and the right photo highest, so a
+// photo only ever overlaps another photo's picture, never its caption.
 const COLLAGE_POS = [
-  "left-[2%] top-[4%] h-[56%] w-[64%] -rotate-[5deg]",
-  "right-0 top-[22%] z-[2] h-[52%] w-[46%] rotate-[4deg]",
-  "bottom-0 left-[16%] z-[3] h-[40%] w-[50%] rotate-[2deg]",
+  "left-0 top-[4%] z-[2] h-[54%] w-[60%] -rotate-[5deg]",
+  "right-0 top-[20%] z-[3] h-[50%] w-[44%] rotate-[4deg]",
+  "bottom-0 left-[14%] z-[1] h-[41%] w-[48%] rotate-[2deg]",
 ] as const;
 
 /** Styled collage hero: text left, three tilted photos right, soft brand

@@ -26,7 +26,7 @@ export function Footer() {
     gridCols >= 4 ? "md:grid-cols-4" : gridCols === 3 ? "md:grid-cols-3" : gridCols === 2 ? "md:grid-cols-2" : "";
 
   return (
-    <footer className="mt-24 border-t-2 border-ink bg-ink text-cream">
+    <footer className="border-t-2 border-ink bg-ink text-cream">
       <div className={`mx-auto grid max-w-7xl gap-10 px-4 py-14 md:px-6 ${gridClass}`}>
         <div>
           {f.logoAssetId || f.logoUrl ? (
