@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AttachmentUpload } from "@/components/site/AttachmentUpload";
+import { cartUploadSummary } from "@/lib/project-uploads";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Project Cart — Craft & Cling" }, { name: "robots", content: "noindex" }] }),
@@ -24,8 +25,9 @@ type ProjectInfo = {
 
 const emptyInfo: ProjectInfo = { projectName: "", businessName: "", completionDate: "", generalNotes: "" };
 
-const ARTWORK_ACCEPT = ".png,.jpg,.jpeg,.pdf,.ai,.psd,.svg,image/*,application/pdf,application/postscript";
-const ARTWORK_HELPER = "Accepted: PNG, JPG, PDF, AI, PSD, SVG · Max 25MB. Don't worry if your artwork isn't perfect — we'll review it and reach out with any suggestions before printing.";
+const ARTWORK_ACCEPT = ".png,.jpg,.jpeg,.webp,.svg,.pdf,.ai,.psd";
+const REFERENCE_ACCEPT = ".png,.jpg,.jpeg,.webp,.svg";
+const ARTWORK_HELPER = "Accepted: PNG, JPG, WEBP, SVG, PDF, AI, PSD · Max 25MB. Don't worry if your artwork isn't perfect — we'll review it and reach out with any suggestions before printing.";
 
 function Cart() {
   const { items, setQty, remove, updateItem } = useCart();
@@ -57,6 +59,8 @@ function Cart() {
   const totalItems = items.length;
   const totalQty = items.reduce((s, i) => s + i.quantity, 0);
   const artworkCount = items.filter((i) => i.artwork).length;
+  const uploads = cartUploadSummary(items);
+  const uploadsBlocked = uploads.uploading > 0 || uploads.failed > 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:px-6">
@@ -100,7 +104,7 @@ function Cart() {
               />
               <AttachmentUpload
                 label="Reference image"
-                accept="image/*"
+                accept={REFERENCE_ACCEPT}
                 value={item.reference}
                 onChange={(a) => updateItem(item.variantId, { reference: a })}
                 helper="Optional — a photo or mockup showing placement or style you like."
@@ -113,6 +117,7 @@ function Cart() {
                 value={item.notes ?? ""}
                 onChange={(e) => updateItem(item.variantId, { notes: e.target.value })}
                 placeholder="e.g. Front logo should be exactly 4 inches wide, centered."
+                maxLength={2000}
                 className="mt-2 min-h-20 border-2 border-ink"
               />
             </div>
@@ -150,6 +155,7 @@ function Cart() {
             value={info.generalNotes}
             onChange={(e) => setInfo({ ...info, generalNotes: e.target.value })}
             placeholder="e.g. Need before July 30. Please match the blue from our company logo."
+            maxLength={2000}
             className="mt-2 min-h-28 border-2 border-ink"
           />
         </div>
@@ -177,11 +183,24 @@ function Cart() {
           <div className="mt-2 text-xl font-bold">We'll quote your project after review</div>
           <div className="mt-1 text-xs italic text-muted-foreground">No online payments. Our team reviews your artwork and details, then sends a quote — production starts after you approve it.</div>
           <div className="mt-5 flex flex-col gap-2">
-            <Link to="/checkout">
-              <Button size="lg" className="w-full border-2 border-ink bg-ink font-bold text-cream hover:bg-magenta hover:border-magenta">
-                Continue to Contact Details →
-              </Button>
-            </Link>
+            {uploadsBlocked ? (
+              <>
+                <Button size="lg" disabled className="w-full border-2 border-ink bg-ink font-bold text-cream">
+                  Continue to Contact Details →
+                </Button>
+                <p role="status" className="text-xs font-semibold text-ink/80">
+                  {uploads.uploading > 0
+                    ? "Your files are still uploading — you can continue in a moment."
+                    : "A file didn't upload. Retry it or remove it above to continue."}
+                </p>
+              </>
+            ) : (
+              <Link to="/checkout">
+                <Button size="lg" className="w-full border-2 border-ink bg-ink font-bold text-cream hover:bg-magenta hover:border-magenta">
+                  Continue to Contact Details →
+                </Button>
+              </Link>
+            )}
             <Link to="/shop">
               <Button variant="outline" size="lg" className="w-full border-2 border-ink font-bold hover:bg-yellow">
                 Keep Exploring

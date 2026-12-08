@@ -5,6 +5,11 @@ export type CartAttachment = {
   size: number;
   type: string;
   dataUrl?: string; // omitted if file too large for local persistence
+  /** Object path in storage once the file has reached us. */
+  storage_path?: string;
+  uploadStatus?: "uploading" | "done" | "failed";
+  /** Identifies one upload attempt so late results of replaced files are ignored. */
+  uploadId?: string;
 };
 
 export type CartItem = {
@@ -35,13 +40,23 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "cc_cart_v1";
 
+// An upload cannot survive a page reload, so anything still marked
+// "uploading" in a restored cart did not finish.
+function reviveAttachment(a?: CartAttachment): CartAttachment | undefined {
+  if (!a) return a;
+  return a.uploadStatus === "uploading" && !a.storage_path ? { ...a, uploadStatus: "failed" } : a;
+}
+function reviveItem(i: CartItem): CartItem {
+  return { ...i, artwork: reviveAttachment(i.artwork), reference: reviveAttachment(i.reference) };
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) setItems((JSON.parse(raw) as CartItem[]).map(reviveItem));
     } catch {}
   }, []);
 

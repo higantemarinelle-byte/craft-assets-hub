@@ -4,38 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 
-const itemSchema = z.object({
-  productId: z.string().uuid(),
-  variantId: z.string().uuid(),
-  quantity: z.number().int().positive(),
-});
-
-const placeOrderSchema = z.object({
-  email: z.string().email(),
-  fullName: z.string().min(1),
-  project: z.object({
-    phone: z.string().min(1),
-    contactMethod: z.string().min(1),
-    delivery: z.string().min(1),
-    completionDate: z.string().optional(),
-    notes: z.string().optional(),
-    projectName: z.string().optional(),
-    businessName: z.string().optional(),
-    generalNotes: z.string().optional(),
-    reference: z.string().optional(),
-    itemDetails: z
-      .array(
-        z.object({
-          variantId: z.string(),
-          notes: z.string().optional(),
-          artwork: z.object({ name: z.string(), size: z.number(), type: z.string() }).optional(),
-          reference: z.object({ name: z.string(), size: z.number(), type: z.string() }).optional(),
-        }),
-      )
-      .optional(),
-  }),
-  items: z.array(itemSchema).min(1),
-});
+import { placeOrderSchema } from "@/lib/orders.schemas";
 
 function serviceClient() {
   return createClient<Database>(process.env.SUPABASE_URL!, process.env.CRAFT_SUPABASE_ADMIN_KEY!, {
@@ -48,11 +17,18 @@ function safeThrow(context: string, err: unknown, userMessage: string): never {
   throw new Error(userMessage);
 }
 
-/** Authenticated checkout — creates an order for the signed-in user. */
+/** Project submission — open to guests. A valid session token attaches the
+ *  signed-in user; without one the project is saved with user_id null. */
 export const placeOrder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((input: z.input<typeof placeOrderSchema>) => placeOrderSchema.parse(input))
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
+    // Honeypot filled: look successful to the bot, save nothing.
+    if (data.website && data.website.trim()) {
+      console.warn("[placeOrder] honeypot filled — submission dropped");
+      return { id: "", orderNumber: "", reference: "" };
+    }
+    const { getOptionalUserId } = await import("./optional-auth.server");
+    const userId = await getOptionalUserId();
     const admin = serviceClient();
     // Fetch variants server-side for authoritative price
     const variantIds = data.items.map((i) => i.variantId);
@@ -83,7 +59,7 @@ export const placeOrder = createServerFn({ method: "POST" })
     const { data: order, error: oErr } = await admin
       .from("orders")
       .insert({
-        user_id: context.userId,
+        user_id: userId,
         email: data.email,
         full_name: data.fullName,
         shipping_address: data.project as any,

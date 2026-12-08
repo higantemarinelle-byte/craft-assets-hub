@@ -31,7 +31,6 @@ import { Route as AuthenticatedPortalAdminCustomersRouteImport } from './routes/
 import { Route as AuthenticatedPortalAdminDiscountsRouteImport } from './routes/_authenticated/portal-admin/discounts'
 import { Route as AuthenticatedPortalAdminEmployeesRouteImport } from './routes/_authenticated/portal-admin/employees'
 import { Route as AuthenticatedPortalAdminOrdersRouteImport } from './routes/_authenticated/portal-admin/orders'
-import { Route as AuthenticatedPortalAdminProjectsRouteImport } from './routes/_authenticated/portal-admin/projects'
 import { Route as AuthenticatedPortalAdminQuoteRequestsRouteImport } from './routes/_authenticated/portal-admin/quote-requests'
 import { Route as AuthenticatedPortalAdminThemeRouteImport } from './routes/_authenticated/portal-admin/theme'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
@@ -44,6 +43,7 @@ import { Route as AuthenticatedPortalAdminGangSheetPricingRouteImport } from './
 import { Route as AuthenticatedPortalAdminProductsIndexRouteImport } from './routes/_authenticated/portal-admin/products.index'
 import { Route as AuthenticatedPortalAdminProductsIdRouteImport } from './routes/_authenticated/portal-admin/products.$id'
 import { Route as AuthenticatedPortalAdminProductsNewRouteImport } from './routes/_authenticated/portal-admin/products.new'
+import { Route as AuthenticatedPortalAdminProjectsIndexRouteImport } from './routes/_authenticated/portal-admin/projects.index'
 import { Route as AuthenticatedPortalAdminProjectsIdRouteImport } from './routes/_authenticated/portal-admin/projects.$id'
 import { Route as AuthenticatedPortalAdminQuoteRequestsIdRouteImport } from './routes/_authenticated/portal-admin/quote-requests.$id'
 import { Route as AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/orders.$id.packing-slip'
@@ -164,12 +164,6 @@ const AuthenticatedPortalAdminOrdersRoute =
     path: '/orders',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
-const AuthenticatedPortalAdminProjectsRoute =
-  AuthenticatedPortalAdminProjectsRouteImport.update({
-    id: '/projects',
-    path: '/projects',
-    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
-  } as any)
 const AuthenticatedPortalAdminQuoteRequestsRoute =
   AuthenticatedPortalAdminQuoteRequestsRouteImport.update({
     id: '/quote-requests',
@@ -241,11 +235,17 @@ const AuthenticatedPortalAdminProductsNewRoute =
     path: '/products/new',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
+const AuthenticatedPortalAdminProjectsIndexRoute =
+  AuthenticatedPortalAdminProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
 const AuthenticatedPortalAdminProjectsIdRoute =
   AuthenticatedPortalAdminProjectsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedPortalAdminProjectsRoute,
+    id: '/projects/$id',
+    path: '/projects/$id',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
 const AuthenticatedPortalAdminQuoteRequestsIdRoute =
   AuthenticatedPortalAdminQuoteRequestsIdRouteImport.update({
@@ -281,7 +281,6 @@ export interface FileRoutesByFullPath {
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/orders': typeof AuthenticatedPortalAdminOrdersRouteWithChildren
-  '/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsRouteWithChildren
   '/portal-admin/quote-requests': typeof AuthenticatedPortalAdminQuoteRequestsRouteWithChildren
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
@@ -297,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
+  '/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
 }
 export interface FileRoutesByTo {
@@ -319,7 +319,6 @@ export interface FileRoutesByTo {
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/orders': typeof AuthenticatedPortalAdminOrdersRouteWithChildren
-  '/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsRouteWithChildren
   '/portal-admin/quote-requests': typeof AuthenticatedPortalAdminQuoteRequestsRouteWithChildren
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
@@ -335,6 +334,7 @@ export interface FileRoutesByTo {
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/portal-admin/craft-studio': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/products': typeof AuthenticatedPortalAdminProductsIndexRoute
+  '/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
 }
 export interface FileRoutesById {
@@ -360,7 +360,6 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/_authenticated/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/_authenticated/portal-admin/orders': typeof AuthenticatedPortalAdminOrdersRouteWithChildren
-  '/_authenticated/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsRouteWithChildren
   '/_authenticated/portal-admin/quote-requests': typeof AuthenticatedPortalAdminQuoteRequestsRouteWithChildren
   '/_authenticated/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
@@ -376,6 +375,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/_authenticated/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/_authenticated/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
+  '/_authenticated/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/_authenticated/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
 }
 export interface FileRouteTypes {
@@ -401,7 +401,6 @@ export interface FileRouteTypes {
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
     | '/portal-admin/orders'
-    | '/portal-admin/projects'
     | '/portal-admin/quote-requests'
     | '/portal-admin/theme'
     | '/projects/$id'
@@ -417,6 +416,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests/$id'
     | '/portal-admin/craft-studio/'
     | '/portal-admin/products/'
+    | '/portal-admin/projects/'
     | '/portal-admin/orders/$id/packing-slip'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -439,7 +439,6 @@ export interface FileRouteTypes {
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
     | '/portal-admin/orders'
-    | '/portal-admin/projects'
     | '/portal-admin/quote-requests'
     | '/portal-admin/theme'
     | '/projects/$id'
@@ -455,6 +454,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests/$id'
     | '/portal-admin/craft-studio'
     | '/portal-admin/products'
+    | '/portal-admin/projects'
     | '/portal-admin/orders/$id/packing-slip'
   id:
     | '__root__'
@@ -479,7 +479,6 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/discounts'
     | '/_authenticated/portal-admin/employees'
     | '/_authenticated/portal-admin/orders'
-    | '/_authenticated/portal-admin/projects'
     | '/_authenticated/portal-admin/quote-requests'
     | '/_authenticated/portal-admin/theme'
     | '/_authenticated/projects/$id'
@@ -495,6 +494,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/quote-requests/$id'
     | '/_authenticated/portal-admin/craft-studio/'
     | '/_authenticated/portal-admin/products/'
+    | '/_authenticated/portal-admin/projects/'
     | '/_authenticated/portal-admin/orders/$id/packing-slip'
   fileRoutesById: FileRoutesById
 }
@@ -670,13 +670,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminOrdersRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
-    '/_authenticated/portal-admin/projects': {
-      id: '/_authenticated/portal-admin/projects'
-      path: '/projects'
-      fullPath: '/portal-admin/projects'
-      preLoaderRoute: typeof AuthenticatedPortalAdminProjectsRouteImport
-      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
-    }
     '/_authenticated/portal-admin/quote-requests': {
       id: '/_authenticated/portal-admin/quote-requests'
       path: '/quote-requests'
@@ -761,12 +754,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminProductsNewRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/projects/': {
+      id: '/_authenticated/portal-admin/projects/'
+      path: '/projects'
+      fullPath: '/portal-admin/projects/'
+      preLoaderRoute: typeof AuthenticatedPortalAdminProjectsIndexRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
     '/_authenticated/portal-admin/projects/$id': {
       id: '/_authenticated/portal-admin/projects/$id'
-      path: '/$id'
+      path: '/projects/$id'
       fullPath: '/portal-admin/projects/$id'
       preLoaderRoute: typeof AuthenticatedPortalAdminProjectsIdRouteImport
-      parentRoute: typeof AuthenticatedPortalAdminProjectsRoute
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
     '/_authenticated/portal-admin/quote-requests/$id': {
       id: '/_authenticated/portal-admin/quote-requests/$id'
@@ -815,21 +815,6 @@ const AuthenticatedPortalAdminOrdersRouteWithChildren =
     AuthenticatedPortalAdminOrdersRouteChildren,
   )
 
-interface AuthenticatedPortalAdminProjectsRouteChildren {
-  AuthenticatedPortalAdminProjectsIdRoute: typeof AuthenticatedPortalAdminProjectsIdRoute
-}
-
-const AuthenticatedPortalAdminProjectsRouteChildren: AuthenticatedPortalAdminProjectsRouteChildren =
-  {
-    AuthenticatedPortalAdminProjectsIdRoute:
-      AuthenticatedPortalAdminProjectsIdRoute,
-  }
-
-const AuthenticatedPortalAdminProjectsRouteWithChildren =
-  AuthenticatedPortalAdminProjectsRoute._addFileChildren(
-    AuthenticatedPortalAdminProjectsRouteChildren,
-  )
-
 interface AuthenticatedPortalAdminQuoteRequestsRouteChildren {
   AuthenticatedPortalAdminQuoteRequestsIdRoute: typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
 }
@@ -851,7 +836,6 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminDiscountsRoute: typeof AuthenticatedPortalAdminDiscountsRoute
   AuthenticatedPortalAdminEmployeesRoute: typeof AuthenticatedPortalAdminEmployeesRoute
   AuthenticatedPortalAdminOrdersRoute: typeof AuthenticatedPortalAdminOrdersRouteWithChildren
-  AuthenticatedPortalAdminProjectsRoute: typeof AuthenticatedPortalAdminProjectsRouteWithChildren
   AuthenticatedPortalAdminQuoteRequestsRoute: typeof AuthenticatedPortalAdminQuoteRequestsRouteWithChildren
   AuthenticatedPortalAdminThemeRoute: typeof AuthenticatedPortalAdminThemeRoute
   AuthenticatedPortalAdminIndexRoute: typeof AuthenticatedPortalAdminIndexRoute
@@ -861,8 +845,10 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminGangSheetPricingRoute: typeof AuthenticatedPortalAdminGangSheetPricingRoute
   AuthenticatedPortalAdminProductsIdRoute: typeof AuthenticatedPortalAdminProductsIdRoute
   AuthenticatedPortalAdminProductsNewRoute: typeof AuthenticatedPortalAdminProductsNewRoute
+  AuthenticatedPortalAdminProjectsIdRoute: typeof AuthenticatedPortalAdminProjectsIdRoute
   AuthenticatedPortalAdminCraftStudioIndexRoute: typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   AuthenticatedPortalAdminProductsIndexRoute: typeof AuthenticatedPortalAdminProductsIndexRoute
+  AuthenticatedPortalAdminProjectsIndexRoute: typeof AuthenticatedPortalAdminProjectsIndexRoute
 }
 
 const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteRouteChildren =
@@ -877,8 +863,6 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminEmployeesRoute,
     AuthenticatedPortalAdminOrdersRoute:
       AuthenticatedPortalAdminOrdersRouteWithChildren,
-    AuthenticatedPortalAdminProjectsRoute:
-      AuthenticatedPortalAdminProjectsRouteWithChildren,
     AuthenticatedPortalAdminQuoteRequestsRoute:
       AuthenticatedPortalAdminQuoteRequestsRouteWithChildren,
     AuthenticatedPortalAdminThemeRoute: AuthenticatedPortalAdminThemeRoute,
@@ -895,10 +879,14 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminProductsIdRoute,
     AuthenticatedPortalAdminProductsNewRoute:
       AuthenticatedPortalAdminProductsNewRoute,
+    AuthenticatedPortalAdminProjectsIdRoute:
+      AuthenticatedPortalAdminProjectsIdRoute,
     AuthenticatedPortalAdminCraftStudioIndexRoute:
       AuthenticatedPortalAdminCraftStudioIndexRoute,
     AuthenticatedPortalAdminProductsIndexRoute:
       AuthenticatedPortalAdminProductsIndexRoute,
+    AuthenticatedPortalAdminProjectsIndexRoute:
+      AuthenticatedPortalAdminProjectsIndexRoute,
   }
 
 const AuthenticatedPortalAdminRouteRouteWithChildren =

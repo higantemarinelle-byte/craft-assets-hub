@@ -17,9 +17,9 @@ export const Route = createFileRoute("/gang-sheet")({
   head: () => ({
     meta: [
       { title: "Gang Sheet Builder — Craft & Cling" },
-      { name: "description", content: "Upload your designs, arrange them on a DTF gang sheet, get an instant price." },
+      { name: "description", content: "Upload your designs, arrange them on a DTF gang sheet and send it to us for a quote. We confirm pricing after review." },
       { property: "og:title", content: "Gang Sheet Builder — Craft & Cling" },
-      { property: "og:description", content: "Upload your designs, arrange them on a DTF gang sheet, get an instant price." },
+      { property: "og:description", content: "Upload your designs, arrange them on a DTF gang sheet and send it to us for a quote. We confirm pricing after review." },
     ],
   }),
   component: GangSheet,
@@ -173,7 +173,7 @@ function GangSheet() {
       <div className="mb-6">
         <div className="text-xs font-bold uppercase tracking-widest text-magenta">Gang sheet builder</div>
         <h1 className="text-display text-4xl md:text-5xl">Build your sheet.</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Upload PNGs, arrange them on a sheet, and get an instant quote. Fill the space to save.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Upload PNGs, arrange them on a sheet, and send it to us for a quote. We confirm pricing after we review your sheet.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr,320px]">

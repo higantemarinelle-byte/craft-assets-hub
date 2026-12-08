@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { PROJECT_STATUSES } from "@/lib/project-status";
+import { PROJECT_UPLOAD_BUCKET, isPendingProjectPath } from "@/lib/project-uploads";
 
 function serviceClient() {
   return createClient<Database>(process.env.SUPABASE_URL!, process.env.CRAFT_SUPABASE_ADMIN_KEY!, {
@@ -25,7 +26,7 @@ async function assertStaff(ctx: any) {
 }
 
 const PROJECT_LIST_COLS =
-  "id, order_number, project_reference, project_status, status, created_at, updated_at, full_name, email, total, shipping_address, order_items(id, quantity)";
+  "id, order_number, project_reference, project_status, status, created_at, updated_at, full_name, email, user_id, total, shipping_address, order_items(id, quantity)";
 
 const PROJECT_DETAIL_COLS =
   "id, order_number, project_reference, project_status, status, created_at, updated_at, full_name, email, user_id, total, subtotal, shipping_address, internal_notes, order_items(*)";
@@ -104,6 +105,39 @@ export const adminGetProject = createServerFn({ method: "GET" })
       .order("created_at", { ascending: true });
 
     return { project, history: history ?? [] };
+  });
+
+/** Staff only: 60-minute download links for a project's uploaded files.
+ *  Older projects (no storage_path) simply return no links. */
+export const adminGetProjectFileLinks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    const admin = await assertStaff(context);
+    const { data: row, error } = await admin
+      .from("orders")
+      .select("shipping_address")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) throw new Error("Project not found");
+
+    const details: any[] = Array.isArray((row.shipping_address as any)?.itemDetails)
+      ? (row.shipping_address as any).itemDetails
+      : [];
+    const links: { index: number; kind: "artwork" | "reference"; url: string }[] = [];
+    for (let index = 0; index < details.length; index++) {
+      for (const kind of ["artwork", "reference"] as const) {
+        const file = details[index]?.[kind];
+        if (!file || !isPendingProjectPath(file.storage_path)) continue;
+        // `download` forces a file download, so an SVG is never rendered in the browser.
+        const { data: signed } = await admin.storage
+          .from(PROJECT_UPLOAD_BUCKET)
+          .createSignedUrl(file.storage_path, 60 * 60, { download: typeof file.name === "string" && file.name ? file.name : true });
+        if (signed?.signedUrl) links.push({ index, kind, url: signed.signedUrl });
+      }
+    }
+    return { links };
   });
 
 const statusEnum = z.enum(PROJECT_STATUSES as [string, ...string[]]);

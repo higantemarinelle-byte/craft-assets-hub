@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
   adminGetProject,
+  adminGetProjectFileLinks,
   adminUpdateProjectStatus,
   adminUpdateProjectInternalNotes,
 } from "@/lib/projects.functions";
@@ -14,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { money } from "@/lib/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, FileImage, ImageIcon, Lock, MessageSquare } from "lucide-react";
+import { ArrowLeft, Download, FileImage, ImageIcon, Lock, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/projects/$id")({
@@ -39,6 +40,16 @@ function AdminProjectDetail() {
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({ queryKey: ["admin-project", id], queryFn: () => fetchProject({ data: { id } }) });
+  const fetchFileLinks = useServerFn(adminGetProjectFileLinks);
+  // Links expire after 60 minutes, so refresh them well before that.
+  const { data: fileLinks } = useQuery({
+    queryKey: ["admin-project-files", id],
+    queryFn: () => fetchFileLinks({ data: { id } }),
+    staleTime: 30 * 60 * 1000,
+    refetchInterval: 45 * 60 * 1000,
+  });
+  const linkFor = (index: number, kind: "artwork" | "reference") =>
+    fileLinks?.links.find((l) => l.index === index && l.kind === kind)?.url;
 
   const [nextStatus, setNextStatus] = useState<string>("");
   const [statusNote, setStatusNote] = useState("");
@@ -72,7 +83,7 @@ function AdminProjectDetail() {
 
   const { project, history } = data as any;
   const info = (project.shipping_address ?? {}) as any;
-  const itemDetails: any[] = info.itemDetails ?? [];
+  const itemDetails: any[] = (info.itemDetails ?? []).map((d: any, index: number) => ({ ...d, index }));
   const artwork = itemDetails.filter((d) => d.artwork);
   const references = itemDetails.filter((d) => d.reference);
 
@@ -100,6 +111,7 @@ function AdminProjectDetail() {
               <Field label="Preferred contact" value={info.contactMethod ?? "—"} />
               <Field label="Delivery" value={info.delivery ?? "—"} />
               <Field label="Business" value={info.businessName ?? "—"} />
+              <Field label="Account" value={project.user_id ? "Has an account" : "Guest (no account)"} />
             </dl>
           </Card>
 
@@ -133,6 +145,7 @@ function AdminProjectDetail() {
                   <li key={i} className="rounded border-2 border-ink bg-cream px-3 py-2 text-sm">
                     <div className="font-semibold truncate">{d.artwork.name}</div>
                     <div className="text-xs text-muted-foreground">{Math.round(d.artwork.size / 1024)} KB · {d.artwork.type}</div>
+                    <FileLink url={linkFor(d.index, "artwork")} hasFile={!!d.artwork.storage_path} loading={!fileLinks} />
                   </li>
                 ))}
               </ul>
@@ -146,6 +159,7 @@ function AdminProjectDetail() {
                   <li key={i} className="rounded border-2 border-ink bg-cream px-3 py-2 text-sm">
                     <div className="font-semibold truncate">{d.reference.name}</div>
                     <div className="text-xs text-muted-foreground">{Math.round(d.reference.size / 1024)} KB</div>
+                    <FileLink url={linkFor(d.index, "reference")} hasFile={!!d.reference.storage_path} loading={!fileLinks} />
                   </li>
                 ))}
               </ul>
@@ -222,6 +236,19 @@ function AdminProjectDetail() {
       </div>
     </div>
   );
+}
+
+function FileLink({ url, hasFile, loading }: { url?: string; hasFile: boolean; loading: boolean }) {
+  // Older projects only recorded the file name, so there is nothing to download.
+  if (!hasFile) return <div className="mt-1 text-xs text-muted-foreground">File name only — not uploaded</div>;
+  if (url) {
+    return (
+      <a href={url} download className="mt-1 inline-flex items-center gap-1 text-xs font-bold underline hover:text-magenta">
+        <Download className="h-3.5 w-3.5" /> Download
+      </a>
+    );
+  }
+  return <div className="mt-1 text-xs text-muted-foreground">{loading ? "Preparing download…" : "Download unavailable"}</div>;
 }
 
 function Card({ title, children, icon }: { title: string; children: React.ReactNode; icon?: React.ReactNode }) {

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { CheckCircle2, Sparkles, FileSearch, Receipt, ThumbsUp, Printer, PackageCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/project-submitted")({
   validateSearch: z.object({
@@ -24,6 +25,8 @@ const steps = [
 
 function ProjectSubmitted() {
   const { ref, contact, completion } = Route.useSearch();
+  const { user, loading } = useAuth();
+  const isGuest = !loading && !user;
   const submittedAt = new Date().toLocaleDateString(undefined, {
     year: "numeric", month: "long", day: "numeric",
   });
@@ -74,6 +77,13 @@ function ProjectSubmitted() {
         </div>
       </div>
 
+      {isGuest && (
+        <p className="mt-4 text-center text-sm text-ink/75">
+          Want to track this project?{" "}
+          <Link to="/auth" className="font-bold underline hover:text-magenta">Create an account with the same email.</Link>
+        </p>
+      )}
+
       {/* Timeline */}
       <div className="mt-10">
         <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">What happens next</div>
@@ -98,11 +108,13 @@ function ProjectSubmitted() {
             Start Another Project
           </Button>
         </Link>
-        <Link to="/account">
-          <Button variant="outline" size="lg" className="border-2 border-ink font-bold hover:bg-yellow">
-            View My Projects
-          </Button>
-        </Link>
+        {!isGuest && (
+          <Link to="/account">
+            <Button variant="outline" size="lg" className="border-2 border-ink font-bold hover:bg-yellow">
+              View My Projects
+            </Button>
+          </Link>
+        )}
         <Link to="/shop">
           <Button variant="outline" size="lg" className="border-2 border-ink font-bold hover:bg-yellow">
             Explore Products

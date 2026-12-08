@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { placeOrder } from "@/lib/orders.functions";
+import { cartUploadSummary } from "@/lib/project-uploads";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,6 +51,8 @@ function Checkout() {
     delivery: "Pickup",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Honeypot: hidden from people, tempting for bots. Never shown or required.
+  const [website, setWebsite] = useState("");
 
   useEffect(() => {
     try {
@@ -66,24 +69,21 @@ function Checkout() {
     try { localStorage.setItem(CONTACT_KEY, JSON.stringify(form)); } catch {}
   }, [form]);
 
+  // Signed-in customers get their email prefilled once the session loads.
+  const userEmail = user?.email;
+  useEffect(() => {
+    if (userEmail) setForm((f) => (f.email ? f : { ...f, email: userEmail }));
+  }, [userEmail]);
+
+  const uploads = useMemo(() => cartUploadSummary(items), [items]);
+  const uploadsBlocked = uploads.uploading > 0 || uploads.failed > 0;
+
   const summary = useMemo(() => {
     const totalItems = items.length;
     const totalQty = items.reduce((s, i) => s + i.quantity, 0);
     const artworkCount = items.filter((i) => i.artwork).length;
     return { totalItems, totalQty, artworkCount };
   }, [items]);
-
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <h1 className="text-display text-3xl">Sign in to submit your project</h1>
-        <p className="mt-2 text-muted-foreground">Create an account or log in so we can follow up with you about your project.</p>
-        <Link to="/auth" search={{ redirect: "/checkout" } as never} className="mt-6 inline-block rounded-md border-2 border-ink bg-ink px-6 py-3 text-sm font-bold text-cream hover:bg-magenta hover:border-magenta">
-          Sign in
-        </Link>
-      </div>
-    );
-  }
 
   if (items.length === 0) {
     return (
@@ -107,6 +107,10 @@ function Checkout() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadsBlocked) {
+      toast.error(uploads.uploading > 0 ? "Your files are still uploading." : "A file didn't upload. Go back to your project to retry or remove it.");
+      return;
+    }
     if (!validate()) {
       toast.error("Please fix the highlighted fields.");
       return;
@@ -117,6 +121,7 @@ function Checkout() {
         data: {
           email: form.email,
           fullName: form.fullName,
+          website: website || undefined,
           project: {
             phone: form.phone,
             contactMethod: form.contactMethod,
@@ -129,8 +134,8 @@ function Checkout() {
             itemDetails: items.map((i) => ({
               variantId: i.variantId,
               notes: i.notes,
-              artwork: i.artwork ? { name: i.artwork.name, size: i.artwork.size, type: i.artwork.type } : undefined,
-              reference: i.reference ? { name: i.reference.name, size: i.reference.size, type: i.reference.type } : undefined,
+              artwork: i.artwork ? { name: i.artwork.name, size: i.artwork.size, type: i.artwork.type, storage_path: i.artwork.storage_path } : undefined,
+              reference: i.reference ? { name: i.reference.name, size: i.reference.size, type: i.reference.type, storage_path: i.reference.storage_path } : undefined,
             })),
           },
           items: items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
@@ -219,7 +224,21 @@ function Checkout() {
           Need to change artwork, item notes, or project info? <Link to="/cart" className="font-bold underline hover:text-magenta">Edit your project</Link>.
         </div>
 
-        <Button type="submit" size="lg" disabled={submitting} className="w-full border-2 border-ink bg-ink font-bold text-cream hover:bg-magenta hover:border-magenta">
+        {/* Honeypot — keep out of sight and out of the tab order. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="cc-website">Website</label>
+          <input id="cc-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </div>
+
+        {uploadsBlocked && (
+          <p role="status" className="rounded-md border-2 border-ink bg-yellow px-3 py-2 text-sm font-semibold">
+            {uploads.uploading > 0
+              ? "Your files are still uploading — you can submit in a moment."
+              : <>A file didn't upload. <Link to="/cart" className="underline">Go back to your project</Link> to retry or remove it.</>}
+          </p>
+        )}
+
+        <Button type="submit" size="lg" disabled={submitting || uploadsBlocked} className="w-full border-2 border-ink bg-ink font-bold text-cream hover:bg-magenta hover:border-magenta">
           {submitting ? "Submitting…" : "Submit Project"}
         </Button>
       </form>
