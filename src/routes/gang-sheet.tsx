@@ -3,7 +3,6 @@ import { useRouter } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import { Upload, Trash2, Info, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useMoney } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,7 +10,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listActivePricingRules } from "@/lib/gang-sheet/pricing.functions";
-import { calculateGangSheetPrice, type GangSheetPricingRule } from "@/lib/gang-sheet/pricing";
+import { type GangSheetPricingRule } from "@/lib/gang-sheet/pricing";
 import { submitQuoteRequest } from "@/lib/quotes/quotes.functions";
 
 export const Route = createFileRoute("/gang-sheet")({
@@ -40,7 +39,6 @@ const PX_PER_INCH = 20; // display scale
 
 function GangSheet() {
   const router = useRouter();
-  const money = useMoney();
   const submit = useServerFn(submitQuoteRequest);
   const fetchRules = useServerFn(listActivePricingRules);
   const { data: rules = [], isLoading } = useQuery({
@@ -64,10 +62,6 @@ function GangSheet() {
   const usedIn2 = designs.reduce((s, d) => s + d.w * d.h, 0);
   const capIn2 = sheetW * sheetH;
   const usedPct = capIn2 > 0 ? Math.min(100, Math.round((usedIn2 / capIn2) * 100)) : 0;
-  const breakdown = activeRule
-    ? calculateGangSheetPrice(activeRule, { designCount: designs.length, fillPercent: usedPct })
-    : null;
-  const total = breakdown?.estimatedTotal ?? 0;
 
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -276,20 +270,12 @@ function GangSheet() {
           </div>
 
           <div className="rounded-lg border-2 border-ink bg-ink p-5 text-cream cmyk-shadow">
-            <div className="text-xs font-bold uppercase tracking-widest text-yellow">Estimated total</div>
-            <div className="mt-1 text-display text-4xl">{money(total)}</div>
-            {breakdown && (
-              <div className="mt-2 text-xs text-cream/70">
-                Sheet {money(breakdown.basePrice)} · {breakdown.designCount} designs × {money(breakdown.perDesignFee)}
-                {breakdown.fillAdjustmentAmount !== 0 ? ` · fill ${breakdown.fillAdjustmentAmount > 0 ? "+" : ""}${money(breakdown.fillAdjustmentAmount)}` : ""}
-                {breakdown.minimumAdjustment > 0 ? ` · min +${money(breakdown.minimumAdjustment)}` : ""}
-              </div>
-            )}
+            <p className="text-sm font-semibold">We'll confirm pricing after we review your sheet.</p>
             <Button onClick={openIntake} disabled={designs.length === 0 || !activeRule} className="mt-4 w-full border-2 border-cream bg-magenta font-bold text-cream hover:bg-cream hover:text-ink">
               Submit quote request
             </Button>
             <p className="mt-2 flex items-start gap-1 text-[11px] text-cream/60">
-              <Info className="mt-0.5 h-3 w-3 shrink-0" /> Estimate only — we'll confirm and email a printable proof.
+              <Info className="mt-0.5 h-3 w-3 shrink-0" /> We'll email a printable proof for approval.
             </p>
           </div>
         </aside>
@@ -313,7 +299,7 @@ function GangSheet() {
               <div className="flex justify-between"><span className="text-muted-foreground">Sheet</span><span className="font-semibold">{activeRule.name}"</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Designs</span><span className="font-semibold">{designs.length}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Fill</span><span className="font-semibold">{usedPct}%</span></div>
-              <div className="mt-1 flex justify-between border-t pt-1"><span className="text-muted-foreground">Estimated total</span><span className="font-bold">{money(total)}</span></div>
+              <div className="mt-1 border-t pt-1 text-muted-foreground">We'll confirm pricing after we review your sheet.</div>
             </div>
 
             <div className="mt-5 flex justify-end gap-2">

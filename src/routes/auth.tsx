@@ -118,7 +118,7 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-4 py-16">
       <div className="rounded-lg border-2 border-ink bg-cream p-6 cmyk-shadow">
         <h1 className="text-display text-3xl">Sign in to Craft &amp; Cling</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Track orders, save designs, and check out faster.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Track your projects and quotes in one place.</p>
 
         <Button onClick={onGoogle} variant="outline" className="mt-6 w-full border-2 border-ink bg-cream font-semibold hover:bg-yellow">
           Continue with Google

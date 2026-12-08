@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
 import { placeOrder } from "@/lib/orders.functions";
-import { money } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +36,7 @@ const emptyInfo: ProjectInfo = { projectName: "", businessName: "", completionDa
 
 
 function Checkout() {
-  const { items, subtotal, clear } = useCart();
+  const { items, clear } = useCart();
   const { user } = useAuth();
   const place = useServerFn(placeOrder);
   const navigate = useNavigate();
@@ -248,14 +247,13 @@ function Checkout() {
                   <div className="font-semibold">{i.name}</div>
                   <div className="text-xs text-muted-foreground">{i.variantLabel} × {i.quantity}</div>
                 </div>
-                <div className="font-bold">{money(i.price * i.quantity)}</div>
               </li>
             ))}
           </ul>
 
           <div className="mt-5 border-t-2 border-ink pt-3">
-            <div className="text-xs font-bold uppercase tracking-widest">Estimated Project Value</div>
-            <div className="mt-1 text-2xl font-bold">{money(subtotal)}</div>
+            <div className="text-xs font-bold uppercase tracking-widest">Project Value</div>
+            <div className="mt-1 text-2xl font-bold">Quoted after review</div>
             <p className="mt-2 text-xs italic text-muted-foreground">Subject to review — our team confirms final pricing after reviewing your artwork.</p>
           </div>
         </div>

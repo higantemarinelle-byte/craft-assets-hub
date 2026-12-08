@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ShoppingBag, Truck, Shirt } from "lucide-react";
 import { getProduct, listProducts } from "@/lib/products.functions";
+import { getPublishedTheme } from "@/lib/theme.functions";
+import { mergeTheme } from "@/lib/theme";
+import { themeQueryKeys } from "@/lib/theme-query-keys";
 import { ProductCard } from "@/components/site/ProductCard";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { Button } from "@/components/ui/button";
@@ -22,7 +25,19 @@ export const Route = createFileRoute("/shop/$slug")({
       queryKey: ["product:related", product.category_slug],
       queryFn: () => listProducts({ data: { category: product.category_slug ?? undefined, limit: 4 } }),
     });
-    return { product };
+    // Storefront currency for structured data. Null when the published
+    // theme can't be read, so we never advertise a guessed currency.
+    let currency: string | null = null;
+    try {
+      const published = await context.queryClient.ensureQueryData({
+        queryKey: themeQueryKeys.published,
+        queryFn: () => getPublishedTheme(),
+      });
+      if (published?.status === "ok") currency = mergeTheme(published.theme).commerce.currency;
+    } catch {
+      currency = null;
+    }
+    return { product, currency };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Product — Craft & Cling" }] };
@@ -58,11 +73,11 @@ export const Route = createFileRoute("/shop/$slug")({
             ...(img ? { image: [img] } : {}),
             url,
             brand: { "@type": "Brand", name: "Craft & Cling" },
-            ...(prices.length
+            ...(prices.length && loaderData.currency
               ? {
                   offers: {
                     "@type": "AggregateOffer",
-                    priceCurrency: "USD",
+                    priceCurrency: loaderData.currency,
                     lowPrice: Math.min(...prices).toFixed(2),
                     highPrice: Math.max(...prices).toFixed(2),
                     offerCount: prices.length,

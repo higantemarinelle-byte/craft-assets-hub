@@ -12,7 +12,7 @@ const search = z.object({
   sort: z.enum(["featured", "name"]).optional(),
 });
 
-export const Route = createFileRoute("/shop")({
+export const Route = createFileRoute("/shop/")({
   validateSearch: search,
   ssr: false,
   head: () => ({

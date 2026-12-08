@@ -19,11 +19,11 @@ import { Route as GangSheetRouteImport } from './routes/gang-sheet'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ProjectSubmittedRouteImport } from './routes/project-submitted'
 import { Route as QuoteSubmittedRouteImport } from './routes/quote-submitted'
-import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedPortalAdminRouteRouteImport } from './routes/_authenticated/portal-admin/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as AuthenticatedPortalAdminIndexRouteImport } from './routes/_authenticated/portal-admin/index'
 import { Route as AuthenticatedPortalAdminCategoriesRouteImport } from './routes/_authenticated/portal-admin/categories'
@@ -97,11 +97,6 @@ const QuoteSubmittedRoute = QuoteSubmittedRouteImport.update({
   path: '/quote-submitted',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ShopRoute = ShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -123,10 +118,15 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => AuthRoute,
 } as any)
+const ShopIndexRoute = ShopIndexRouteImport.update({
+  id: '/shop/',
+  path: '/shop/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopSlugRoute = ShopSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ShopRoute,
+  id: '/shop/$slug',
+  path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPortalAdminIndexRoute =
   AuthenticatedPortalAdminIndexRouteImport.update({
@@ -270,12 +270,12 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop': typeof ShopRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop/': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersRouteWithChildren
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -309,11 +309,11 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop': typeof ShopRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersRouteWithChildren
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -349,12 +349,12 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop': typeof ShopRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop/': typeof ShopIndexRoute
   '/_authenticated/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/_authenticated/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersRouteWithChildren
   '/_authenticated/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -390,12 +390,12 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop'
     | '/sitemap.xml'
     | '/portal-admin'
     | '/account'
     | '/auth/callback'
     | '/shop/$slug'
+    | '/shop/'
     | '/portal-admin/categories'
     | '/portal-admin/customers'
     | '/portal-admin/discounts'
@@ -429,11 +429,11 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop'
     | '/sitemap.xml'
     | '/account'
     | '/auth/callback'
     | '/shop/$slug'
+    | '/shop'
     | '/portal-admin/categories'
     | '/portal-admin/customers'
     | '/portal-admin/discounts'
@@ -468,12 +468,12 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop'
     | '/sitemap.xml'
     | '/_authenticated/portal-admin'
     | '/_authenticated/account'
     | '/auth/callback'
     | '/shop/$slug'
+    | '/shop/'
     | '/_authenticated/portal-admin/categories'
     | '/_authenticated/portal-admin/customers'
     | '/_authenticated/portal-admin/discounts'
@@ -509,8 +509,9 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   ProjectSubmittedRoute: typeof ProjectSubmittedRoute
   QuoteSubmittedRoute: typeof QuoteSubmittedRoute
-  ShopRoute: typeof ShopRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ShopSlugRoute: typeof ShopSlugRoute
+  ShopIndexRoute: typeof ShopIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -585,13 +586,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuoteSubmittedRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/shop': {
-      id: '/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof ShopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -620,12 +614,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/shop/': {
+      id: '/shop/'
+      path: '/shop'
+      fullPath: '/shop/'
+      preLoaderRoute: typeof ShopIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/$slug': {
       id: '/shop/$slug'
-      path: '/$slug'
+      path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
-      parentRoute: typeof ShopRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal-admin/': {
       id: '/_authenticated/portal-admin/'
@@ -931,16 +932,6 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
-interface ShopRouteChildren {
-  ShopSlugRoute: typeof ShopSlugRoute
-}
-
-const ShopRouteChildren: ShopRouteChildren = {
-  ShopSlugRoute: ShopSlugRoute,
-}
-
-const ShopRouteWithChildren = ShopRoute._addFileChildren(ShopRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -952,8 +943,9 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   ProjectSubmittedRoute: ProjectSubmittedRoute,
   QuoteSubmittedRoute: QuoteSubmittedRoute,
-  ShopRoute: ShopRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ShopSlugRoute: ShopSlugRoute,
+  ShopIndexRoute: ShopIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
