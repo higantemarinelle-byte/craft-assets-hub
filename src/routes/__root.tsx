@@ -1,3 +1,7 @@
+import { SITE_URL } from "@/content/site";
+import { SHARE_IMAGE_PATH } from "@/lib/storefront/event-photos";
+import { useEventsContent } from "@/lib/storefront/events";
+import { CtaBand } from "@/components/site/events/sections";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -74,16 +78,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Craft & Cling — DTF Transfers Printed Loud" },
-      { name: "description", content: "Premium Direct-to-Film transfers, custom gang sheets, and bulk designs for apparel makers. Printed to order, shipped fast." },
-      { property: "og:title", content: "Craft & Cling — DTF Transfers Printed Loud" },
-      { property: "og:description", content: "Premium Direct-to-Film transfers, custom gang sheets, and bulk designs for apparel makers. Printed to order, shipped fast." },
+      { title: "Craft & Cling — On-site souvenirs and photo booth for events" },
+      { name: "description", content: "Pick & Press souvenir booth and photo booth for events, designed around your theme. Based in Angeles, Pampanga. Request a quote." },
+      { property: "og:title", content: "Craft & Cling — On-site souvenirs and photo booth for events" },
+      { property: "og:description", content: "Pick & Press souvenir booth and photo booth for events, designed around your theme. Based in Angeles, Pampanga. Request a quote." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Craft & Cling — DTF Transfers Printed Loud" },
-      { name: "twitter:description", content: "Premium Direct-to-Film transfers, custom gang sheets, and bulk designs for apparel makers. Printed to order, shipped fast." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/14cb30f6-7c59-4b98-88b5-7ab796435e5e/id-preview-68bb4526--d9c9395c-8e2f-457e-90eb-f85c4bb76f1e.lovable.app-1783522494984.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/14cb30f6-7c59-4b98-88b5-7ab796435e5e/id-preview-68bb4526--d9c9395c-8e2f-457e-90eb-f85c4bb76f1e.lovable.app-1783522494984.png" },
+      { name: "twitter:title", content: "Craft & Cling — On-site souvenirs and photo booth for events" },
+      { name: "twitter:description", content: "Pick & Press souvenir booth and photo booth for events, designed around your theme. Based in Angeles, Pampanga. Request a quote." },
+      { property: "og:image", content: `${SITE_URL}${SHARE_IMAGE_PATH}` },
+      { name: "twitter:image", content: `${SITE_URL}${SHARE_IMAGE_PATH}` },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -115,15 +119,23 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function SiteCtaBand() {
+  const events = useEventsContent();
+  return <CtaBand events={events} />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/portal-admin");
+  // The quote pages are the destination of the band, so it is left off there.
+  const hideCtaBand = pathname.startsWith("/quote");
   const storefrontShell = (
     <div className="flex min-h-screen flex-col">
       <AnnouncementBar />
       <Header />
       <main className="flex-1"><Outlet /></main>
+      {!hideCtaBand && <SiteCtaBand />}
       <Footer />
     </div>
   );

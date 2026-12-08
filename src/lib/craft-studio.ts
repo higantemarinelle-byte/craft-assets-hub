@@ -27,6 +27,7 @@ export const CRAFT_GROUPS: CraftGroup[] = [
       { label: "Homepage", href: "/portal-admin/theme?panel=homepage" },
       { label: "Theme", href: "/portal-admin/theme?panel=theme" },
       { label: "Announcement", href: "/portal-admin/theme?panel=announcement" },
+      { label: "Events site", href: "/portal-admin/craft-studio/events" },
       { label: "Navigation", href: "/portal-admin/craft-studio/navigation" },
       { label: "Footer", href: "/portal-admin/craft-studio/footer" },
     ],

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2, Plus, ArrowUp, ArrowDown, Eye, EyeOff, GripVertical, ChevronRight } from "lucide-react";
 import { MediaPicker } from "@/components/admin/craft-studio/MediaPicker";
 import type { Theme, ThemeHomeSection } from "@/lib/theme";
+import { EventsSiteNotice } from "@/components/admin/craft-studio/events/EventsSiteNotice";
 import { SUPPORTED_CURRENCY_CODES } from "@/lib/theme";
 
 type Updater = (fn: (t: Theme) => Theme) => void;
@@ -179,6 +180,7 @@ export function ThemeAnnouncementEditor({ theme, update }: { theme: Theme; updat
 export function ThemeHeroEditor({ theme, update }: { theme: Theme; update: Updater }) {
   return (
     <div className="space-y-3">
+      <EventsSiteNotice about="homepage" />
       <Field label="Eyebrow"><Input value={theme.home.hero.eyebrow} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, eyebrow: e.target.value } } }))} /></Field>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Headline line 1">

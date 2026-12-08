@@ -6,6 +6,7 @@ import {
   type StorefrontDesignTokens,
 } from "@/lib/storefront/tokens";
 import { newId, type SocialPlatform } from "@/lib/storefront/site-config";
+import { DEFAULT_EVENTS, mergeEvents, type EventsContent } from "@/lib/storefront/events-content";
 
 export const SUPPORTED_CURRENCY_CODES = ["USD", "AUD", "EUR", "PHP"] as const;
 export type StorefrontCurrency = (typeof SUPPORTED_CURRENCY_CODES)[number];
@@ -153,6 +154,8 @@ export type Theme = {
   tokens: StorefrontDesignTokens;
   /** 005A — Storefront-wide currency for pricing displays and quotes. */
   commerce: { currency: StorefrontCurrency };
+  /** Events site content (homepage, packages, FAQs, quote form options, gallery). */
+  events: EventsContent;
 };
 
 export const DEFAULT_THEME: Theme = {
@@ -272,6 +275,7 @@ export const DEFAULT_THEME: Theme = {
   inventory: { lowStockThreshold: 10 },
   tokens: DEFAULT_DESIGN_TOKENS,
   commerce: { currency: "USD" },
+  events: DEFAULT_EVENTS,
 };
 
 // Deep-merge helper — user drafts may omit fields; fill in with defaults.
@@ -318,6 +322,7 @@ export function mergeTheme(partial: any): Theme {
         ? p.commerce.currency
         : DEFAULT_THEME.commerce.currency) as StorefrontCurrency,
     },
+    events: mergeEvents(p.events),
   };
 }
 

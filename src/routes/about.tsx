@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTheme } from "@/lib/theme-context";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About Craft & Cling — DTF Printers with Standards" },
-      { name: "description", content: "Independent DTF print shop obsessed with color, sharpness, and turnaround." },
-      { property: "og:title", content: "About Craft & Cling" },
-      { property: "og:description", content: "Independent DTF print shop obsessed with color, sharpness, and turnaround." },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "About Craft & Cling | Crafted with care. Made to cling.",
+      description:
+        "Craft & Cling is a customisation team based in Angeles, Pampanga, bringing on-site souvenirs and a photo booth to events, and printing for teams and businesses.",
+      path: "/about",
+    }),
   ssr: false,
   component: About,
 });

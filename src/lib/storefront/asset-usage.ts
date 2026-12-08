@@ -56,6 +56,20 @@ export function extractAssetRefs(theme: Theme | undefined | null): AssetRef[] {
     });
   }
 
+  const events = (theme as any)?.events;
+  const collage: any[] = Array.isArray(events?.home?.hero?.collage) ? events.home.hero.collage : [];
+  collage.forEach((slot, i) => {
+    if (slot?.assetId) {
+      refs.push({ assetId: slot.assetId, source_type: "theme", source_id: null, field_path: `events.home.hero.collage.${i}.assetId` });
+    }
+  });
+  const gallery: any[] = Array.isArray(events?.gallery?.photos) ? events.gallery.photos : [];
+  gallery.forEach((photo) => {
+    if (photo?.assetId) {
+      refs.push({ assetId: photo.assetId, source_type: "theme", source_id: null, field_path: `events.gallery.photos.${photo.id ?? "photo"}.assetId` });
+    }
+  });
+
   return refs;
 }
 

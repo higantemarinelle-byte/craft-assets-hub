@@ -77,6 +77,14 @@ export const FONT_OPTIONS: FontOption[] = [
     weights: [400, 500, 600, 700],
   },
   {
+    id: "lato",
+    name: "Lato",
+    stack: '"Lato", system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+    category: "sans",
+    weights: [400, 700, 900], // Lato ships no 500/600
+    google: "Lato",
+  },
+  {
     id: "system-serif",
     name: "System Serif",
     stack: 'ui-serif, Georgia, "Times New Roman", serif',

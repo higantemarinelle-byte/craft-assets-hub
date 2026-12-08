@@ -3,6 +3,7 @@
 // theme settings, version history). Right: persistent live preview.
 // Backend (save draft / publish / versions) is unchanged.
 
+import { EventsSiteNotice } from "@/components/admin/craft-studio/events/EventsSiteNotice";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -388,6 +389,7 @@ export function ThemeBuilder() {
                     {panel === "sections" && activeSection ? sectionLabel(activeSection) : PANEL_TITLES[panel]}
                   </div>
 
+                  {(isOn("homepage") || isOn("sections")) && <EventsSiteNotice about="homepage" />}
                   {isOn("homepage") && (
                     <SectionsEditor
                       sections={draft.home.sections}

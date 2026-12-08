@@ -15,14 +15,22 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as GangSheetRouteImport } from './routes/gang-sheet'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PackagesRouteImport } from './routes/packages'
+import { Route as PhotoBoothRouteImport } from './routes/photo-booth'
+import { Route as PickAndPressRouteImport } from './routes/pick-and-press'
+import { Route as PrintServicesRouteImport } from './routes/print-services'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectSubmittedRouteImport } from './routes/project-submitted'
 import { Route as QuoteSubmittedRouteImport } from './routes/quote-submitted'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedPortalAdminRouteRouteImport } from './routes/_authenticated/portal-admin/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as QuoteIndexRouteImport } from './routes/quote.index'
+import { Route as QuoteThanksRouteImport } from './routes/quote.thanks'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as AuthenticatedPortalAdminIndexRouteImport } from './routes/_authenticated/portal-admin/index'
@@ -33,10 +41,13 @@ import { Route as AuthenticatedPortalAdminThemeRouteImport } from './routes/_aut
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as AuthenticatedPortalAdminCraftStudioIndexRouteImport } from './routes/_authenticated/portal-admin/craft-studio.index'
 import { Route as AuthenticatedPortalAdminCraftStudioAssetsRouteImport } from './routes/_authenticated/portal-admin/craft-studio.assets'
+import { Route as AuthenticatedPortalAdminCraftStudioEventsRouteImport } from './routes/_authenticated/portal-admin/craft-studio.events'
 import { Route as AuthenticatedPortalAdminCraftStudioFooterRouteImport } from './routes/_authenticated/portal-admin/craft-studio.footer'
 import { Route as AuthenticatedPortalAdminCraftStudioNavigationRouteImport } from './routes/_authenticated/portal-admin/craft-studio.navigation'
 import { Route as AuthenticatedPortalAdminCustomersIndexRouteImport } from './routes/_authenticated/portal-admin/customers.index'
 import { Route as AuthenticatedPortalAdminCustomersIdRouteImport } from './routes/_authenticated/portal-admin/customers.$id'
+import { Route as AuthenticatedPortalAdminEventQuotesIndexRouteImport } from './routes/_authenticated/portal-admin/event-quotes.index'
+import { Route as AuthenticatedPortalAdminEventQuotesIdRouteImport } from './routes/_authenticated/portal-admin/event-quotes.$id'
 import { Route as AuthenticatedPortalAdminGangSheetPricingRouteImport } from './routes/_authenticated/portal-admin/gang-sheet.pricing'
 import { Route as AuthenticatedPortalAdminOrdersIndexRouteImport } from './routes/_authenticated/portal-admin/orders.index'
 import { Route as AuthenticatedPortalAdminProductsIndexRouteImport } from './routes/_authenticated/portal-admin/products.index'
@@ -77,6 +88,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GangSheetRoute = GangSheetRouteImport.update({
   id: '/gang-sheet',
   path: '/gang-sheet',
@@ -85,6 +101,31 @@ const GangSheetRoute = GangSheetRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackagesRoute = PackagesRouteImport.update({
+  id: '/packages',
+  path: '/packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotoBoothRoute = PhotoBoothRouteImport.update({
+  id: '/photo-booth',
+  path: '/photo-booth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PickAndPressRoute = PickAndPressRouteImport.update({
+  id: '/pick-and-press',
+  path: '/pick-and-press',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintServicesRoute = PrintServicesRouteImport.update({
+  id: '/print-services',
+  path: '/print-services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectSubmittedRoute = ProjectSubmittedRouteImport.update({
@@ -117,6 +158,16 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/callback',
   path: '/callback',
   getParentRoute: () => AuthRoute,
+} as any)
+const QuoteIndexRoute = QuoteIndexRouteImport.update({
+  id: '/quote/',
+  path: '/quote/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuoteThanksRoute = QuoteThanksRouteImport.update({
+  id: '/quote/thanks',
+  path: '/quote/thanks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
   id: '/shop/',
@@ -175,6 +226,12 @@ const AuthenticatedPortalAdminCraftStudioAssetsRoute =
     path: '/craft-studio/assets',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
+const AuthenticatedPortalAdminCraftStudioEventsRoute =
+  AuthenticatedPortalAdminCraftStudioEventsRouteImport.update({
+    id: '/craft-studio/events',
+    path: '/craft-studio/events',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
 const AuthenticatedPortalAdminCraftStudioFooterRoute =
   AuthenticatedPortalAdminCraftStudioFooterRouteImport.update({
     id: '/craft-studio/footer',
@@ -197,6 +254,18 @@ const AuthenticatedPortalAdminCustomersIdRoute =
   AuthenticatedPortalAdminCustomersIdRouteImport.update({
     id: '/customers/$id',
     path: '/customers/$id',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminEventQuotesIndexRoute =
+  AuthenticatedPortalAdminEventQuotesIndexRouteImport.update({
+    id: '/event-quotes/',
+    path: '/event-quotes/',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminEventQuotesIdRoute =
+  AuthenticatedPortalAdminEventQuotesIdRouteImport.update({
+    id: '/event-quotes/$id',
+    path: '/event-quotes/$id',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
 const AuthenticatedPortalAdminGangSheetPricingRoute =
@@ -266,15 +335,23 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/gallery': typeof GalleryRoute
   '/gang-sheet': typeof GangSheetRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/packages': typeof PackagesRoute
+  '/photo-booth': typeof PhotoBoothRoute
+  '/pick-and-press': typeof PickAndPressRoute
+  '/print-services': typeof PrintServicesRoute
+  '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -283,9 +360,11 @@ export interface FileRoutesByFullPath {
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/portal-admin/': typeof AuthenticatedPortalAdminIndexRoute
   '/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
+  '/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
   '/portal-admin/craft-studio/footer': typeof AuthenticatedPortalAdminCraftStudioFooterRoute
   '/portal-admin/craft-studio/navigation': typeof AuthenticatedPortalAdminCraftStudioNavigationRoute
   '/portal-admin/customers/$id': typeof AuthenticatedPortalAdminCustomersIdRoute
+  '/portal-admin/event-quotes/$id': typeof AuthenticatedPortalAdminEventQuotesIdRoute
   '/portal-admin/gang-sheet/pricing': typeof AuthenticatedPortalAdminGangSheetPricingRoute
   '/portal-admin/products/$id': typeof AuthenticatedPortalAdminProductsIdRoute
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
@@ -293,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
+  '/portal-admin/event-quotes/': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
   '/portal-admin/orders/': typeof AuthenticatedPortalAdminOrdersIndexRoute
   '/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
@@ -305,14 +385,22 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/gallery': typeof GalleryRoute
   '/gang-sheet': typeof GangSheetRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/packages': typeof PackagesRoute
+  '/photo-booth': typeof PhotoBoothRoute
+  '/pick-and-press': typeof PickAndPressRoute
+  '/print-services': typeof PrintServicesRoute
+  '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/quote': typeof QuoteIndexRoute
   '/shop': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -321,9 +409,11 @@ export interface FileRoutesByTo {
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/portal-admin': typeof AuthenticatedPortalAdminIndexRoute
   '/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
+  '/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
   '/portal-admin/craft-studio/footer': typeof AuthenticatedPortalAdminCraftStudioFooterRoute
   '/portal-admin/craft-studio/navigation': typeof AuthenticatedPortalAdminCraftStudioNavigationRoute
   '/portal-admin/customers/$id': typeof AuthenticatedPortalAdminCustomersIdRoute
+  '/portal-admin/event-quotes/$id': typeof AuthenticatedPortalAdminEventQuotesIdRoute
   '/portal-admin/gang-sheet/pricing': typeof AuthenticatedPortalAdminGangSheetPricingRoute
   '/portal-admin/products/$id': typeof AuthenticatedPortalAdminProductsIdRoute
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
@@ -331,6 +421,7 @@ export interface FileRoutesByTo {
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/portal-admin/craft-studio': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersIndexRoute
+  '/portal-admin/event-quotes': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
   '/portal-admin/orders': typeof AuthenticatedPortalAdminOrdersIndexRoute
   '/portal-admin/products': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsIndexRoute
@@ -345,15 +436,23 @@ export interface FileRoutesById {
   '/auth': typeof AuthRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/gallery': typeof GalleryRoute
   '/gang-sheet': typeof GangSheetRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/packages': typeof PackagesRoute
+  '/photo-booth': typeof PhotoBoothRoute
+  '/pick-and-press': typeof PickAndPressRoute
+  '/print-services': typeof PrintServicesRoute
+  '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/_authenticated/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/_authenticated/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
@@ -362,9 +461,11 @@ export interface FileRoutesById {
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/_authenticated/portal-admin/': typeof AuthenticatedPortalAdminIndexRoute
   '/_authenticated/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
+  '/_authenticated/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
   '/_authenticated/portal-admin/craft-studio/footer': typeof AuthenticatedPortalAdminCraftStudioFooterRoute
   '/_authenticated/portal-admin/craft-studio/navigation': typeof AuthenticatedPortalAdminCraftStudioNavigationRoute
   '/_authenticated/portal-admin/customers/$id': typeof AuthenticatedPortalAdminCustomersIdRoute
+  '/_authenticated/portal-admin/event-quotes/$id': typeof AuthenticatedPortalAdminEventQuotesIdRoute
   '/_authenticated/portal-admin/gang-sheet/pricing': typeof AuthenticatedPortalAdminGangSheetPricingRoute
   '/_authenticated/portal-admin/products/$id': typeof AuthenticatedPortalAdminProductsIdRoute
   '/_authenticated/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
@@ -372,6 +473,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   '/_authenticated/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/_authenticated/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
+  '/_authenticated/portal-admin/event-quotes/': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
   '/_authenticated/portal-admin/orders/': typeof AuthenticatedPortalAdminOrdersIndexRoute
   '/_authenticated/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/_authenticated/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
@@ -386,15 +488,23 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/checkout'
+    | '/gallery'
     | '/gang-sheet'
     | '/how-it-works'
+    | '/packages'
+    | '/photo-booth'
+    | '/pick-and-press'
+    | '/print-services'
+    | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
     | '/portal-admin'
     | '/account'
     | '/auth/callback'
+    | '/quote/thanks'
     | '/shop/$slug'
+    | '/quote/'
     | '/shop/'
     | '/portal-admin/categories'
     | '/portal-admin/discounts'
@@ -403,9 +513,11 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/portal-admin/'
     | '/portal-admin/craft-studio/assets'
+    | '/portal-admin/craft-studio/events'
     | '/portal-admin/craft-studio/footer'
     | '/portal-admin/craft-studio/navigation'
     | '/portal-admin/customers/$id'
+    | '/portal-admin/event-quotes/$id'
     | '/portal-admin/gang-sheet/pricing'
     | '/portal-admin/products/$id'
     | '/portal-admin/products/new'
@@ -413,6 +525,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests/$id'
     | '/portal-admin/craft-studio/'
     | '/portal-admin/customers/'
+    | '/portal-admin/event-quotes/'
     | '/portal-admin/orders/'
     | '/portal-admin/products/'
     | '/portal-admin/projects/'
@@ -425,14 +538,22 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/checkout'
+    | '/gallery'
     | '/gang-sheet'
     | '/how-it-works'
+    | '/packages'
+    | '/photo-booth'
+    | '/pick-and-press'
+    | '/print-services'
+    | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
     | '/account'
     | '/auth/callback'
+    | '/quote/thanks'
     | '/shop/$slug'
+    | '/quote'
     | '/shop'
     | '/portal-admin/categories'
     | '/portal-admin/discounts'
@@ -441,9 +562,11 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/portal-admin'
     | '/portal-admin/craft-studio/assets'
+    | '/portal-admin/craft-studio/events'
     | '/portal-admin/craft-studio/footer'
     | '/portal-admin/craft-studio/navigation'
     | '/portal-admin/customers/$id'
+    | '/portal-admin/event-quotes/$id'
     | '/portal-admin/gang-sheet/pricing'
     | '/portal-admin/products/$id'
     | '/portal-admin/products/new'
@@ -451,6 +574,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests/$id'
     | '/portal-admin/craft-studio'
     | '/portal-admin/customers'
+    | '/portal-admin/event-quotes'
     | '/portal-admin/orders'
     | '/portal-admin/products'
     | '/portal-admin/projects'
@@ -464,15 +588,23 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cart'
     | '/checkout'
+    | '/gallery'
     | '/gang-sheet'
     | '/how-it-works'
+    | '/packages'
+    | '/photo-booth'
+    | '/pick-and-press'
+    | '/print-services'
+    | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
     | '/_authenticated/portal-admin'
     | '/_authenticated/account'
     | '/auth/callback'
+    | '/quote/thanks'
     | '/shop/$slug'
+    | '/quote/'
     | '/shop/'
     | '/_authenticated/portal-admin/categories'
     | '/_authenticated/portal-admin/discounts'
@@ -481,9 +613,11 @@ export interface FileRouteTypes {
     | '/_authenticated/projects/$id'
     | '/_authenticated/portal-admin/'
     | '/_authenticated/portal-admin/craft-studio/assets'
+    | '/_authenticated/portal-admin/craft-studio/events'
     | '/_authenticated/portal-admin/craft-studio/footer'
     | '/_authenticated/portal-admin/craft-studio/navigation'
     | '/_authenticated/portal-admin/customers/$id'
+    | '/_authenticated/portal-admin/event-quotes/$id'
     | '/_authenticated/portal-admin/gang-sheet/pricing'
     | '/_authenticated/portal-admin/products/$id'
     | '/_authenticated/portal-admin/products/new'
@@ -491,6 +625,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/quote-requests/$id'
     | '/_authenticated/portal-admin/craft-studio/'
     | '/_authenticated/portal-admin/customers/'
+    | '/_authenticated/portal-admin/event-quotes/'
     | '/_authenticated/portal-admin/orders/'
     | '/_authenticated/portal-admin/products/'
     | '/_authenticated/portal-admin/projects/'
@@ -505,12 +640,20 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  GalleryRoute: typeof GalleryRoute
   GangSheetRoute: typeof GangSheetRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  PackagesRoute: typeof PackagesRoute
+  PhotoBoothRoute: typeof PhotoBoothRoute
+  PickAndPressRoute: typeof PickAndPressRoute
+  PrintServicesRoute: typeof PrintServicesRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProjectSubmittedRoute: typeof ProjectSubmittedRoute
   QuoteSubmittedRoute: typeof QuoteSubmittedRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  QuoteThanksRoute: typeof QuoteThanksRoute
   ShopSlugRoute: typeof ShopSlugRoute
+  QuoteIndexRoute: typeof QuoteIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
 }
 
@@ -558,6 +701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gang-sheet': {
       id: '/gang-sheet'
       path: '/gang-sheet'
@@ -570,6 +720,41 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/packages': {
+      id: '/packages'
+      path: '/packages'
+      fullPath: '/packages'
+      preLoaderRoute: typeof PackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photo-booth': {
+      id: '/photo-booth'
+      path: '/photo-booth'
+      fullPath: '/photo-booth'
+      preLoaderRoute: typeof PhotoBoothRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pick-and-press': {
+      id: '/pick-and-press'
+      path: '/pick-and-press'
+      fullPath: '/pick-and-press'
+      preLoaderRoute: typeof PickAndPressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/print-services': {
+      id: '/print-services'
+      path: '/print-services'
+      fullPath: '/print-services'
+      preLoaderRoute: typeof PrintServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/project-submitted': {
@@ -613,6 +798,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/quote/': {
+      id: '/quote/'
+      path: '/quote'
+      fullPath: '/quote/'
+      preLoaderRoute: typeof QuoteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quote/thanks': {
+      id: '/quote/thanks'
+      path: '/quote/thanks'
+      fullPath: '/quote/thanks'
+      preLoaderRoute: typeof QuoteThanksRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/shop/': {
       id: '/shop/'
@@ -684,6 +883,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminCraftStudioAssetsRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/craft-studio/events': {
+      id: '/_authenticated/portal-admin/craft-studio/events'
+      path: '/craft-studio/events'
+      fullPath: '/portal-admin/craft-studio/events'
+      preLoaderRoute: typeof AuthenticatedPortalAdminCraftStudioEventsRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
     '/_authenticated/portal-admin/craft-studio/footer': {
       id: '/_authenticated/portal-admin/craft-studio/footer'
       path: '/craft-studio/footer'
@@ -710,6 +916,20 @@ declare module '@tanstack/react-router' {
       path: '/customers/$id'
       fullPath: '/portal-admin/customers/$id'
       preLoaderRoute: typeof AuthenticatedPortalAdminCustomersIdRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
+    '/_authenticated/portal-admin/event-quotes/': {
+      id: '/_authenticated/portal-admin/event-quotes/'
+      path: '/event-quotes'
+      fullPath: '/portal-admin/event-quotes/'
+      preLoaderRoute: typeof AuthenticatedPortalAdminEventQuotesIndexRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
+    '/_authenticated/portal-admin/event-quotes/$id': {
+      id: '/_authenticated/portal-admin/event-quotes/$id'
+      path: '/event-quotes/$id'
+      fullPath: '/portal-admin/event-quotes/$id'
+      preLoaderRoute: typeof AuthenticatedPortalAdminEventQuotesIdRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
     '/_authenticated/portal-admin/gang-sheet/pricing': {
@@ -792,9 +1012,11 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminThemeRoute: typeof AuthenticatedPortalAdminThemeRoute
   AuthenticatedPortalAdminIndexRoute: typeof AuthenticatedPortalAdminIndexRoute
   AuthenticatedPortalAdminCraftStudioAssetsRoute: typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
+  AuthenticatedPortalAdminCraftStudioEventsRoute: typeof AuthenticatedPortalAdminCraftStudioEventsRoute
   AuthenticatedPortalAdminCraftStudioFooterRoute: typeof AuthenticatedPortalAdminCraftStudioFooterRoute
   AuthenticatedPortalAdminCraftStudioNavigationRoute: typeof AuthenticatedPortalAdminCraftStudioNavigationRoute
   AuthenticatedPortalAdminCustomersIdRoute: typeof AuthenticatedPortalAdminCustomersIdRoute
+  AuthenticatedPortalAdminEventQuotesIdRoute: typeof AuthenticatedPortalAdminEventQuotesIdRoute
   AuthenticatedPortalAdminGangSheetPricingRoute: typeof AuthenticatedPortalAdminGangSheetPricingRoute
   AuthenticatedPortalAdminProductsIdRoute: typeof AuthenticatedPortalAdminProductsIdRoute
   AuthenticatedPortalAdminProductsNewRoute: typeof AuthenticatedPortalAdminProductsNewRoute
@@ -802,6 +1024,7 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminQuoteRequestsIdRoute: typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
   AuthenticatedPortalAdminCraftStudioIndexRoute: typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   AuthenticatedPortalAdminCustomersIndexRoute: typeof AuthenticatedPortalAdminCustomersIndexRoute
+  AuthenticatedPortalAdminEventQuotesIndexRoute: typeof AuthenticatedPortalAdminEventQuotesIndexRoute
   AuthenticatedPortalAdminOrdersIndexRoute: typeof AuthenticatedPortalAdminOrdersIndexRoute
   AuthenticatedPortalAdminProductsIndexRoute: typeof AuthenticatedPortalAdminProductsIndexRoute
   AuthenticatedPortalAdminProjectsIndexRoute: typeof AuthenticatedPortalAdminProjectsIndexRoute
@@ -821,12 +1044,16 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
     AuthenticatedPortalAdminIndexRoute: AuthenticatedPortalAdminIndexRoute,
     AuthenticatedPortalAdminCraftStudioAssetsRoute:
       AuthenticatedPortalAdminCraftStudioAssetsRoute,
+    AuthenticatedPortalAdminCraftStudioEventsRoute:
+      AuthenticatedPortalAdminCraftStudioEventsRoute,
     AuthenticatedPortalAdminCraftStudioFooterRoute:
       AuthenticatedPortalAdminCraftStudioFooterRoute,
     AuthenticatedPortalAdminCraftStudioNavigationRoute:
       AuthenticatedPortalAdminCraftStudioNavigationRoute,
     AuthenticatedPortalAdminCustomersIdRoute:
       AuthenticatedPortalAdminCustomersIdRoute,
+    AuthenticatedPortalAdminEventQuotesIdRoute:
+      AuthenticatedPortalAdminEventQuotesIdRoute,
     AuthenticatedPortalAdminGangSheetPricingRoute:
       AuthenticatedPortalAdminGangSheetPricingRoute,
     AuthenticatedPortalAdminProductsIdRoute:
@@ -841,6 +1068,8 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminCraftStudioIndexRoute,
     AuthenticatedPortalAdminCustomersIndexRoute:
       AuthenticatedPortalAdminCustomersIndexRoute,
+    AuthenticatedPortalAdminEventQuotesIndexRoute:
+      AuthenticatedPortalAdminEventQuotesIndexRoute,
     AuthenticatedPortalAdminOrdersIndexRoute:
       AuthenticatedPortalAdminOrdersIndexRoute,
     AuthenticatedPortalAdminProductsIndexRoute:
@@ -891,12 +1120,20 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  GalleryRoute: GalleryRoute,
   GangSheetRoute: GangSheetRoute,
   HowItWorksRoute: HowItWorksRoute,
+  PackagesRoute: PackagesRoute,
+  PhotoBoothRoute: PhotoBoothRoute,
+  PickAndPressRoute: PickAndPressRoute,
+  PrintServicesRoute: PrintServicesRoute,
+  PrivacyRoute: PrivacyRoute,
   ProjectSubmittedRoute: ProjectSubmittedRoute,
   QuoteSubmittedRoute: QuoteSubmittedRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  QuoteThanksRoute: QuoteThanksRoute,
   ShopSlugRoute: ShopSlugRoute,
+  QuoteIndexRoute: QuoteIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
 }
 export const routeTree = rootRouteImport

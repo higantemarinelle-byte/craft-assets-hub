@@ -3,6 +3,7 @@
 // so an attacker cannot bypass the client and inject unsafe CSS.
 
 import { z } from "zod";
+import { eventsSchema } from "@/lib/storefront/events-content";
 import { FONT_IDS } from "./fonts";
 import {
   FOOTER_LIMITS,
@@ -113,6 +114,13 @@ export function validateThemeDraft(draft: unknown): { ok: true; draft: any } | {
       }
       hero[key] = parsed.data;
     }
+  }
+  if (d?.events !== undefined) {
+    const parsed = eventsSchema.safeParse(d.events);
+    if (!parsed.success) {
+      return { ok: false, error: `events: ${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` };
+    }
+    d.events = parsed.data;
   }
   if (d?.navigation !== undefined) {
     const parsed = navigationSchema.safeParse(d.navigation);

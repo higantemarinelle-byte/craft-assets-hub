@@ -10,6 +10,7 @@ import { useThemeDraft } from "../site-editor/useThemeDraft";
 import { BuilderHeader } from "../site-editor/BuilderHeader";
 import { NavigationItemEditor } from "./NavigationItemEditor";
 import { NavigationPreview } from "./NavigationPreview";
+import { EventsSiteNotice } from "../events/EventsSiteNotice";
 
 export function NavigationBuilder() {
   const { draft, dirty, busy, isLoading, error, update, save, publish } = useThemeDraft();
@@ -45,6 +46,7 @@ export function NavigationBuilder() {
         onSave={save}
         onPublish={publish}
       />
+      <EventsSiteNotice about="navigation" />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6">
