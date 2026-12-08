@@ -1,34 +1,40 @@
-# Events-first rebuild of the public site
+# Events-first rebuild, revised: editable in Craft Studio, matching the approved mockup
 
-## What the site becomes
-- Header on every public page: Pick & Press · Photo Booth · Packages · Print Services · Gallery · About, plus one "Request a quote" button to /quote. Mobile: a full menu panel with the same links and the button, closing on tap.
-- The header no longer shows gang sheets, DTF, the shop search icon or the Project Cart button. The cart button reappears only while a visitor has items in their cart, so shop users are never stranded. The account icon stays.
-- A "Request a quote" band sits above the existing Craft Studio footer on every public page (same label as the header). The Studio footer, announcement bar, logo and colours are untouched.
-- Shop, cart, submit, gang sheet, account and every admin page keep working at their current addresses; they are just no longer linked from the header or homepage.
+## What changes from the first plan
+- Events content is a new `events` part of the theme, edited in Craft Studio through the existing save draft and publish flow. Code holds the defaults (the mockup's copy), so this draft shows the full site with no data written.
+- Layout, sections, copy and style follow the approved mockup, with the styled collage hero (`.hero2`). The yellow review bar is left out.
+- The quote form gains optional Pick & Press items (with sizes and quantity) and photo booth prints.
+- Unchanged from the first plan: header links and "Request a quote" button in code, cart button only when the cart has items, no search icon, CTA band above the Studio footer, all existing addresses kept, admin Event Quotes list and detail, Lato added to the font list, sitemap, privacy page, no prices and nothing invented.
 
-## Pages
-| Address | Content |
+## Pages (as in the mockup)
+Home, /pick-and-press (with `#how`), /photo-booth (icon and text only, no images), /packages, /quote, /quote/thanks, /print-services, /gallery, /privacy, and /about (only its page title and description change in code).
+
+## Quote form additions
+- Pick & Press items appear when the service is Pick & Press or Bundle. Each item is a checkbox; ticking it reveals size chips (multi-select) where the item has sizes, the help text "Sizes are confirmed in your quote." where it has none, a short text field for "Something else", and an optional "How many?" for every item.
+- Photo booth prints appear when the service is Photo booth or Bundle: multi-select chips.
+- Changing the service hides the other block and clears its answers so stale choices are never sent.
+- The thanks page and the admin detail page list the chosen items, sizes, quantities and prints.
+
+## How the server checks these lists (recommendation: shape and limits only)
+The lists are now editable, so checking a request against the published lists would reject a real customer whenever the owner edits a list while that customer has the form open, and a lost request costs more than an odd label. So the server checks shape and size only: up to 20 items; item name up to 80 characters; up to 20 sizes of up to 40 characters each; quantity a whole number from 1 to 100000; detail up to 200 characters; up to 10 prints of up to 80 characters each; service and package up to 80 characters. The text is saved as submitted and shown as plain text in admin. The form itself only offers the published options.
+
+## Craft Studio: new "Events site" editor
+Opened from the Storefront editor group; uses the same draft, Save draft and Publish buttons as the other builders, so version snapshots and rollback cover it. Tabs:
+
+| Tab | Fields |
 | --- | --- |
-| / | Hero with photo 01, "Request a quote" + "See how it works" (to /pick-and-press#how); three service cards; three steps with photos 03, 04, 05; "Designed around your theme" with photo 09; gallery strip (06, 07, 08, 10); Print Services teaser; service-area line; closing band. New title, description and share tags. |
-| /pick-and-press | What it is, items, about 15 theme-matched designs, our team runs it, how it works (id "how"), the three packages, the four FAQs with your exact wording, CTA. |
-| /photo-booth | What's included and the two packages as an icon-and-text layout. No images at all. |
-| /packages | Side-by-side cards, minimum and add-ons, bundle. Each button goes to /quote?service=...&package=... |
-| /quote | Intro, form, Messenger button. |
-| /quote/thanks | Key details repeated, "We'll email your quote to {email}", what happens next, Messenger link. Not indexed. |
-| /print-services | Four cards, CTA to /quote?service=print. |
-| /gallery | Grid of the 10 photos with alt text and captions. |
-| /privacy | Short plain-language notice. |
-| /about | Unchanged, apart from fitting the new header (see open questions). |
+| Home | Hero eyebrow, headline, body, two button labels; up to 3 hero collage photos (asset library, default bundled); service-area line; closing band heading, text, button label |
+| Services and steps | Three service cards (title, text, link label); three steps (title, text); "Designed around your theme" heading, two paragraphs |
+| Packages | Per service (Pick & Press, Photo booth): name, optional tag, inclusions list, enabled, order; minimum and add-ons text; Bundle title and text. No price fields |
+| FAQ | Question, answer, enabled, order |
+| Print services | Cards: title, text, enabled, order |
+| Quote form | Event types; services; packages per service (taken from the Packages tab); Pick & Press items (name, sizes list, enabled); photo booth print options |
+| Gallery | Photos from the asset library with alt text and caption, order; empty means the 10 bundled photos |
 
-No prices, testimonials, counts, reply-time promises or stock/AI images anywhere. Copy is written only from the facts you supplied.
+A notice on this editor, the Navigation builder and the Theme Builder's Hero/Home panels says: header navigation is set in code for now, and the homepage is now edited under Events site.
 
-## Quote form
-- Fields exactly as listed. Service and package are pre-filled from the address and stay editable. Theme gets a highlighted block.
-- Checks, in the browser and again on the server: required fields, email shape, phone of 7 to 15 digits after removing spaces, dashes, brackets and a leading + (so 0917…, +63 917…, and landlines pass), event date not in the past (Manila time), guests a whole number from 1 to 100000, notes up to 2000 characters, other text up to 200.
-- Hidden honeypot field; a filled one gets a normal-looking success and nothing is saved.
-- The thanks page reads the submitted details from the browser tab's own storage, so the email and phone never appear in the address bar. Only the reference is in the address.
-- If saving fails, the form keeps what was typed and shows a message with the Messenger link.
-
-## Admin
-- Event Quotes in the sidebar directly under Quote Requests.
-- List: reference, received date, name, event type, event date, service/package, status. Detail: all fields, status change, internal notes, email and call links. Staff-only, checked on the server for every read and write.
+## Suggested About copy for the owner to paste into Studio at go-live
+- **Crafted with care. Made to cling.** Craft & Cling is a customisation team based in Angeles, Pampanga. We bring on-site souvenirs and a photo booth to events such as birthdays, weddings, school and company gatherings, and we print for teams and businesses.
+- **Care in the craft.** Every piece is pressed by our team, at your event.
+- **Clarity in the process.** You know what's included and what happens next before you book.
+- **Creativity in the outcome.** Designs made around your theme.
