@@ -276,6 +276,79 @@ export type Database = {
         }
         Relationships: []
       }
+      event_quote_requests: {
+        Row: {
+          city: string
+          created_at: string
+          email: string
+          event_date: string
+          event_type: string
+          expected_guests: number | null
+          id: string
+          internal_notes: string | null
+          items: NonNullable<Json>
+          name: string
+          notes: string | null
+          package: string | null
+          phone: string
+          prints: string[]
+          reference: string | null
+          service: string | null
+          source_page: string | null
+          start_time: string
+          status: string
+          theme: string | null
+          venue: string
+        }
+        ComputedFields: never
+        Insert: {
+          city: string
+          created_at?: string
+          email: string
+          event_date: string
+          event_type: string
+          expected_guests?: number | null
+          id?: string
+          internal_notes?: string | null
+          items?: NonNullable<Json>
+          name: string
+          notes?: string | null
+          package?: string | null
+          phone: string
+          prints?: string[]
+          reference?: string | null
+          service?: string | null
+          source_page?: string | null
+          start_time: string
+          status?: string
+          theme?: string | null
+          venue: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          email?: string
+          event_date?: string
+          event_type?: string
+          expected_guests?: number | null
+          id?: string
+          internal_notes?: string | null
+          items?: NonNullable<Json>
+          name?: string
+          notes?: string | null
+          package?: string | null
+          phone?: string
+          prints?: string[]
+          reference?: string | null
+          service?: string | null
+          source_page?: string | null
+          start_time?: string
+          status?: string
+          theme?: string | null
+          venue?: string
+        }
+        Relationships: []
+      }
       gang_sheet_pricing_rules: {
         Row: {
           base_price: number
