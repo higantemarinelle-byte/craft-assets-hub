@@ -79,8 +79,8 @@ function ProjectSubmitted() {
 
       {isGuest && (
         <p className="mt-4 text-center text-sm text-ink/75">
-          Want to track this project?{" "}
-          <Link to="/auth" className="font-bold underline hover:text-magenta">Create an account with the same email.</Link>
+          {contact ? `We'll contact you by ${contact}.` : "We'll contact you soon."}
+          {ref ? <> Keep your reference <span className="font-bold">{ref}</span> handy if you message us.</> : null}
         </p>
       )}
 

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 const STATUSES = ["pending", "processing", "printed", "shipped", "delivered", "cancelled"] as const;
 
-export const Route = createFileRoute("/_authenticated/portal-admin/orders")({
+export const Route = createFileRoute("/_authenticated/portal-admin/orders/")({
   head: () => ({ meta: [{ title: "Orders — Admin" }, { name: "robots", content: "noindex" }] }),
   component: OrdersPage,
 });

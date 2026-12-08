@@ -6,7 +6,7 @@ import { adminListCustomers } from "@/lib/admin.functions";
 import { money } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/_authenticated/portal-admin/customers")({
+export const Route = createFileRoute("/_authenticated/portal-admin/customers/")({
   head: () => ({ meta: [{ title: "Customers — Admin" }, { name: "robots", content: "noindex" }] }),
   component: CustomersPage,
 });

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { adminListQuoteRequests } from "@/lib/quotes/quotes.functions";
 import { money } from "@/lib/format";
 
-export const Route = createFileRoute("/_authenticated/portal-admin/quote-requests")({
+export const Route = createFileRoute("/_authenticated/portal-admin/quote-requests/")({
   head: () => ({ meta: [{ title: "Quote Requests — Craft OS" }, { name: "robots", content: "noindex" }] }),
   component: QuoteRequestsList,
 });
