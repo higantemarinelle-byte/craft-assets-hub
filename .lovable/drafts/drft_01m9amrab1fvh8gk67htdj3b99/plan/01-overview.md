@@ -9,7 +9,7 @@
 ## Pages
 | Address | Content |
 | --- | --- |
-| / | Hero with photo 01, "Request a quote" + "See how it works" (to /pick-and-press#how); three service cards; three steps with photos 03, 04, 05; "Designed around your theme" with photo 09; gallery strip; Print Services teaser; service-area line; closing band. New title, description and share tags. |
+| / | Hero with photo 01, "Request a quote" + "See how it works" (to /pick-and-press#how); three service cards; three steps with photos 03, 04, 05; "Designed around your theme" with photo 09; gallery strip (06, 07, 08, 10); Print Services teaser; service-area line; closing band. New title, description and share tags. |
 | /pick-and-press | What it is, items, about 15 theme-matched designs, our team runs it, how it works (id "how"), the three packages, the four FAQs with your exact wording, CTA. |
 | /photo-booth | What's included and the two packages as an icon-and-text layout. No images at all. |
 | /packages | Side-by-side cards, minimum and add-ons, bundle. Each button goes to /quote?service=...&package=... |

@@ -6,7 +6,6 @@
 4. **Header cart button**: my choice is to hide it unless the cart has items, and to drop the shop search icon. Say if you want them kept visible.
 5. **Staff pages cannot be opened by me** (no staff sign-in on your Supabase). The Event Quotes list and detail will be type-checked and the staff check unit-reviewed, but you will need to open them once.
 6. **Homepage in Craft Studio**: after this change, edits to hero text, buttons and sections in Studio will no longer appear on the homepage (colours, logo, fonts, announcement bar and footer still will). The notice in the editors says so. The Theme Builder preview will keep showing the old homepage layout.
-7. **Link preview image**: the share image is a 1200x630 crop of photo 01. Previews on the live address only update after publishing.
-8. **Privacy page**: it will describe what the form collects and why, who to contact (your email), and the site's visitor statistics. I will not state a retention period, a registered data protection officer or NPC registration unless you give me those facts.
-9. **Photo 02** is used only in the gallery; photo 09 is the "Designed around your theme" image. Photos 06, 07, 08, 10 appear in the gallery strip and gallery page. The guests in the photos are identifiable, including children at a birthday; please confirm the owner has the hosts' permission to publish them.
-10. **No spam protection beyond the honeypot and length limits.** A determined bot could still fill the table; a captcha can be added later if that happens.
+7. **Privacy page**: it will describe what the form collects and why, who to contact (your email), and the site's visitor statistics. I will not state a retention period, a registered data protection officer or NPC registration unless you give me those facts.
+8. **People in the photos**: the guests in the photos are identifiable, including children at a birthday; please confirm the owner has the hosts' permission to publish them.
+9. **No spam protection beyond the honeypot and length limits.** A determined bot could still fill the table; a captcha can be added later if that happens.
