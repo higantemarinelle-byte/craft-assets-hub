@@ -6,14 +6,8 @@
 - The quote form gains optional Pick & Press items (with sizes and quantity) and photo booth prints.
 - Unchanged: header in code, cart button only when the cart has items, no search icon, CTA band above the Studio footer, existing addresses kept, admin Event Quotes, Lato in the font list, sitemap, privacy page (mockup wording plus the site's cookie-free visit statistics), no prices, nothing invented.
 
-## Pages (as in the mockup)
-Home, /pick-and-press (with `#how`), /photo-booth (icon and text only, no images), /packages, /quote, /quote/thanks, /print-services, /gallery, /privacy, and /about (only its page title and description change in code).
-
 ## Quote form additions
-- Pick & Press items appear when the service is Pick & Press or Bundle. Each item is a checkbox; ticking it reveals size chips (multi-select) where the item has sizes, the help text "Sizes are confirmed in your quote." where it has none, a short text field for "Something else", and an optional "How many?" for every item.
-- Photo booth prints appear when the service is Photo booth or Bundle: multi-select chips.
-- Changing the service hides the other block and clears its answers so stale choices are never sent.
-- The thanks page and the admin detail page list the chosen items, sizes, quantities and prints.
+Items, sizes, "How many?" and prints exactly as in your brief, all optional. Changing the service hides the block that no longer applies and clears its answers, so stale choices are never sent. The thanks page and the admin detail page list the chosen items, sizes, quantities and prints.
 
 ## How the server checks these lists (recommendation: shape and limits only)
 Checking against the published lists would reject a real customer whenever the owner edits a list while that customer has the form open. So the server checks shape and size only: up to 20 items; item name up to 80 characters; up to 20 sizes of up to 40 characters each; quantity a whole number from 1 to 100000; detail up to 200 characters; up to 10 prints of up to 80 characters each; service and package up to 80 characters. The text is saved as submitted and shown as plain text in admin. The form itself only offers the published options.

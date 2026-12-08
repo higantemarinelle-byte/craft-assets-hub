@@ -11,7 +11,7 @@
 - `src/components/site/events/`: hero collage (soft brand shapes behind the photos, clear of the text), responsive photo, service cards, steps, package card, FAQ list, CTA band, quote form, item picker, chip group. Token classes only.
 - Routes: `pick-and-press.tsx`, `photo-booth.tsx`, `packages.tsx`, `quote.index.tsx`, `quote.thanks.tsx` (noindex), `print-services.tsx`, `gallery.tsx`, `privacy.tsx`.
 - `src/lib/event-quotes/`: `event-quotes.schema.ts`, `event-quotes.server.ts` (service client, staff check, insert/list/update, marked no-op `notifyOwnerOfEventQuote()`), `event-quotes.functions.ts`, `event-quotes.schema.test.ts`.
-- `src/lib/theme.events.test.ts`: missing `events` gives defaults; partial `events` keeps saved fields and fills the rest; over-limit lists are rejected.
+- `src/lib/theme.events.test.ts`: missing `events` gives defaults; partial keeps saved fields; over-limit lists rejected.
 - Admin: `portal-admin/event-quotes.index.tsx`, `event-quotes.$id.tsx`; Studio: `portal-admin/craft-studio.events.tsx` and `src/components/admin/craft-studio/events/` (one editor per tab, reusing `useThemeDraft`, `BuilderHeader`, `MediaPicker`).
 
 ### Changed files
