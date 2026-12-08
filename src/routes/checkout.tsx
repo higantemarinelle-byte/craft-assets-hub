@@ -201,7 +201,6 @@ function Checkout() {
               <SelectContent>
                 <SelectItem value="Messenger">Messenger</SelectItem>
                 <SelectItem value="Facebook">Facebook</SelectItem>
-                <SelectItem value="Instagram">Instagram</SelectItem>
                 <SelectItem value="WhatsApp">WhatsApp</SelectItem>
                 <SelectItem value="Viber">Viber</SelectItem>
                 <SelectItem value="Email">Email</SelectItem>
