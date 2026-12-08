@@ -2,8 +2,7 @@
 
 ## What changes from the first plan
 - Events content is a new `events` part of the theme, edited in Craft Studio through the existing save draft and publish flow. Code holds the defaults (the mockup's copy), so this draft shows the full site with no data written.
-- Layout, sections, copy and style follow the approved mockup, with the styled collage hero (`.hero2`). The yellow review bar is left out.
-- The quote form gains optional Pick & Press items (with sizes and quantity) and photo booth prints.
+- Layout, copy and style follow the approved mockup with the styled collage hero (`.hero2`); the yellow review bar is left out.
 - Unchanged: header in code, cart button only when the cart has items, no search icon, CTA band above the Studio footer, existing addresses kept, admin Event Quotes, Lato in the font list, sitemap, privacy page (mockup wording plus the site's cookie-free visit statistics), no prices, nothing invented.
 
 ## Quote form additions
