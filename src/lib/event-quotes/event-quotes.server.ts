@@ -3,6 +3,13 @@
 // service-role client here, after the caller has been checked by the
 // server function that calls in.
 
+import { sendTemplateEmail } from "../email-templates/send-email";
+import {
+  EVENT_QUOTE_OWNER_EMAIL,
+  confirmationEmailData,
+  ownerAlertEmailData,
+  type SavedEventQuote,
+} from "./event-quotes.email";
 import type { EventQuoteData, EventQuoteStatus } from "./event-quotes.schema";
 
 const TABLE = "event_quote_requests";
@@ -13,7 +20,7 @@ async function adminClient() {
   return supabaseAdmin as any;
 }
 
-export async function insertEventQuote(data: EventQuoteData): Promise<{ id: string; reference: string | null }> {
+export async function insertEventQuote(data: EventQuoteData): Promise<SavedEventQuote> {
   const admin = await adminClient();
   const { data: row, error } = await admin
     .from(TABLE)
@@ -35,13 +42,17 @@ export async function insertEventQuote(data: EventQuoteData): Promise<{ id: stri
       notes: data.notes || null,
       source_page: data.source_page || null,
     })
-    .select("id, reference")
+    .select("id, reference, created_at")
     .single();
   if (error || !row) {
     console.error("[event-quotes] insert failed", error);
     throw new Error("SAVE_FAILED");
   }
-  return { id: row.id as string, reference: (row.reference as string | null) ?? null };
+  return {
+    id: row.id as string,
+    reference: (row.reference as string | null) ?? null,
+    created_at: (row.created_at as string | null) ?? null,
+  };
 }
 
 export async function listEventQuotes() {
@@ -82,13 +93,33 @@ export async function updateEventQuote(id: string, patch: { status?: EventQuoteS
 }
 
 /**
- * ============================================================
- * OWNER EMAIL NOTIFICATION — NOT WIRED YET (no email provider).
- * This is the single place to send "new event quote request"
- * to the owner. It runs after the request is saved and must
- * never throw: a failed email must not lose the request.
- * ============================================================
+ * Emails for a newly saved event quote request: an alert to the owner (reply
+ * goes to the customer) and a confirmation to the customer (reply goes to the
+ * owner). Runs after the request is saved. Each send fails on its own and
+ * neither ever throws: a failed email must not lose the request.
  */
-export async function notifyOwnerOfEventQuote(_request: { id: string; reference: string | null }): Promise<void> {
-  // Intentionally empty until an email provider is connected.
+export async function notifyOwnerOfEventQuote(saved: SavedEventQuote, data: EventQuoteData): Promise<void> {
+  const ownerAlert = async () => {
+    try {
+      await sendTemplateEmail("event-quote-owner-alert", EVENT_QUOTE_OWNER_EMAIL, {
+        templateData: ownerAlertEmailData(saved, data),
+        idempotencyKey: `event-quote-owner-${saved.id}`,
+        replyTo: data.email,
+      });
+    } catch (e) {
+      console.error("[event-quotes] owner alert email failed", saved.id, e);
+    }
+  };
+  const confirmation = async () => {
+    try {
+      await sendTemplateEmail("event-quote-confirmation", data.email, {
+        templateData: confirmationEmailData(saved, data),
+        idempotencyKey: `event-quote-confirm-${saved.id}`,
+        replyTo: EVENT_QUOTE_OWNER_EMAIL,
+      });
+    } catch (e) {
+      console.error("[event-quotes] confirmation email failed", saved.id, e);
+    }
+  };
+  await Promise.all([ownerAlert(), confirmation()]);
 }

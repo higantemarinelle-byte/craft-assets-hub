@@ -24,9 +24,9 @@ export const submitEventQuote = createServerFn({ method: "POST" })
     try {
       const saved = await insertEventQuote(data);
       try {
-        await notifyOwnerOfEventQuote(saved);
+        await notifyOwnerOfEventQuote(saved, data);
       } catch (e) {
-        console.error("[event-quotes] owner notification failed", e);
+        console.error("[event-quotes] email notification failed", e);
       }
       return { ok: true, reference: saved.reference };
     } catch {
