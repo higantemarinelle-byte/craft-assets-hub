@@ -23,7 +23,7 @@ import { money } from "@/lib/format";
 import { useTheme } from "@/lib/theme-context";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/gang-sheet/pricing")({
-  head: () => ({ meta: [{ title: "Gang Sheet Pricing — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Gang Sheet Pricing — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: PricingPage,
 });
 

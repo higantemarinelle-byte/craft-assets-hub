@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/quote-requests/$id")({
-  head: () => ({ meta: [{ title: "Quote Request — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Quote Request — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: QuoteRequestDetail,
 });
 

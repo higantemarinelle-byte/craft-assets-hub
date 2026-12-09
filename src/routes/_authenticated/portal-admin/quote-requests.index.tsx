@@ -5,7 +5,7 @@ import { adminListQuoteRequests } from "@/lib/quotes/quotes.functions";
 import { money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/quote-requests/")({
-  head: () => ({ meta: [{ title: "Quote Requests — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Quote Requests — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: QuoteRequestsList,
 });
 

@@ -13,13 +13,13 @@ import { PROJECT_STATUSES, statusLabel } from "@/lib/project-status";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Download, FileImage, ImageIcon, Lock, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/projects/$id")({
-  head: () => ({ meta: [{ title: "Project — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Project — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: AdminProjectDetail,
 });
 
@@ -33,6 +33,8 @@ function fmtDate(s?: string | null) {
 }
 
 function AdminProjectDetail() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const { id } = useParams({ from: "/_authenticated/portal-admin/projects/$id" });
   const fetchProject = useServerFn(adminGetProject);
   const updateStatus = useServerFn(adminUpdateProjectStatus);

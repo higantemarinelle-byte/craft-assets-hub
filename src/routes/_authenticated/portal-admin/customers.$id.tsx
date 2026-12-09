@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { adminGetCustomer } from "@/lib/admin.functions";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/customers/$id")({
@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/portal-admin/customers/$id
 });
 
 function CustomerDetail() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const { id } = Route.useParams();
   const getFn = useServerFn(adminGetCustomer);
   const { data } = useQuery({ queryKey: ["admin:customer", id], queryFn: () => getFn({ data: { id } }) });

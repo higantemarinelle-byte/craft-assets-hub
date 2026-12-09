@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminListOrders, adminUpdateOrderStatus } from "@/lib/admin.functions";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { Printer } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +14,8 @@ export const Route = createFileRoute("/_authenticated/portal-admin/orders/")({
 });
 
 function OrdersPage() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const fetchOrders = useServerFn(adminListOrders);
   const setStatus = useServerFn(adminUpdateOrderStatus);
   const qc = useQueryClient();

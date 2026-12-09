@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/event-quotes/$id")({
-  head: () => ({ meta: [{ title: "Event Quote — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Event Quote — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: EventQuoteDetail,
 });
 

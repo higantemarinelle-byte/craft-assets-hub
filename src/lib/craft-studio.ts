@@ -21,13 +21,13 @@ export const CRAFT_GROUPS: CraftGroup[] = [
   {
     id: "storefront_editor",
     title: "Storefront Editor",
-    description: "Theme, homepage sections, hero, announcement bar, navigation and footer.",
+    description: "Events site content, theme, announcement bar, navigation and footer.",
     primary: { label: "Open Storefront Editor", href: "/portal-admin/theme" },
     links: [
+      { label: "Events site", href: "/portal-admin/craft-studio/events" },
       { label: "Homepage", href: "/portal-admin/theme?panel=homepage" },
       { label: "Theme", href: "/portal-admin/theme?panel=theme" },
       { label: "Announcement", href: "/portal-admin/theme?panel=announcement" },
-      { label: "Events site", href: "/portal-admin/craft-studio/events" },
       { label: "Navigation", href: "/portal-admin/craft-studio/navigation" },
       { label: "Footer", href: "/portal-admin/craft-studio/footer" },
     ],
@@ -47,8 +47,6 @@ export const CRAFT_GROUPS: CraftGroup[] = [
     links: [{ label: "Version history", href: "/portal-admin/theme?panel=history" }],
   },
 ];
-
-export const CRAFT_COMING_SOON = ["Gallery", "SEO", "Campaigns", "AI assistants"];
 
 export type StorefrontStatus = {
   storefront: "live" | "offline";

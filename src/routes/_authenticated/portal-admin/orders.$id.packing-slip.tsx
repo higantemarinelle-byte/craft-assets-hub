@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { adminGetOrder } from "@/lib/admin.functions";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { Printer, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/orders/$id/packing-slip")({
@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/portal-admin/orders/$id/pa
 });
 
 function PackingSlip() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const { id } = Route.useParams();
   const getFn = useServerFn(adminGetOrder);
   const { data: order } = useQuery({ queryKey: ["admin:order", id], queryFn: () => getFn({ data: { id } }) });

@@ -184,3 +184,97 @@
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }
+
+/* ============================================================
+ * ADMIN (/portal-admin) — Craft & Cling brand guide.
+ * Everything here is scoped to .craft-admin, so public pages and
+ * the Studio token system (.storefront-theme) are not affected.
+ * ============================================================ */
+.craft-admin {
+  --admin-ink: #1c242c;
+  --admin-pink: #ee2086;
+  --admin-paper: #f7f7f5;
+  --admin-mist: #e8e5e4;
+  --admin-cyan: #0c9ded;
+  --admin-blue: #0f4bb4;
+  --admin-yellow: #face1f;
+
+  --font-display: "Lato", Arial, sans-serif;
+  --font-sans: "Lato", Arial, sans-serif;
+
+  --background: var(--admin-paper);
+  --foreground: var(--admin-ink);
+  --card: #ffffff;
+  --card-foreground: var(--admin-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--admin-ink);
+  --primary: var(--admin-ink);
+  --primary-foreground: #ffffff;
+  --secondary: var(--admin-paper);
+  --secondary-foreground: var(--admin-ink);
+  --muted: #f1efee;
+  --muted-foreground: #5b646c;
+  --accent: var(--admin-pink);
+  --accent-foreground: #ffffff;
+  --border: var(--admin-mist);
+  --input: var(--admin-mist);
+  --ring: var(--admin-pink);
+
+  --ink: var(--admin-ink);
+  --ink-foreground: #ffffff;
+  --cream: #ffffff;
+  --cmyk-magenta: var(--admin-pink);
+  --cmyk-cyan: var(--admin-cyan);
+  --cmyk-yellow: var(--admin-yellow);
+
+}
+
+@layer base {
+  .craft-admin {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background-color: var(--background);
+  }
+  /* Plain borders follow the admin's Mist; colour utilities still win. */
+  .craft-admin *,
+  .craft-admin ::before,
+  .craft-admin ::after {
+    border-color: var(--border);
+  }
+  /* The Theme Builder preview keeps the Studio fonts, not the admin's Lato. */
+  .craft-admin .storefront-theme {
+    font-family: var(--font-sans);
+  }
+}
+
+.craft-admin .status-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--admin-mist);
+  color: var(--admin-ink);
+}
+.craft-admin .status-chip[data-status="new"] {
+  background: color-mix(in srgb, var(--admin-pink) 16%, white);
+}
+.craft-admin .status-chip[data-status="contacted"] {
+  background: color-mix(in srgb, var(--admin-yellow) 40%, white);
+}
+.craft-admin .status-chip[data-status="quoted"] {
+  background: color-mix(in srgb, var(--admin-cyan) 20%, white);
+}
+.craft-admin .status-chip[data-status="booked"] {
+  background: var(--admin-blue);
+  color: #ffffff;
+}
+
+.craft-admin .status-tile {
+  border-top: 4px solid var(--admin-mist);
+}
+.craft-admin .status-tile[data-status="new"] { border-top-color: var(--admin-pink); }
+.craft-admin .status-tile[data-status="contacted"] { border-top-color: var(--admin-yellow); }
+.craft-admin .status-tile[data-status="quoted"] { border-top-color: var(--admin-cyan); }
+.craft-admin .status-tile[data-status="booked"] { border-top-color: var(--admin-blue); }

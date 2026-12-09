@@ -8,7 +8,7 @@ import {
   adminToggleProductFlag,
   adminReorderProducts,
 } from "@/lib/admin.functions";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/portal-admin/products/")({
 });
 
 function ProductsPage() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const fetchProducts = useServerFn(adminListProducts);
   const fetchCats = useServerFn(adminListCategories);
   const delProduct = useServerFn(adminDeleteProduct);

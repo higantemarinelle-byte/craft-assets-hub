@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { isOwnerUser } from "@/lib/permissions";
 import {
   CRAFT_GROUPS,
-  CRAFT_COMING_SOON,
   type CraftGroupId,
   type StorefrontStatus,
 } from "@/lib/craft-studio";
@@ -88,10 +87,6 @@ function CraftStudioLanding() {
           ))}
         </div>
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Coming soon: {CRAFT_COMING_SOON.join(" · ")}.
-      </p>
     </div>
   );
 }

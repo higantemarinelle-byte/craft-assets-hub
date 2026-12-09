@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminListCustomers } from "@/lib/admin.functions";
-import { money } from "@/lib/format";
+import { useMoney } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/customers/")({
@@ -12,6 +12,8 @@ export const Route = createFileRoute("/_authenticated/portal-admin/customers/")(
 });
 
 function CustomersPage() {
+  // Shown in the store currency chosen in Craft Studio.
+  const money = useMoney();
   const fetchCustomers = useServerFn(adminListCustomers);
   const { data = [] } = useQuery({ queryKey: ["admin:customers"], queryFn: () => fetchCustomers() });
   const [q, setQ] = useState("");

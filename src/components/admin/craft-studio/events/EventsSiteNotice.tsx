@@ -26,9 +26,7 @@ export function EventsSiteNotice({ about }: { about: "navigation" | "homepage" |
         )}
         {about === "events" && (
           <p>
-            Edit this content only after the events site has gone live. Until then the live Craft Studio does not know
-            about it, and a save made there would drop your edits here (the site would simply show its built-in
-            wording again). Header navigation is set in code for now.
+            Changes here go live when you press Publish. The header menu links are set in code for now.
           </p>
         )}
       </div>

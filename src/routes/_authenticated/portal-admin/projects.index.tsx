@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/projects/")({
-  head: () => ({ meta: [{ title: "Projects — Craft OS" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Projects — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
   component: AdminProjects,
 });
 
