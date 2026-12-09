@@ -275,7 +275,7 @@ function ServicesTab({ events, setEvents }: TabProps) {
           const patch = (p: Partial<typeof step>) => {
             const next = { ...step, ...p };
             // The photo description follows the step's wording until the owner writes their own.
-            if (p.alt === undefined && step.alt === stepPhotoAlt(i, step)) next.alt = stepPhotoAlt(i, next).slice(0, 200);
+            if (p.alt === undefined && step.alt === stepPhotoAlt(i, step)) next.alt = stepPhotoAlt(i, next);
             setHome(setEvents, "steps", home.steps.map((s, idx) => (idx === i ? next : s)));
           };
           return (

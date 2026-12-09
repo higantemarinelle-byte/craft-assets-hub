@@ -88,9 +88,17 @@ export const THEME_BLOCK_BUNDLED = "09";
 /** Bundled photo at the top of the Pick & Press page. */
 export const PICK_PRESS_BUNDLED = "02";
 
-/** Description a step photo gets when the owner has not written one. */
+/** Longest photo description the Studio accepts. */
+export const PHOTO_ALT_MAX = 200;
+
+/** Description a step photo gets when the owner has not written one, cut at
+ *  a word with "…" when the step's wording is longer than the limit. */
 export function stepPhotoAlt(index: number, step: { title: string; text: string }): string {
-  return `Step ${index + 1}, ${step.title}: ${step.text}`;
+  const full = `Step ${index + 1}, ${step.title}: ${step.text}`.trim();
+  if (full.length <= PHOTO_ALT_MAX) return full;
+  const cut = full.slice(0, PHOTO_ALT_MAX - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
 /** Bundled gallery, shown while no gallery photos are chosen in Craft Studio. */

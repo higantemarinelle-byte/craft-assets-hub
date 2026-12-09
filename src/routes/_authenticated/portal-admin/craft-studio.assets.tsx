@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -159,6 +160,7 @@ function UploadButton({ onUploaded }: { onUploaded: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [alt, setAlt] = useState("");
+  const [showOnWebsite, setShowOnWebsite] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const reserveFn = useServerFn(adminReserveAssetUpload);
 
@@ -179,6 +181,7 @@ function UploadButton({ onUploaded }: { onUploaded: () => void }) {
           width: dims?.width ?? null,
           height: dims?.height ?? null,
           altText: alt.trim() || null,
+          isPublic: showOnWebsite,
         },
       });
       const { error: upErr } = await supabase.storage
@@ -189,6 +192,7 @@ function UploadButton({ onUploaded }: { onUploaded: () => void }) {
       setFile(null);
       setName("");
       setAlt("");
+      setShowOnWebsite(true);
       toast.success("Uploaded");
       onUploaded();
     },
@@ -212,6 +216,10 @@ function UploadButton({ onUploaded }: { onUploaded: () => void }) {
             />
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
             <Input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="Alt text" />
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={showOnWebsite} onCheckedChange={(v) => setShowOnWebsite(v === true)} />
+              Show on the website
+            </label>
             {error ? <div className="text-sm text-destructive">{error}</div> : null}
             <Button onClick={() => { setError(null); mutation.mutate(); }} disabled={!file || mutation.isPending}>
               {mutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Upload

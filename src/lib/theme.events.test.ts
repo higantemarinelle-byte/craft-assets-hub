@@ -141,6 +141,23 @@ describe("events content in the theme", () => {
     expect(events.home.steps[1]!.alt).toBe(`Step 2, Arrange: ${DEFAULT_EVENTS.home.steps[1]!.text}`);
   });
 
+  it("keeps a generated step photo description within 200 characters so a long step still saves", () => {
+    const text = `${"Guests choose their designs ".repeat(22)}`.slice(0, 600).trim();
+    expect(text.length).toBeGreaterThan(590);
+    const merged = mergeTheme({ events: { home: { steps: [{ title: "Pick", text }] } } });
+    const alt = merged.events.home.steps[0]!.alt;
+    expect(alt.length).toBeLessThanOrEqual(200);
+    expect(alt.startsWith("Step 1, Pick: Guests choose")).toBe(true);
+    expect(alt.endsWith("…")).toBe(true);
+    expect(alt).not.toMatch(/\s…$/);
+    expect(text.startsWith(alt.slice("Step 1, Pick: ".length, -1))).toBe(true);
+    expect(alt.at(-2)).toMatch(/[a-z]/);
+
+    const result = validateThemeDraft(structuredClone(merged));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(mergeTheme(result.draft).events.home.steps[0]).toMatchObject({ text, alt });
+  });
+
   it("rejects a sixth strip photo and a malformed photo ID when saving a draft", () => {
     const base = mergeTheme(undefined);
     const sixth = structuredClone(base);
