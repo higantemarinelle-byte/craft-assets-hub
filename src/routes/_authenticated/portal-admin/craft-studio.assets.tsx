@@ -4,7 +4,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Archive, ArchiveRestore, Loader2, Trash2, Upload } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -136,6 +137,7 @@ function AssetsPage() {
               <div className="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 text-[11px] text-white">
                 <div className="truncate">{a.name}</div>
                 {a.status === "archived" ? <Badge variant="secondary" className="mt-1">Archived</Badge> : null}
+                {a.is_public ? <Badge variant="secondary" className="mt-1">On website</Badge> : null}
               </div>
             </button>
           ))}
@@ -246,6 +248,28 @@ function AssetDrawer({
     enabled: !!asset,
   });
 
+  // The switch saves straight away; this holds the new value until the list reloads.
+  const [publicOverride, setPublicOverride] = useState<boolean | null>(null);
+  const [savingPublic, setSavingPublic] = useState(false);
+  useEffect(() => setPublicOverride(null), [asset?.id]);
+  const isPublic = publicOverride ?? asset?.is_public ?? false;
+  const setPublic = async (next: boolean) => {
+    if (!asset) return;
+    setSavingPublic(true);
+    try {
+      await updateFn({ data: { id: asset.id, isPublic: next } });
+      setPublicOverride(next);
+      qc.invalidateQueries({ queryKey: ["craft-assets"] });
+      qc.invalidateQueries({ queryKey: ["storefront-assets"] });
+      onChanged();
+      toast.success(next ? "Now shown on the website" : "Hidden from the website");
+    } catch {
+      toast.error("That change could not be saved. Please try again.");
+    } finally {
+      setSavingPublic(false);
+    }
+  };
+
   const open = !!asset;
   const url = asset ? (asset as any).url ?? "" : "";
 
@@ -265,6 +289,13 @@ function AssetDrawer({
                 <label className="text-xs font-semibold">Alt text</label>
                 <Input defaultValue={asset.alt_text ?? ""} onChange={(e) => setAlt(e.target.value)} />
               </div>
+              <label className="flex items-center justify-between gap-3 rounded border border-border px-3 py-2">
+                <span>
+                  Show on the website
+                  <span className="block text-xs text-muted-foreground">Visitors only see photos with this switched on.</span>
+                </span>
+                <Switch checked={isPublic} disabled={savingPublic} onCheckedChange={(v) => setPublic(!!v)} />
+              </label>
               <div className="text-xs text-muted-foreground">
                 <div><span className="font-semibold">ID:</span> <span className="font-mono">{asset.id}</span></div>
                 <div><span className="font-semibold">Filename:</span> {asset.original_filename}</div>

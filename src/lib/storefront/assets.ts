@@ -61,6 +61,8 @@ export type CraftAsset = {
   folder_id: string | null;
   tags: string[];
   status: AssetStatus;
+  /** True = visitors may see it on the website. */
+  is_public?: boolean;
   uploaded_by: string | null;
   created_at: string;
   updated_at: string;

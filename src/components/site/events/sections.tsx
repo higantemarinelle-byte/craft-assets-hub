@@ -141,7 +141,8 @@ export function Steps({ events }: { events: EventsContent }) {
           <li key={i} className="overflow-hidden rounded-[20px] border border-ink/10 bg-card">
             <EventPhoto
               bundled={STEP_BUNDLED[i] ?? "03"}
-              alt={`Step ${i + 1}, ${step.title}: ${step.text}`}
+              assetId={step.assetId}
+              alt={step.alt}
               sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
               className="aspect-[4/3] w-full object-cover"
             />

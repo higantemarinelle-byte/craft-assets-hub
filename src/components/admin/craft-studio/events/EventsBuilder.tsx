@@ -2,15 +2,24 @@
 // same draft -> Save draft -> Publish flow as the other builders, so version
 // snapshots and rollback cover it. No price fields by design.
 
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { newId } from "@/lib/storefront/site-config";
-import { resolvePublicAssets } from "@/lib/storefront/assets.functions";
+import { adminUpdateAsset, resolvePublicAssets } from "@/lib/storefront/assets.functions";
 import {
   COLLAGE_BUNDLED,
+  PICK_PRESS_BUNDLED,
+  STEP_BUNDLED,
+  STRIP_BUNDLED,
+  THEME_BLOCK_BUNDLED,
+  stepPhotoAlt,
   type EventsContent,
+  type EventsImageSlot,
   type EventsPackage,
 } from "@/lib/storefront/events-content";
 import { BUNDLED_PHOTOS } from "@/lib/storefront/event-photos";
@@ -42,7 +51,7 @@ export function EventsBuilder() {
     <div>
       <BuilderHeader
         title="Events site"
-        subtitle="Craft Studio · Homepage, packages, FAQs, quote form and gallery"
+        subtitle="Craft Studio · Homepage, Pick & Press page, packages, FAQs, quote form and gallery"
         dirty={dirty}
         busy={busy}
         onSave={save}
@@ -54,6 +63,7 @@ export function EventsBuilder() {
         <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="home">Home</TabsTrigger>
           <TabsTrigger value="services">Services and steps</TabsTrigger>
+          <TabsTrigger value="pick-press">Pick &amp; Press page</TabsTrigger>
           <TabsTrigger value="packages">Packages</TabsTrigger>
           <TabsTrigger value="faq">FAQ</TabsTrigger>
           <TabsTrigger value="print">Print services</TabsTrigger>
@@ -66,6 +76,9 @@ export function EventsBuilder() {
         </TabsContent>
         <TabsContent value="services" className="mt-4 max-w-3xl space-y-4">
           <ServicesTab events={events} setEvents={setEvents} />
+        </TabsContent>
+        <TabsContent value="pick-press" className="mt-4 max-w-3xl space-y-4">
+          <PickPressTab events={events} setEvents={setEvents} />
         </TabsContent>
         <TabsContent value="packages" className="mt-4 max-w-3xl space-y-4">
           <PackagesTab events={events} setEvents={setEvents} />
@@ -95,6 +108,9 @@ function setHome<K extends keyof EventsContent["home"]>(setEvents: SetEvents, ke
 
 /** Thumbnail of a chosen library photo, with a warning when visitors can't see it. */
 function AssetThumb({ assetId }: { assetId: string }) {
+  const qc = useQueryClient();
+  const updateAsset = useServerFn(adminUpdateAsset);
+  const [saving, setSaving] = useState(false);
   const q = useQuery({
     queryKey: ["storefront-assets", assetId],
     queryFn: async () => (await resolvePublicAssets({ data: { ids: [assetId] } })).assets[0] ?? null,
@@ -102,13 +118,62 @@ function AssetThumb({ assetId }: { assetId: string }) {
   });
   if (q.isLoading) return <div className="h-16 w-24 animate-pulse rounded bg-slate-200" />;
   if (!q.data?.url) {
+    const showOnWebsite = async () => {
+      setSaving(true);
+      try {
+        await updateAsset({ data: { id: assetId, isPublic: true } });
+        await qc.invalidateQueries({ queryKey: ["storefront-assets"] });
+        qc.invalidateQueries({ queryKey: ["craft-assets"] });
+      } catch {
+        toast.error("That change could not be saved. Please try again.");
+      } finally {
+        setSaving(false);
+      }
+    };
     return (
-      <p className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
-        This photo isn&apos;t marked Public in the Media Library, so visitors won&apos;t see it.
-      </p>
+      <div className="max-w-xs rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+        <p>This photo isn&apos;t marked Public in the Media Library, so visitors won&apos;t see it.</p>
+        <Button type="button" variant="outline" size="sm" className="mt-2" disabled={saving} onClick={showOnWebsite}>
+          {saving ? "Saving…" : "Show it on the website"}
+        </Button>
+      </div>
     );
   }
   return <img src={q.data.url} alt="" className="h-16 w-24 rounded object-cover" />;
+}
+
+/** One fixed photo spot: built-in photo until one is chosen from the library. */
+function PhotoSlotField({
+  label,
+  bundledId,
+  slot,
+  onChange,
+}: {
+  label: string;
+  bundledId: string;
+  slot: EventsImageSlot;
+  onChange: (patch: Partial<EventsImageSlot>) => void;
+}) {
+  const bundled = BUNDLED_PHOTOS[bundledId]?.sources[0]?.url;
+  return (
+    <div className="rounded-md border border-ink/15 bg-white p-3">
+      <div className="mb-2 text-sm font-semibold">{label}</div>
+      <div className="flex flex-wrap items-start gap-3">
+        {slot.assetId ? <AssetThumb assetId={slot.assetId} /> : bundled ? <img src={bundled} alt="" className="h-16 w-24 rounded object-cover" /> : null}
+        <div className="flex flex-wrap gap-2">
+          <MediaPicker value={null} onChange={(val) => onChange({ assetId: val?.assetId ?? null })} triggerLabel="Choose from library" />
+          {slot.assetId && (
+            <Button type="button" variant="outline" size="sm" onClick={() => onChange({ assetId: null })}>
+              Use built-in photo
+            </Button>
+          )}
+        </div>
+      </div>
+      <div className="mt-3">
+        <TextField label="Description for screen readers" value={slot.alt} max={200} onChange={(v) => onChange({ alt: v })} />
+      </div>
+    </div>
+  );
 }
 
 function HomeTab({ events, setEvents }: TabProps) {
@@ -157,6 +222,18 @@ function HomeTab({ events, setEvents }: TabProps) {
         })}
       </Section>
 
+      <Section title="Photo strip" hint="The row of five photos on the homepage, in this order. Leave a slot on the built-in photo or choose one from the Media Library.">
+        {events.home.strip.map((slot, i) => (
+          <PhotoSlotField
+            key={i}
+            label={`Photo ${i + 1}`}
+            bundledId={STRIP_BUNDLED[i]?.id ?? "06"}
+            slot={slot}
+            onChange={(patch) => setHome(setEvents, "strip", events.home.strip.map((x, idx) => (idx === i ? { ...x, ...patch } : x)))}
+          />
+        ))}
+      </Section>
+
       <Section title="Service area line" hint="Shown under the hero buttons.">
         <AreaField label="Text" value={events.home.serviceArea} onChange={(v) => setHome(setEvents, "serviceArea", v)} rows={2} />
       </Section>
@@ -191,17 +268,22 @@ function ServicesTab({ events, setEvents }: TabProps) {
         })}
       </Section>
 
-      <Section title="How it works" hint="Three steps, shown on the homepage and the Pick & Press page with the built-in step photos.">
+      <Section title="How it works" hint="Three steps, shown on the homepage and the Pick & Press page. Each step has a photo.">
         <TextField label="Section heading" value={home.stepsHeading} onChange={(v) => setHome(setEvents, "stepsHeading", v)} />
         <AreaField label="Intro line" value={home.stepsLead} onChange={(v) => setHome(setEvents, "stepsLead", v)} rows={2} />
         {home.steps.map((step, i) => {
-          const patch = (p: Partial<typeof step>) =>
-            setHome(setEvents, "steps", home.steps.map((s, idx) => (idx === i ? { ...s, ...p } : s)));
+          const patch = (p: Partial<typeof step>) => {
+            const next = { ...step, ...p };
+            // The photo description follows the step's wording until the owner writes their own.
+            if (p.alt === undefined && step.alt === stepPhotoAlt(i, step)) next.alt = stepPhotoAlt(i, next).slice(0, 200);
+            setHome(setEvents, "steps", home.steps.map((s, idx) => (idx === i ? next : s)));
+          };
           return (
             <div key={i} className="space-y-3 rounded-md border border-ink/15 bg-slate-50 p-3">
               <div className="text-sm font-semibold">Step {i + 1}</div>
               <TextField label="Title" value={step.title} onChange={(v) => patch({ title: v })} />
               <AreaField label="Text" value={step.text} onChange={(v) => patch({ text: v })} rows={2} />
+              <PhotoSlotField label="Step photo" bundledId={STEP_BUNDLED[i] ?? "03"} slot={step} onChange={patch} />
             </div>
           );
         })}
@@ -211,6 +293,12 @@ function ServicesTab({ events, setEvents }: TabProps) {
         <TextField label="Heading" value={home.themeBlock.heading} onChange={(v) => setHome(setEvents, "themeBlock", { ...home.themeBlock, heading: v })} />
         <AreaField label="First paragraph" value={home.themeBlock.lead} onChange={(v) => setHome(setEvents, "themeBlock", { ...home.themeBlock, lead: v })} />
         <AreaField label="Second paragraph" value={home.themeBlock.body} onChange={(v) => setHome(setEvents, "themeBlock", { ...home.themeBlock, body: v })} rows={2} />
+        <PhotoSlotField
+          label="Photo beside the text"
+          bundledId={THEME_BLOCK_BUNDLED}
+          slot={home.themeBlock.photo}
+          onChange={(patch) => setHome(setEvents, "themeBlock", { ...home.themeBlock, photo: { ...home.themeBlock.photo, ...patch } })}
+        />
       </Section>
 
       <Section title="Other homepage headings">
@@ -220,6 +308,22 @@ function ServicesTab({ events, setEvents }: TabProps) {
         <TextField label="Print services teaser link label" value={home.printTeaser.linkLabel} onChange={(v) => setHome(setEvents, "printTeaser", { ...home.printTeaser, linkLabel: v })} />
       </Section>
     </>
+  );
+}
+
+function PickPressTab({ events, setEvents }: TabProps) {
+  const photo = events.pages.pickPress.photo;
+  return (
+    <Section title="Page photo" hint="The large photo at the top of the Pick & Press page.">
+      <PhotoSlotField
+        label="Top photo"
+        bundledId={PICK_PRESS_BUNDLED}
+        slot={photo}
+        onChange={(patch) =>
+          setEvents((e) => ({ ...e, pages: { ...e.pages, pickPress: { ...e.pages.pickPress, photo: { ...photo, ...patch } } } }))
+        }
+      />
+    </Section>
   );
 }
 
@@ -384,7 +488,7 @@ function GalleryTab({ events, setEvents }: TabProps) {
       </Section>
       <Section
         title="Gallery photos"
-        hint="Choose photos from the Media Library. While this list is empty, the gallery shows the 10 built-in event photos. Only photos marked Public in the Media Library show to visitors."
+        hint="Choose photos from the Media Library. While this list is empty, the gallery shows the 10 built-in event photos. Only photos with “Show on the website” switched on in the Media Library show to visitors."
       >
         <div className="space-y-3">
           {g.photos.map((photo, i) => (

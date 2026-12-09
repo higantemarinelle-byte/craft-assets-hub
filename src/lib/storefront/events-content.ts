@@ -11,7 +11,9 @@ export const SERVICE_KEYS: ServiceKey[] = ["pick-press", "photo-booth", "bundle"
 
 export type EventsPhotoSlot = { assetId: string | null; alt: string; caption: string };
 export type EventsCard = { title: string; text: string; linkLabel: string };
-export type EventsStep = { title: string; text: string };
+/** A fixed photo spot. assetId null = the built-in photo for that spot. */
+export type EventsImageSlot = { assetId: string | null; alt: string };
+export type EventsStep = { title: string; text: string; assetId: string | null; alt: string };
 export type EventsPackage = { id: string; name: string; tag: string; inclusions: string[]; enabled: boolean };
 export type EventsFaq = { id: string; question: string; answer: string; enabled: boolean };
 export type EventsPrintCard = { id: string; title: string; text: string; enabled: boolean };
@@ -36,11 +38,16 @@ export type EventsContent = {
     stepsHeading: string;
     stepsLead: string;
     steps: EventsStep[];
-    themeBlock: { heading: string; lead: string; body: string };
+    themeBlock: { heading: string; lead: string; body: string; photo: EventsImageSlot };
+    /** Five photos in the homepage strip, in order. */
+    strip: EventsImageSlot[];
     galleryHeading: string;
     printTeaser: { heading: string; text: string; linkLabel: string };
     serviceArea: string;
     cta: { heading: string; text: string; buttonLabel: string };
+  };
+  pages: {
+    pickPress: { photo: EventsImageSlot };
   };
   packages: {
     intro: string;
@@ -76,6 +83,16 @@ export const STRIP_BUNDLED: Array<{ id: string; alt: string }> = [
   { id: "10", alt: "A guest choosing designs" },
   { id: "04", alt: "Guests arranging designs on totes" },
 ];
+/** Bundled photo beside "Designed around your theme" on the homepage. */
+export const THEME_BLOCK_BUNDLED = "09";
+/** Bundled photo at the top of the Pick & Press page. */
+export const PICK_PRESS_BUNDLED = "02";
+
+/** Description a step photo gets when the owner has not written one. */
+export function stepPhotoAlt(index: number, step: { title: string; text: string }): string {
+  return `Step ${index + 1}, ${step.title}: ${step.text}`;
+}
+
 /** Bundled gallery, shown while no gallery photos are chosen in Craft Studio. */
 export const BUNDLED_GALLERY: Array<{ id: string; caption: string }> = [
   { id: "01", caption: "Guests with their finished totes" },
@@ -92,6 +109,12 @@ export const BUNDLED_GALLERY: Array<{ id: string; caption: string }> = [
 
 const SERVICE_AREA =
   "Based in Angeles, Pampanga. Events outside Angeles may include a travel fee, which we confirm in your quote.";
+
+const DEFAULT_STEP_TEXT = [
+  { title: "Pick", text: "Guests choose their item and designs from trays made for your event, plus letters for a name." },
+  { title: "Arrange", text: "They lay out the designs on their tote, shirt, cap or pouch." },
+  { title: "Press", text: "Our team heat-presses it on the spot, ready to take home." },
+];
 
 export const DEFAULT_EVENTS: EventsContent = {
   home: {
@@ -116,16 +139,17 @@ export const DEFAULT_EVENTS: EventsContent = {
     ],
     stepsHeading: "How Pick & Press works",
     stepsLead: "Simple for your guests, handled by our team from setup to pack-down.",
-    steps: [
-      { title: "Pick", text: "Guests choose their item and designs from trays made for your event, plus letters for a name." },
-      { title: "Arrange", text: "They lay out the designs on their tote, shirt, cap or pouch." },
-      { title: "Press", text: "Our team heat-presses it on the spot, ready to take home." },
-    ],
+    steps: DEFAULT_STEP_TEXT.map((step, i) => ({ ...step, assetId: null, alt: stepPhotoAlt(i, step) })),
     themeBlock: {
       heading: "Designed around your theme",
       lead: "Monster trucks, princesses, company colours: we design the souvenir artwork and dress the booth to match your event, so every take-home piece fits the day.",
       body: "Tell us your theme when you request a quote. Not sure yet? That's fine, we can help.",
+      photo: {
+        assetId: null,
+        alt: "The Pick & Press booth with a monster-truck themed table cover, heat press and design trays",
+      },
     },
+    strip: STRIP_BUNDLED.map((p) => ({ assetId: null, alt: p.alt })),
     galleryHeading: "From a recent event",
     printTeaser: {
       heading: "Also from Craft & Cling: print services",
@@ -137,6 +161,14 @@ export const DEFAULT_EVENTS: EventsContent = {
       heading: "Planning an event?",
       text: "Tell us the date and theme and we'll reply with availability and a quote.",
       buttonLabel: "Request a quote",
+    },
+  },
+  pages: {
+    pickPress: {
+      photo: {
+        assetId: null,
+        alt: "Guests gathered around the Pick & Press booth while a staff member shows a finished tote",
+      },
     },
   },
   packages: {
@@ -225,11 +257,19 @@ function mergeFixed<T extends Record<string, unknown>>(def: T[], val: unknown): 
     for (const k of Object.keys(d)) {
       const dv = d[k];
       const vv = v[k];
-      if (dv === null) out[k] = typeof vv === "string" && vv ? vv : null;
+      // A null default is a photo's asset ID: keep a saved ID, drop anything else.
+      if (dv === null) out[k] = typeof vv === "string" && UUID_RE.test(vv) ? vv : null;
       else if (typeof vv === typeof dv) out[k] = vv;
     }
     return out as T;
   });
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One photo spot, merged like a one-item fixed list (see mergeFixed). */
+function mergeSlot<T extends Record<string, unknown>>(def: T, val: unknown): T {
+  return mergeFixed([def], [val])[0] ?? def;
 }
 
 export function mergeEvents(partial: unknown): EventsContent {
@@ -239,7 +279,22 @@ export function mergeEvents(partial: unknown): EventsContent {
   const hero = isPlainObject(home["hero"]) ? home["hero"] : {};
   merged.home.hero.collage = mergeFixed(DEFAULT_EVENTS.home.hero.collage, hero["collage"]);
   merged.home.serviceCards = mergeFixed(DEFAULT_EVENTS.home.serviceCards, home["serviceCards"]);
-  merged.home.steps = mergeFixed(DEFAULT_EVENTS.home.steps, home["steps"]);
+  const savedSteps = Array.isArray(home["steps"]) ? home["steps"] : [];
+  merged.home.steps = mergeFixed(DEFAULT_EVENTS.home.steps, savedSteps).map((step, i) => {
+    // Until a description is saved, it follows the step's own title and text.
+    const saved = savedSteps[i];
+    return isPlainObject(saved) && typeof saved["alt"] === "string" ? step : { ...step, alt: stepPhotoAlt(i, step) };
+  });
+  // Photo spots default to null, which mergeDeep cannot tell from "wrong type".
+  const themeBlock = isPlainObject(home["themeBlock"]) ? home["themeBlock"] : {};
+  merged.home.themeBlock = {
+    ...merged.home.themeBlock,
+    photo: mergeSlot(DEFAULT_EVENTS.home.themeBlock.photo, themeBlock["photo"]),
+  };
+  merged.home.strip = mergeFixed(DEFAULT_EVENTS.home.strip, home["strip"]);
+  const pages = isPlainObject(p["pages"]) ? p["pages"] : {};
+  const pickPress = isPlainObject(pages["pickPress"]) ? pages["pickPress"] : {};
+  merged.pages = { pickPress: { photo: mergeSlot(DEFAULT_EVENTS.pages.pickPress.photo, pickPress["photo"]) } };
   // Services are a fixed set of keys; saved labels and switches apply by key.
   const savedServices = Array.isArray(merged.form.services) ? merged.form.services : [];
   merged.form.services = DEFAULT_EVENTS.form.services.map((d) => {
@@ -264,6 +319,10 @@ const photoSlot = z.object({
   alt: z.string().trim().max(200),
   caption: short,
 });
+const imageSlot = z.object({
+  assetId: z.string().uuid().nullable(),
+  alt: z.string().trim().max(200),
+});
 const pkg = z.object({
   id,
   name: short.min(1),
@@ -287,13 +346,15 @@ export const eventsSchema = z.object({
     serviceCards: z.array(z.object({ title: short.min(1), text: body, linkLabel: short })).max(3),
     stepsHeading: short,
     stepsLead: body,
-    steps: z.array(z.object({ title: short.min(1), text: body })).max(3),
-    themeBlock: z.object({ heading: short, lead: body, body }),
+    steps: z.array(z.object({ title: short.min(1), text: body }).merge(imageSlot)).max(3),
+    themeBlock: z.object({ heading: short, lead: body, body, photo: imageSlot }),
+    strip: z.array(imageSlot).max(5),
     galleryHeading: short,
     printTeaser: z.object({ heading: short, text: body, linkLabel: short }),
     serviceArea: body,
     cta: z.object({ heading: short, text: body, buttonLabel: short.min(1) }),
   }),
+  pages: z.object({ pickPress: z.object({ photo: imageSlot }) }),
   packages: z.object({
     intro: body,
     pickPress: z.array(pkg).max(12),

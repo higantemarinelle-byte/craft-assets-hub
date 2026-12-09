@@ -33,6 +33,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -178,6 +179,7 @@ function UploadPanel({ onUploaded }: { onUploaded: (v: AssetPickerValue) => void
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [alt, setAlt] = useState("");
+  const [showOnWebsite, setShowOnWebsite] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const reserveFn = useServerFnRouter(adminReserveAssetUpload);
@@ -199,6 +201,7 @@ function UploadPanel({ onUploaded }: { onUploaded: (v: AssetPickerValue) => void
           width: dims?.width ?? null,
           height: dims?.height ?? null,
           altText: alt.trim() || null,
+          isPublic: showOnWebsite,
         },
       });
       const { error: upErr } = await supabase.storage
@@ -217,6 +220,7 @@ function UploadPanel({ onUploaded }: { onUploaded: (v: AssetPickerValue) => void
         height: reserved.asset.height,
       });
       queryClient.invalidateQueries({ queryKey: ["craft-assets"] });
+      queryClient.invalidateQueries({ queryKey: ["storefront-assets"] });
       toast.success("Uploaded");
     },
     onError: (e: any) => setError(e?.message ?? "Upload failed"),
@@ -243,6 +247,10 @@ function UploadPanel({ onUploaded }: { onUploaded: (v: AssetPickerValue) => void
         <label className="text-xs font-semibold">Alt text</label>
         <Input value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="Describe the image for accessibility" />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox checked={showOnWebsite} onCheckedChange={(v) => setShowOnWebsite(v === true)} />
+        Show on the website
+      </label>
       {error ? <div className="text-sm text-destructive">{error}</div> : null}
       <Button
         type="button"

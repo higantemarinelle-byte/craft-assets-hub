@@ -70,6 +70,16 @@ export function extractAssetRefs(theme: Theme | undefined | null): AssetRef[] {
     }
   });
 
+  const eventRef = (assetId: unknown, field_path: string) => {
+    if (typeof assetId === "string" && assetId) refs.push({ assetId, source_type: "theme", source_id: null, field_path });
+  };
+  const steps: any[] = Array.isArray(events?.home?.steps) ? events.home.steps : [];
+  steps.forEach((step, i) => eventRef(step?.assetId, `events.home.steps.${i}.assetId`));
+  eventRef(events?.home?.themeBlock?.photo?.assetId, "events.home.themeBlock.photo.assetId");
+  const strip: any[] = Array.isArray(events?.home?.strip) ? events.home.strip : [];
+  strip.forEach((slot, i) => eventRef(slot?.assetId, `events.home.strip.${i}.assetId`));
+  eventRef(events?.pages?.pickPress?.photo?.assetId, "events.pages.pickPress.photo.assetId");
+
   return refs;
 }
 

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { mergeTheme } from "./theme";
 import { DEFAULT_EVENTS } from "./storefront/events-content";
 import { validateThemeDraft } from "./storefront/tokens.validation";
+import { extractAssetRefs } from "./storefront/asset-usage";
+
+const ID = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 
 describe("events content in the theme", () => {
   it("falls back to the built-in content when a saved theme has no events", () => {
@@ -26,7 +29,12 @@ describe("events content in the theme", () => {
   it("always has three steps, three service cards and three collage photos", () => {
     const events = mergeTheme({ events: { home: { steps: [{ title: "Choose" }], serviceCards: [], hero: { collage: [{ caption: "Hi" }] } } } }).events;
     expect(events.home.steps).toHaveLength(3);
-    expect(events.home.steps[0]).toEqual({ title: "Choose", text: DEFAULT_EVENTS.home.steps[0]!.text });
+    expect(events.home.steps[0]).toEqual({
+      title: "Choose",
+      text: DEFAULT_EVENTS.home.steps[0]!.text,
+      assetId: null,
+      alt: `Step 1, Choose: ${DEFAULT_EVENTS.home.steps[0]!.text}`,
+    });
     expect(events.home.serviceCards).toEqual(DEFAULT_EVENTS.home.serviceCards);
     expect(events.home.hero.collage).toHaveLength(3);
     expect(events.home.hero.collage[0]!.caption).toBe("Hi");
@@ -62,5 +70,100 @@ describe("events content in the theme", () => {
 
   it("has no price field anywhere in the events content", () => {
     expect(JSON.stringify(DEFAULT_EVENTS)).not.toMatch(/"price"|₱|PHP|\$\d/);
+  });
+
+  it("keeps a photo chosen for every swappable photo spot", () => {
+    const events = mergeTheme({
+      events: {
+        home: {
+          steps: [{ assetId: ID(1) }, {}, { assetId: ID(2), alt: "Pressing a cap" }],
+          themeBlock: { photo: { assetId: ID(3), alt: "Our booth" } },
+          strip: [{ assetId: ID(4) }, {}, {}, {}, { assetId: ID(5), alt: "Totes" }],
+        },
+        pages: { pickPress: { photo: { assetId: ID(6) } } },
+      },
+    }).events;
+    expect(events.home.steps.map((s) => s.assetId)).toEqual([ID(1), null, ID(2)]);
+    expect(events.home.steps[2]!.alt).toBe("Pressing a cap");
+    expect(events.home.themeBlock.photo).toEqual({ assetId: ID(3), alt: "Our booth" });
+    expect(events.home.themeBlock.heading).toBe(DEFAULT_EVENTS.home.themeBlock.heading);
+    expect(events.home.strip.map((s) => s.assetId)).toEqual([ID(4), null, null, null, ID(5)]);
+    expect(events.home.strip[1]!.alt).toBe(DEFAULT_EVENTS.home.strip[1]!.alt);
+    expect(events.home.strip[4]!.alt).toBe("Totes");
+    expect(events.pages.pickPress.photo).toEqual({ assetId: ID(6), alt: DEFAULT_EVENTS.pages.pickPress.photo.alt });
+  });
+
+  it("shows the built-in photos when a saved theme predates the photo spots", () => {
+    const events = mergeTheme({ events: { home: { hero: { headline: "Hi" }, themeBlock: { heading: "Your theme" } } } }).events;
+    expect(events.home.steps).toEqual(DEFAULT_EVENTS.home.steps);
+    expect(events.home.themeBlock.photo).toEqual(DEFAULT_EVENTS.home.themeBlock.photo);
+    expect(events.home.themeBlock.heading).toBe("Your theme");
+    expect(events.home.strip).toEqual(DEFAULT_EVENTS.home.strip);
+    expect(events.home.strip).toHaveLength(5);
+    expect(events.pages).toEqual(DEFAULT_EVENTS.pages);
+    expect(JSON.stringify(DEFAULT_EVENTS)).not.toContain(ID(1));
+  });
+
+  it("falls back to the built-in photo when a saved photo ID is not valid", () => {
+    const events = mergeTheme({
+      events: {
+        home: {
+          steps: [{ assetId: "not-an-id" }],
+          themeBlock: { photo: { assetId: 42 } },
+          strip: [{ assetId: "" }, { assetId: { id: ID(1) } }],
+          hero: { collage: [{ assetId: "nope" }] },
+        },
+        pages: { pickPress: { photo: { assetId: "javascript:alert(1)" } } },
+      },
+    }).events;
+    expect(events.home.steps[0]!.assetId).toBeNull();
+    expect(events.home.themeBlock.photo.assetId).toBeNull();
+    expect(events.home.strip.map((s) => s.assetId)).toEqual([null, null, null, null, null]);
+    expect(events.home.hero.collage[0]!.assetId).toBeNull();
+    expect(events.pages.pickPress.photo.assetId).toBeNull();
+  });
+
+  it("keeps the step photos when only the step wording is saved again", () => {
+    const first = mergeTheme({ events: { home: { steps: [{ assetId: ID(1), alt: "Trays of designs" }] } } });
+    first.events.home.steps[0]!.title = "Choose";
+    first.events.home.steps[1]!.text = "Lay them out your way.";
+    const result = validateThemeDraft(structuredClone(first));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const again = mergeTheme(result.draft).events;
+    expect(again.home.steps[0]).toMatchObject({ title: "Choose", assetId: ID(1), alt: "Trays of designs" });
+    expect(again.home.steps[1]!.text).toBe("Lay them out your way.");
+  });
+
+  it("describes a step photo from the step's own wording until a description is saved", () => {
+    const events = mergeTheme({ events: { home: { steps: [{ title: "Choose", text: "Pick a design." }] } } }).events;
+    expect(events.home.steps[0]!.alt).toBe("Step 1, Choose: Pick a design.");
+    expect(events.home.steps[1]!.alt).toBe(`Step 2, Arrange: ${DEFAULT_EVENTS.home.steps[1]!.text}`);
+  });
+
+  it("rejects a sixth strip photo and a malformed photo ID when saving a draft", () => {
+    const base = mergeTheme(undefined);
+    const sixth = structuredClone(base);
+    sixth.events.home.strip.push({ assetId: null, alt: "Extra" });
+    expect(validateThemeDraft(sixth).ok).toBe(false);
+    const badId = structuredClone(base);
+    badId.events.pages.pickPress.photo.assetId = "not-an-id";
+    expect(validateThemeDraft(badId).ok).toBe(false);
+  });
+
+  it("tracks where each chosen photo is used", () => {
+    const theme = mergeTheme({
+      events: {
+        home: { steps: [{}, { assetId: ID(1) }], themeBlock: { photo: { assetId: ID(2) } }, strip: [{}, {}, { assetId: ID(3) }] },
+        pages: { pickPress: { photo: { assetId: ID(4) } } },
+      },
+    });
+    const paths = Object.fromEntries(extractAssetRefs(theme).map((r) => [r.field_path, r.assetId]));
+    expect(paths).toEqual({
+      "events.home.steps.1.assetId": ID(1),
+      "events.home.themeBlock.photo.assetId": ID(2),
+      "events.home.strip.2.assetId": ID(3),
+      "events.pages.pickPress.photo.assetId": ID(4),
+    });
   });
 });

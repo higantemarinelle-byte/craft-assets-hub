@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE_URL } from "@/content/site";
 import { pageHead } from "@/lib/seo";
 import { SHARE_IMAGE_PATH } from "@/lib/storefront/event-photos";
-import { STRIP_BUNDLED } from "@/lib/storefront/events-content";
+import { STRIP_BUNDLED, THEME_BLOCK_BUNDLED } from "@/lib/storefront/events-content";
 import { useEventsContent } from "@/lib/storefront/events";
 import { EventPhoto } from "@/components/site/events/EventPhoto";
 import { HeroCollage, ServiceCards, Steps } from "@/components/site/events/sections";
@@ -53,8 +53,9 @@ function Home() {
             <QuoteLink />
           </div>
           <EventPhoto
-            bundled="09"
-            alt="The Pick & Press booth with a monster-truck themed table cover, heat press and design trays"
+            bundled={THEME_BLOCK_BUNDLED}
+            assetId={home.themeBlock.photo.assetId}
+            alt={home.themeBlock.photo.alt}
             sizes="(max-width: 767px) 100vw, 45vw"
             className="aspect-[4/3] w-full rounded-[22px] object-cover"
           />
@@ -70,9 +71,9 @@ function Home() {
             </Link>
           </div>
           <ul className="mt-5 flex list-none snap-x snap-mandatory gap-3.5 overflow-x-auto p-0 [scrollbar-width:none] lg:grid lg:snap-none lg:grid-cols-[4fr_9fr_4fr_9fr_9fr] lg:items-start lg:overflow-visible [&::-webkit-scrollbar]:hidden" tabIndex={0} aria-label="Photos from a recent event">
-            {STRIP_BUNDLED.map((p) => (
-              <li key={p.id} className="shrink-0 snap-start lg:min-w-0">
-                <EventPhoto bundled={p.id} alt={p.alt} sizes="390px" className="h-[190px] w-auto rounded-2xl sm:h-[260px] lg:h-auto lg:w-full" />
+            {home.strip.slice(0, STRIP_BUNDLED.length).map((slot, i) => (
+              <li key={i} className="shrink-0 snap-start lg:min-w-0">
+                <EventPhoto bundled={STRIP_BUNDLED[i]?.id ?? "06"} assetId={slot.assetId} alt={slot.alt} sizes="390px" className="h-[190px] w-auto rounded-2xl sm:h-[260px] lg:h-auto lg:w-full" />
               </li>
             ))}
           </ul>

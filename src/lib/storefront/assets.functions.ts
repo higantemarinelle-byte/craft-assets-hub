@@ -190,6 +190,8 @@ const reserveInput = z.object({
   categoryId: z.string().uuid().nullable().optional(),
   folderId: z.string().uuid().nullable().optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
+  /** True = visitors may see it on the website. */
+  isPublic: z.boolean().optional(),
 });
 
 export const adminReserveAssetUpload = createServerFn({ method: "POST" })
@@ -216,6 +218,7 @@ export const adminReserveAssetUpload = createServerFn({ method: "POST" })
       folder_id: data.folderId ?? null,
       tags: data.tags ?? [],
       status: "active" as const,
+      is_public: data.isPublic ?? false,
       uploaded_by: userId,
     };
     const { data: inserted, error } = await (context as any).supabase
@@ -242,6 +245,7 @@ const updateInput = z.object({
   categoryId: z.string().uuid().nullable().optional(),
   folderId: z.string().uuid().nullable().optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
+  isPublic: z.boolean().optional(),
 });
 
 export const adminUpdateAsset = createServerFn({ method: "POST" })
@@ -255,6 +259,7 @@ export const adminUpdateAsset = createServerFn({ method: "POST" })
     if (data.categoryId !== undefined) patch.category_id = data.categoryId;
     if (data.folderId !== undefined) patch.folder_id = data.folderId;
     if (data.tags !== undefined) patch.tags = data.tags;
+    if (data.isPublic !== undefined) patch.is_public = data.isPublic;
     const { error } = await (context as any).supabase
       .from("craft_assets")
       .update(patch)

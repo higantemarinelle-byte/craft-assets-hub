@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/seo";
+import { PICK_PRESS_BUNDLED } from "@/lib/storefront/events-content";
 import { useEventsContent } from "@/lib/storefront/events";
 import { EventPhoto } from "@/components/site/events/EventPhoto";
 import { FaqList, PackageGrid, Steps } from "@/components/site/events/sections";
@@ -40,8 +41,9 @@ function PickAndPress() {
             </div>
           </div>
           <EventPhoto
-            bundled="02"
-            alt="Guests gathered around the Pick & Press booth while a staff member shows a finished tote"
+            bundled={PICK_PRESS_BUNDLED}
+            assetId={events.pages.pickPress.photo.assetId}
+            alt={events.pages.pickPress.photo.alt}
             sizes="(max-width: 767px) 100vw, 45vw"
             priority
             className="aspect-[4/3] w-full rounded-[22px] object-cover"
