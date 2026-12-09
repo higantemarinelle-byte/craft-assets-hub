@@ -30,6 +30,52 @@ function useIsDraftPreview() {
   }
 }
 
+function useTokensCss(tokens: Theme["tokens"]): string {
+  return useMemo(() => {
+    const vars = designTokensToCssVariables(tokens);
+    const lines = Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join("\n  ");
+    return `.storefront-theme {\n  ${lines}\n}`;
+  }, [tokens]);
+}
+
+/** Loads Google Fonts for the selected typography — only what's needed. */
+function useThemeFonts(tokens: Theme["tokens"], linkId: string) {
+  const { headingFont, bodyFont } = tokens.typography;
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const href = buildGoogleFontsHref([headingFont, bodyFont]);
+    if (!href) return;
+    const existing = document.getElementById(linkId) as HTMLLinkElement | null;
+    if (existing && existing.href === href) return;
+    if (existing) existing.remove();
+    const link = document.createElement("link");
+    link.id = linkId;
+    link.rel = "stylesheet";
+    link.href = href;
+    document.head.appendChild(link);
+  }, [headingFont, bodyFont, linkId]);
+}
+
+/**
+ * Shows its children with an unsaved draft theme instead of the published
+ * one: content, colours and fonts. Used only by the Craft Studio live
+ * preview; it reads nothing from and writes nothing to the server.
+ */
+export function ThemeDraftProvider({ theme, children }: { theme: Theme; children: ReactNode }) {
+  const cssText = useTokensCss(theme.tokens);
+  useThemeFonts(theme.tokens, "craft-studio-preview-fonts");
+  const value = useMemo<ThemeCtxValue>(
+    () => ({ theme, isDraftPreview: false, publishedStatus: "ok", publishedAt: null }),
+    [theme],
+  );
+  return (
+    <ThemeCtx.Provider value={value}>
+      <style dangerouslySetInnerHTML={{ __html: cssText }} />
+      {children}
+    </ThemeCtx.Provider>
+  );
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { isOwner } = useAuth();
   // Draft preview is gated on Craft Studio owner access, not general staff.
@@ -66,27 +112,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return DEFAULT_THEME;
   }, [data, adminData, draftPreview, publishedStatus]);
 
-  const cssText = useMemo(() => {
-    const vars = designTokensToCssVariables(theme.tokens);
-    const lines = Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join("\n  ");
-    return `.storefront-theme {\n  ${lines}\n}`;
-  }, [theme.tokens]);
-
-  // Load Google Fonts for the selected typography — only what's needed.
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const href = buildGoogleFontsHref([theme.tokens.typography.headingFont, theme.tokens.typography.bodyFont]);
-    if (!href) return;
-    const id = "craft-studio-fonts";
-    const existing = document.getElementById(id) as HTMLLinkElement | null;
-    if (existing && existing.href === href) return;
-    if (existing) existing.remove();
-    const link = document.createElement("link");
-    link.id = id;
-    link.rel = "stylesheet";
-    link.href = href;
-    document.head.appendChild(link);
-  }, [theme.tokens.typography.headingFont, theme.tokens.typography.bodyFont]);
+  const cssText = useTokensCss(theme.tokens);
+  useThemeFonts(theme.tokens, "craft-studio-fonts");
 
   return (
     <ThemeCtx.Provider value={{ theme, isDraftPreview: draftPreview, publishedStatus, publishedAt: (data as any)?.published_at ?? null }}>

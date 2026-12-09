@@ -1,9 +1,8 @@
 // Craft Studio Theme Builder — Shopify-style customizer shell.
-// Left: editor sidebar (header/announcement, homepage sections, footer,
-// theme settings, version history). Right: persistent live preview.
+// Left: editor sidebar (announcement, header, footer, theme settings,
+// version history). Right: the shared live preview of the real site.
 // Backend (save draft / publish / versions) is unchanged.
 
-import { EventsSiteNotice } from "@/components/admin/craft-studio/events/EventsSiteNotice";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -44,55 +43,18 @@ import {
 } from "./DesignEditors";
 import {
   ThemeAnnouncementEditor,
-  ThemeHeroEditor,
-  ThemeMarqueeEditor,
-  ThemeSectionSettingsEditor,
   ThemePagesEditor,
   ThemeNavigationEditor,
   ThemeFooterEditor,
   ThemeCommerceEditor,
-  SectionsEditor,
-  sectionLabel,
 } from "./ContentEditors";
-import { ThemePreviewCanvas, sectionRegionId, type PreviewFocus } from "./ThemePreviewCanvas";
+import { StudioLivePreview } from "../preview/StudioLivePreview";
+import { previewTargetForThemePanel } from "@/lib/studio-preview/pages";
+import { themePanelFromSearch, type ThemePanelId } from "./panels";
 
 const routeApi = getRouteApi("/_authenticated/portal-admin/theme");
 
-type PanelId =
-  | "homepage"
-  | "hero"
-  | "marquee"
-  | "sections"
-  | "announcement"
-  | "navigation"
-  | "footer"
-  | "brand"
-  | "colors"
-  | "typography"
-  | "buttons"
-  | "layout"
-  | "presets"
-  | "pages"
-  | "inventory"
-  | "commerce"
-  | "history";
-
-/** Maps the ?panel= search param to an internal panel. */
-function panelFromSearch(panel: string | undefined): PanelId {
-  switch (panel) {
-    case "theme":
-      return "brand";
-    case "announcement":
-      return "announcement";
-    case "history":
-      return "history";
-    case "draft":
-    case "homepage":
-      return "homepage";
-    default:
-      return "homepage";
-  }
-}
+type PanelId = ThemePanelId;
 
 export function ThemeBuilder() {
   const { isOwner } = useAuth();
@@ -118,17 +80,16 @@ export function ThemeBuilder() {
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [liveSynced, setLiveSynced] = useState(false);
   const publishedAt: string | null = (row as any)?.published_at ?? null;
-  const [panel, setPanel] = useState<PanelId>(() => panelFromSearch((search as any)?.panel));
-  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
-  const [inPanel, setInPanel] = useState<boolean>(() => !!(search as any)?.panel);
+  const [panel, setPanel] = useState<PanelId>(() => themePanelFromSearch((search as any)?.panel) ?? "announcement");
+  const [inPanel, setInPanel] = useState<boolean>(() => themePanelFromSearch((search as any)?.panel) !== null);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [previewExpanded, setPreviewExpanded] = useState(false);
 
   // Follow ?panel= changes coming from Craft Studio module links.
   useEffect(() => {
-    setPanel(panelFromSearch((search as any)?.panel));
-    setActiveSectionId(null);
-    if ((search as any)?.panel) setInPanel(true);
+    const fromLink = themePanelFromSearch((search as any)?.panel);
+    if (fromLink) setPanel(fromLink);
+    setInPanel(fromLink !== null);
   }, [(search as any)?.panel]);
 
   // Hydrate once — do not stomp local edits when the query refreshes.
@@ -261,35 +222,13 @@ export function ThemeBuilder() {
     update((t) => ({ ...t, tokens: DEFAULT_DESIGN_TOKENS }));
   };
 
-  const activeSection = activeSectionId
-    ? draft.home.sections.find((s) => s.id === activeSectionId) ?? null
-    : null;
-
   const statusText = dirty ? "Unsaved changes" : statusNote ?? "All changes saved";
 
-  // Which storefront region the preview should focus for the current panel.
-  const previewFocus: PreviewFocus = (() => {
-    if (panel === "sections" && activeSectionId) return sectionRegionId(activeSectionId);
-    switch (panel) {
-      case "announcement":
-        return "announcement";
-      case "navigation":
-        return "navigation";
-      case "hero":
-        return "hero";
-      case "marquee":
-        return "marquee";
-      case "footer":
-        return "footer";
-      default:
-        return null;
-    }
-  })();
-
-  const open = (p: PanelId) => { setPanel(p); setActiveSectionId(null); setInPanel(true); };
-  const openSection = (id: string) => { setActiveSectionId(id); setPanel("sections"); setInPanel(true); };
-  const back = () => { setInPanel(false); setActiveSectionId(null); };
+  const open = (p: PanelId) => { setPanel(p); setInPanel(true); };
+  const back = () => { setInPanel(false); };
   const isOn = (p: PanelId) => inPanel && panel === p;
+  // The preview follows the panel being edited (Pages -> About, Footer -> footer…).
+  const previewContext = inPanel ? panel : null;
 
   return (
     <div className="flex h-[calc(100dvh-6.5rem)] flex-col md:h-[calc(100dvh-7.5rem)]">
@@ -347,16 +286,12 @@ export function ThemeBuilder() {
                     <SidebarItem active={false} onClick={() => open("announcement")}>Announcement</SidebarItem>
                     <SidebarItem active={false} onClick={() => open("navigation")}>Header / navigation</SidebarItem>
                   </SidebarGroup>
-                  <SidebarGroup label="Homepage">
-                    <SidebarItem active={false} onClick={() => open("homepage")}>Sections</SidebarItem>
-                    <SidebarItem active={false} onClick={() => open("hero")}>Hero</SidebarItem>
-                    <SidebarItem active={false} onClick={() => open("marquee")}>Marquee</SidebarItem>
-                    {draft.home.sections.map((s) => (
-                      <SidebarItem key={s.id} nested active={false} onClick={() => openSection(s.id)}>
-                        {sectionLabel(s)}
-                      </SidebarItem>
-                    ))}
-                  </SidebarGroup>
+                  <div className="mb-3 rounded border-2 border-ink/20 p-3 text-sm">
+                    <p>Homepage text and photos are edited in Events site.</p>
+                    <Link to="/portal-admin/craft-studio/events" className="mt-2 inline-flex items-center gap-1 font-bold underline">
+                      Open Events site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                   <SidebarGroup label="Footer">
                     <SidebarItem active={false} onClick={() => open("footer")}>Footer content</SidebarItem>
                   </SidebarGroup>
@@ -386,22 +321,9 @@ export function ThemeBuilder() {
                     <ChevronLeft className="h-3.5 w-3.5" /> Back
                   </button>
                   <div className="mb-3 text-sm font-bold uppercase tracking-widest">
-                    {panel === "sections" && activeSection ? sectionLabel(activeSection) : PANEL_TITLES[panel]}
+                    {PANEL_TITLES[panel]}
                   </div>
 
-                  {(isOn("homepage") || isOn("sections")) && <EventsSiteNotice about="homepage" />}
-                  {isOn("homepage") && (
-                    <SectionsEditor
-                      sections={draft.home.sections}
-                      onChange={(sections) => update((t) => ({ ...t, home: { ...t.home, sections } }))}
-                      onSelect={openSection}
-                    />
-                  )}
-                  {isOn("hero") && <ThemeHeroEditor theme={draft} update={update} />}
-                  {isOn("marquee") && <ThemeMarqueeEditor theme={draft} update={update} />}
-                  {isOn("sections") && activeSectionId && (
-                    <ThemeSectionSettingsEditor theme={draft} sectionId={activeSectionId} update={update} />
-                  )}
                   {isOn("announcement") && <ThemeAnnouncementEditor theme={draft} update={update} />}
                   {isOn("navigation") && (
                     <div className="space-y-4">
@@ -445,9 +367,10 @@ export function ThemeBuilder() {
 
         {/* Live preview */}
         <div className={`${mobileTab === "preview" ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col md:flex`}>
-          <ThemePreviewCanvas
+          <StudioLivePreview
             theme={draft}
-            focus={inPanel ? previewFocus : null}
+            target={previewTargetForThemePanel(previewContext)}
+            targetKey={previewContext ?? "menu"}
             expanded={previewExpanded}
             onToggleExpanded={() => setPreviewExpanded((v) => !v)}
           />
@@ -458,10 +381,6 @@ export function ThemeBuilder() {
 }
 
 const PANEL_TITLES: Record<PanelId, string> = {
-  homepage: "Homepage sections",
-  hero: "Hero",
-  marquee: "Marquee",
-  sections: "Section settings",
   announcement: "Announcement bar",
   navigation: "Header / navigation",
   footer: "Footer",
@@ -472,7 +391,6 @@ const PANEL_TITLES: Record<PanelId, string> = {
   layout: "Layout",
   presets: "Presets",
   pages: "Pages",
-  inventory: "Inventory",
   commerce: "Commerce",
   history: "Version history",
 };

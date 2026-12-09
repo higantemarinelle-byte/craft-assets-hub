@@ -1,5 +1,5 @@
-// Storefront content editors (announcement / homepage / navigation / footer /
-// pages / inventory / commerce). Each editor is exported individually so the
+// Storefront content editors (announcement / navigation / footer / pages /
+// commerce). Each editor is exported individually so the
 // Shopify-style Theme Builder sidebar can render them as focused panels,
 // while `ThemeContentEditor` keeps the original tabbed composition.
 
@@ -8,10 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Trash2, Plus, ArrowUp, ArrowDown, Eye, EyeOff, GripVertical, ChevronRight } from "lucide-react";
-import { MediaPicker } from "@/components/admin/craft-studio/MediaPicker";
-import type { Theme, ThemeHomeSection } from "@/lib/theme";
-import { EventsSiteNotice } from "@/components/admin/craft-studio/events/EventsSiteNotice";
+import { Trash2, Plus, ArrowUp } from "lucide-react";
+import type { Theme } from "@/lib/theme";
 import { SUPPORTED_CURRENCY_CODES } from "@/lib/theme";
 
 type Updater = (fn: (t: Theme) => Theme) => void;
@@ -97,73 +95,6 @@ function StringList({ items, onChange, placeholder }: { items: string[]; onChang
   );
 }
 
-export function sectionLabel(s: ThemeHomeSection): string {
-  const fallback: Record<string, string> = {
-    categories: "Explore by category",
-    featured: "Popular designs",
-    how: "How it works",
-    testimonials: "Testimonials",
-    banner: "Banner",
-  };
-  return (s as any).title?.trim() || fallback[s.type] || s.type;
-}
-
-/** Section list with enable/disable, reorder, and (optionally) drill-in. */
-export function SectionsEditor({
-  sections,
-  onChange,
-  onSelect,
-}: {
-  sections: ThemeHomeSection[];
-  onChange: (s: ThemeHomeSection[]) => void;
-  onSelect?: (id: string) => void;
-}) {
-  const move = (i: number, delta: number) => {
-    const j = i + delta;
-    if (j < 0 || j >= sections.length) return;
-    const arr = [...sections];
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-    onChange(arr);
-  };
-  return (
-    <div className="space-y-2">
-      {sections.map((s, i) => (
-        <div key={s.id} className="flex items-center justify-between gap-2 rounded border-2 border-ink/20 bg-cream p-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-            <button
-              type="button"
-              className="min-w-0 text-left"
-              onClick={() => onSelect?.(s.id)}
-              disabled={!onSelect}
-            >
-              <div className="truncate text-sm font-semibold">{sectionLabel(s)}</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{s.type}</div>
-            </button>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={s.enabled ? `Hide ${sectionLabel(s)}` : `Show ${sectionLabel(s)}`}
-              onClick={() => { const arr = [...sections]; arr[i] = { ...arr[i], enabled: !arr[i].enabled }; onChange(arr); }}
-            >
-              {s.enabled ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 text-muted-foreground" />}
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Move up" onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
-            <Button variant="ghost" size="icon" aria-label="Move down" onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
-            {onSelect && (
-              <Button variant="ghost" size="icon" aria-label={`Edit ${sectionLabel(s)}`} onClick={() => onSelect(s.id)}>
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function ThemeAnnouncementEditor({ theme, update }: { theme: Theme; update: Updater }) {
   return (
     <div className="space-y-4">
@@ -173,143 +104,6 @@ export function ThemeAnnouncementEditor({ theme, update }: { theme: Theme; updat
       </div>
       <Field label="Message"><Input value={theme.announcement.text} onChange={(e) => update((t) => ({ ...t, announcement: { ...t.announcement, text: e.target.value } }))} /></Field>
       <Field label="Link (optional)"><Input value={theme.announcement.link ?? ""} onChange={(e) => update((t) => ({ ...t, announcement: { ...t.announcement, link: e.target.value } }))} /></Field>
-    </div>
-  );
-}
-
-export function ThemeHeroEditor({ theme, update }: { theme: Theme; update: Updater }) {
-  return (
-    <div className="space-y-3">
-      <EventsSiteNotice about="homepage" />
-      <Field label="Eyebrow"><Input value={theme.home.hero.eyebrow} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, eyebrow: e.target.value } } }))} /></Field>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Headline line 1">
-          <Input value={theme.home.hero.headlineA} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineA: e.target.value } } }))} />
-          <ColorField
-            label="Headline Line 1 Colour"
-            value={theme.home.hero.headlineAColor}
-            fallback={theme.tokens.colors.foreground}
-            onChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineAColor: v } } }))}
-          />
-        </Field>
-        <Field label="Highlight 1">
-          <Input value={theme.home.hero.headlineHighlightA} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineHighlightA: e.target.value } } }))} />
-          <ColorField
-            label="Highlight 1 Colour"
-            value={theme.home.hero.headlineHighlightAColor}
-            fallback={theme.tokens.colors.accent}
-            onChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineHighlightAColor: v } } }))}
-          />
-        </Field>
-        <Field label="Headline line 2">
-          <Input value={theme.home.hero.headlineB} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineB: e.target.value } } }))} />
-          <ColorField
-            label="Headline Line 2 Colour"
-            value={theme.home.hero.headlineBColor}
-            fallback={theme.tokens.colors.foreground}
-            onChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineBColor: v } } }))}
-          />
-        </Field>
-        <Field label="Highlight 2">
-          <Input value={theme.home.hero.headlineHighlightB} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineHighlightB: e.target.value } } }))} />
-          <ColorField
-            label="Highlight 2 Colour"
-            value={theme.home.hero.headlineHighlightBColor}
-            fallback={theme.tokens.colors.secondary}
-            onChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, headlineHighlightBColor: v } } }))}
-          />
-        </Field>
-      </div>
-      <Field label="Body"><Textarea value={theme.home.hero.body} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, body: e.target.value } } }))} /></Field>
-      <div className="grid gap-3 md:grid-cols-2">
-        <label className="flex items-center gap-2 text-xs font-semibold md:col-span-2">
-          <Switch checked={theme.home.hero.ctaPrimaryEnabled !== false} onCheckedChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaPrimaryEnabled: v } } }))} />
-          Show primary button
-        </label>
-        <Field label="Primary CTA label"><Input value={theme.home.hero.ctaPrimaryLabel} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaPrimaryLabel: e.target.value } } }))} /></Field>
-        <Field label="Primary CTA link"><Input value={theme.home.hero.ctaPrimaryHref} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaPrimaryHref: e.target.value } } }))} /></Field>
-        <label className="flex items-center gap-2 text-xs font-semibold md:col-span-2">
-          <Switch checked={theme.home.hero.ctaSecondaryEnabled !== false} onCheckedChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaSecondaryEnabled: v } } }))} />
-          Show secondary button
-        </label>
-        <Field label="Secondary CTA label"><Input value={theme.home.hero.ctaSecondaryLabel} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaSecondaryLabel: e.target.value } } }))} /></Field>
-        <Field label="Secondary CTA link"><Input value={theme.home.hero.ctaSecondaryHref} onChange={(e) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, ctaSecondaryHref: e.target.value } } }))} /></Field>
-      </div>
-      <Field label="Hero image">
-        <MediaPicker
-          value={theme.home.hero.imageAssetId ? { assetId: theme.home.hero.imageAssetId, url: theme.home.hero.imageUrl ?? "", alt: null, width: null, height: null } : null}
-          onChange={(v) => update((t) => ({ ...t, home: { ...t.home, hero: { ...t.home.hero, imageAssetId: v?.assetId ?? null, imageUrl: v?.url ?? t.home.hero.imageUrl } } }))}
-        />
-      </Field>
-    </div>
-  );
-}
-
-export function ThemeMarqueeEditor({ theme, update }: { theme: Theme; update: Updater }) {
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <Label>Enabled</Label>
-        <Switch checked={theme.home.marquee.enabled} onCheckedChange={(v) => update((t) => ({ ...t, home: { ...t.home, marquee: { ...t.home.marquee, enabled: v } } }))} />
-      </div>
-      <StringList items={theme.home.marquee.items} onChange={(items) => update((t) => ({ ...t, home: { ...t.home, marquee: { ...t.home.marquee, items } } }))} placeholder="Ships in 48h" />
-    </div>
-  );
-}
-
-/** Settings for one homepage section. */
-export function ThemeSectionSettingsEditor({
-  theme,
-  sectionId,
-  update,
-}: {
-  theme: Theme;
-  sectionId: string;
-  update: Updater;
-}) {
-  const index = theme.home.sections.findIndex((s) => s.id === sectionId);
-  const section = index >= 0 ? theme.home.sections[index] : null;
-  if (!section) return <p className="text-sm text-muted-foreground">Section not found.</p>;
-
-  const patch = (fields: Record<string, unknown>) =>
-    update((t) => {
-      const arr = [...t.home.sections];
-      arr[index] = { ...(arr[index] as any), ...fields } as ThemeHomeSection;
-      return { ...t, home: { ...t.home, sections: arr } };
-    });
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <Label>Visible on homepage</Label>
-        <Switch checked={section.enabled} onCheckedChange={(v) => patch({ enabled: v })} />
-      </div>
-      <Field label="Title">
-        <Input value={(section as any).title ?? ""} onChange={(e) => patch({ title: e.target.value })} />
-      </Field>
-      {"eyebrow" in section && (
-        <Field label="Eyebrow">
-          <Input value={(section as any).eyebrow ?? ""} onChange={(e) => patch({ eyebrow: e.target.value })} />
-        </Field>
-      )}
-      {section.type === "banner" && (
-        <>
-          <Field label="Body"><Textarea value={(section as any).body ?? ""} onChange={(e) => patch({ body: e.target.value })} /></Field>
-          <div className="grid gap-3 md:grid-cols-2">
-            <label className="flex items-center gap-2 text-xs font-semibold md:col-span-2">
-              <Switch checked={(section as any).ctaEnabled !== false} onCheckedChange={(v) => patch({ ctaEnabled: v })} />
-              Show button
-            </label>
-            <Field label="CTA label"><Input value={(section as any).ctaLabel ?? ""} onChange={(e) => patch({ ctaLabel: e.target.value })} /></Field>
-            <Field label="CTA link"><Input value={(section as any).ctaHref ?? ""} onChange={(e) => patch({ ctaHref: e.target.value })} /></Field>
-          </div>
-        </>
-      )}
-      {section.type === "testimonials" && (
-        <p className="rounded border-2 border-ink/20 bg-yellow/30 p-3 text-xs">
-          Testimonial entries are managed with the section's items list in the theme draft.
-        </p>
-      )}
     </div>
   );
 }

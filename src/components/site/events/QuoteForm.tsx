@@ -18,6 +18,8 @@ import {
   type ThanksSummary,
 } from "@/lib/event-quotes/event-quotes.schema";
 import { enabledPackages, type EventsContent, type ServiceKey } from "@/lib/storefront/events-content";
+import { PREVIEW_FORM_NOTE, useStudioPreview } from "@/lib/studio-preview/context";
+import { sendQuoteRequest } from "./quote-submit";
 import { btnPrimary } from "./ui";
 
 const NOT_SURE = "Not sure yet";
@@ -124,6 +126,8 @@ export function QuoteForm({
 }) {
   const navigate = useNavigate();
   const submit = useServerFn(submitEventQuote);
+  // Inside the Craft Studio live preview this form never sends.
+  const preview = useStudioPreview();
 
   const services = useMemo(() => events.form.services.filter((s) => s.enabled), [events.form.services]);
   const formItems = useMemo(() => events.form.items.filter((i) => i.enabled), [events.form.items]);
@@ -214,7 +218,7 @@ export function QuoteForm({
     setItems((prev) => ({ ...prev, [id]: { ...(prev[id] ?? EMPTY_ITEM), ...patch } }));
 
   const mutation = useMutation({
-    mutationFn: (payload: EventQuoteInput) => submit({ data: payload }),
+    mutationFn: (payload: EventQuoteInput) => sendQuoteRequest({ preview: preview.active, submit, payload }),
     onSuccess: (res, payload) => {
       if (!res.ok) {
         setSendError(true);
@@ -247,6 +251,7 @@ export function QuoteForm({
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (preview.active) return;
     setAttempted(true);
     setSendError(false);
     const parsed = validate();
@@ -263,7 +268,7 @@ export function QuoteForm({
   const err = (key: string) => errors[key];
 
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-[26px] max-w-[680px]" aria-label="Request a quote">
+    <form onSubmit={onSubmit} noValidate className="mt-[26px] max-w-[680px]" aria-label="Request a quote" {...(preview.active ? { "data-studio-preview-form": "" } : {})}>
       <Field id="q-name" label="Your name" required error={err("name")}>
         <input
           id="q-name"
@@ -566,6 +571,11 @@ export function QuoteForm({
         </div>
       )}
 
+      {preview.active && (
+        <p role="note" className="mb-3 max-w-fit rounded-lg border border-ink/20 bg-card px-3 py-2 text-sm font-bold text-ink">
+          {PREVIEW_FORM_NOTE}
+        </p>
+      )}
       <button type="submit" disabled={mutation.isPending} className={`${btnPrimary} disabled:opacity-60`}>
         {mutation.isPending ? "Sending…" : "Send my request"}
       </button>

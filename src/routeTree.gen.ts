@@ -26,6 +26,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectSubmittedRouteImport } from './routes/project-submitted'
 import { Route as QuoteSubmittedRouteImport } from './routes/quote-submitted'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StudioPreviewRouteImport } from './routes/studio-preview'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedPortalAdminRouteRouteImport } from './routes/_authenticated/portal-admin/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
@@ -142,6 +143,11 @@ const QuoteSubmittedRoute = QuoteSubmittedRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioPreviewRoute = StudioPreviewRouteImport.update({
+  id: '/studio-preview',
+  path: '/studio-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio-preview': typeof StudioPreviewRoute
   '/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio-preview': typeof StudioPreviewRoute
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/quote/thanks': typeof QuoteThanksRoute
@@ -456,6 +464,7 @@ export interface FileRoutesById {
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/studio-preview': typeof StudioPreviewRoute
   '/_authenticated/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -509,6 +518,7 @@ export interface FileRouteTypes {
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
+    | '/studio-preview'
     | '/portal-admin'
     | '/account'
     | '/auth/callback'
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
+    | '/studio-preview'
     | '/account'
     | '/auth/callback'
     | '/quote/thanks'
@@ -611,6 +622,7 @@ export interface FileRouteTypes {
     | '/project-submitted'
     | '/quote-submitted'
     | '/sitemap.xml'
+    | '/studio-preview'
     | '/_authenticated/portal-admin'
     | '/_authenticated/account'
     | '/auth/callback'
@@ -664,6 +676,7 @@ export interface RootRouteChildren {
   ProjectSubmittedRoute: typeof ProjectSubmittedRoute
   QuoteSubmittedRoute: typeof QuoteSubmittedRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StudioPreviewRoute: typeof StudioPreviewRoute
   QuoteThanksRoute: typeof QuoteThanksRoute
   ShopSlugRoute: typeof ShopSlugRoute
   QuoteIndexRoute: typeof QuoteIndexRoute
@@ -790,6 +803,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio-preview': {
+      id: '/studio-preview'
+      path: '/studio-preview'
+      fullPath: '/studio-preview'
+      preLoaderRoute: typeof StudioPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -1152,6 +1172,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectSubmittedRoute: ProjectSubmittedRoute,
   QuoteSubmittedRoute: QuoteSubmittedRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StudioPreviewRoute: StudioPreviewRoute,
   QuoteThanksRoute: QuoteThanksRoute,
   ShopSlugRoute: ShopSlugRoute,
   QuoteIndexRoute: QuoteIndexRoute,

@@ -1,7 +1,5 @@
 import { SITE_URL } from "@/content/site";
 import { SHARE_IMAGE_PATH } from "@/lib/storefront/event-photos";
-import { useEventsContent } from "@/lib/storefront/events";
-import { CtaBand } from "@/components/site/events/sections";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -17,9 +15,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { AuthProvider } from "@/lib/auth";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
-import { AnnouncementBar } from "@/components/site/AnnouncementBar";
+import { StorefrontShell, hidesCtaBand } from "@/components/site/StorefrontShell";
+import { STUDIO_PREVIEW_PATH } from "@/lib/studio-preview/pages";
 import { ThemeProvider } from "@/lib/theme-context";
 import { StorefrontThemeScope } from "@/components/site/StorefrontThemeScope";
 import { useRouterState } from "@tanstack/react-router";
@@ -119,25 +116,16 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function SiteCtaBand() {
-  const events = useEventsContent();
-  return <CtaBand events={events} />;
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/portal-admin");
-  // The quote pages are the destination of the band, so it is left off there.
-  const hideCtaBand = pathname.startsWith("/quote");
+  // The Craft Studio live preview draws its own copy of the site frame.
+  const isBare = isAdmin || pathname.startsWith(STUDIO_PREVIEW_PATH);
   const storefrontShell = (
-    <div className="flex min-h-screen flex-col">
-      <AnnouncementBar />
-      <Header />
-      <main className="flex-1"><Outlet /></main>
-      {!hideCtaBand && <SiteCtaBand />}
-      <Footer />
-    </div>
+    <StorefrontShell hideCtaBand={hidesCtaBand(pathname)}>
+      <Outlet />
+    </StorefrontShell>
   );
   const adminShell = (
     <div className="min-h-screen"><Outlet /></div>
@@ -147,7 +135,7 @@ function RootComponent() {
       <AuthProvider>
         <ThemeProvider>
           <CartProvider>
-            {isAdmin ? adminShell : <StorefrontThemeScope>{storefrontShell}</StorefrontThemeScope>}
+            {isBare ? adminShell : <StorefrontThemeScope>{storefrontShell}</StorefrontThemeScope>}
             <Toaster />
           </CartProvider>
         </ThemeProvider>

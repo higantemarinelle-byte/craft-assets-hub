@@ -25,7 +25,6 @@ export const CRAFT_GROUPS: CraftGroup[] = [
     primary: { label: "Open Storefront Editor", href: "/portal-admin/theme" },
     links: [
       { label: "Events site", href: "/portal-admin/craft-studio/events" },
-      { label: "Homepage", href: "/portal-admin/theme?panel=homepage" },
       { label: "Theme", href: "/portal-admin/theme?panel=theme" },
       { label: "Announcement", href: "/portal-admin/theme?panel=announcement" },
       { label: "Navigation", href: "/portal-admin/craft-studio/navigation" },

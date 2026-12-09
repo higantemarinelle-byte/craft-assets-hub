@@ -27,6 +27,8 @@ import { BUNDLED_PHOTOS } from "@/lib/storefront/event-photos";
 import { MediaPicker } from "../MediaPicker";
 import { BuilderHeader } from "../site-editor/BuilderHeader";
 import { useThemeDraft } from "../site-editor/useThemeDraft";
+import { previewTargetForEventsTab } from "@/lib/studio-preview/pages";
+import { StudioLivePreview } from "../preview/StudioLivePreview";
 import { EventsSiteNotice } from "./EventsSiteNotice";
 import { AreaField, LinesField, ListEditor, Section, SwitchRow, TextField } from "./fields";
 
@@ -34,6 +36,9 @@ type SetEvents = (fn: (e: EventsContent) => EventsContent) => void;
 
 export function EventsBuilder() {
   const { draft, dirty, busy, isLoading, error, update, save, publish } = useThemeDraft();
+  const [tab, setTab] = useState<string>("home");
+  const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
+  const [previewExpanded, setPreviewExpanded] = useState(false);
 
   if (error) return <div className="text-sm text-destructive">Failed to load theme.</div>;
   if (isLoading || !draft) {
@@ -48,54 +53,82 @@ export function EventsBuilder() {
   const setEvents: SetEvents = (fn) => update((t) => ({ ...t, events: fn(t.events) }));
 
   return (
-    <div>
-      <BuilderHeader
-        title="Events site"
-        subtitle="Craft Studio · Homepage, Pick & Press page, packages, FAQs, quote form and gallery"
-        dirty={dirty}
-        busy={busy}
-        onSave={save}
-        onPublish={publish}
-      />
-      <EventsSiteNotice about="events" />
+    <div className="flex h-[calc(100dvh-6.5rem)] flex-col md:h-[calc(100dvh-7.5rem)]">
+      <div className="shrink-0">
+        <BuilderHeader
+          title="Events site"
+          subtitle="Craft Studio · Homepage, Pick & Press page, packages, FAQs, quote form and gallery"
+          dirty={dirty}
+          busy={busy}
+          onSave={save}
+          onPublish={publish}
+        />
+      </div>
 
-      <Tabs defaultValue="home">
-        <TabsList className="h-auto flex-wrap justify-start">
-          <TabsTrigger value="home">Home</TabsTrigger>
-          <TabsTrigger value="services">Services and steps</TabsTrigger>
-          <TabsTrigger value="pick-press">Pick &amp; Press page</TabsTrigger>
-          <TabsTrigger value="packages">Packages</TabsTrigger>
-          <TabsTrigger value="faq">FAQ</TabsTrigger>
-          <TabsTrigger value="print">Print services</TabsTrigger>
-          <TabsTrigger value="form">Quote form</TabsTrigger>
-          <TabsTrigger value="gallery">Gallery</TabsTrigger>
-        </TabsList>
+      {/* Small screens: one pane at a time */}
+      <div className="mb-3 flex shrink-0 gap-1 lg:hidden">
+        <Button size="sm" variant={mobilePane === "edit" ? "default" : "outline"} onClick={() => setMobilePane("edit")} className="flex-1">Edit</Button>
+        <Button size="sm" variant={mobilePane === "preview" ? "default" : "outline"} onClick={() => setMobilePane("preview")} className="flex-1">Preview</Button>
+      </div>
 
-        <TabsContent value="home" className="mt-4 max-w-3xl space-y-4">
-          <HomeTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="services" className="mt-4 max-w-3xl space-y-4">
-          <ServicesTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="pick-press" className="mt-4 max-w-3xl space-y-4">
-          <PickPressTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="packages" className="mt-4 max-w-3xl space-y-4">
-          <PackagesTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="faq" className="mt-4 max-w-3xl space-y-4">
-          <FaqTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="print" className="mt-4 max-w-3xl space-y-4">
-          <PrintTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="form" className="mt-4 max-w-3xl space-y-4">
-          <FormTab events={events} setEvents={setEvents} />
-        </TabsContent>
-        <TabsContent value="gallery" className="mt-4 max-w-3xl space-y-4">
-          <GalleryTab events={events} setEvents={setEvents} />
-        </TabsContent>
-      </Tabs>
+      {/* Workspace: editor | live preview, each scrolls on its own */}
+      <div className="flex min-h-0 flex-1 gap-4 overflow-hidden">
+        {!previewExpanded && (
+          <div className={`${mobilePane === "edit" ? "flex" : "hidden"} min-h-0 w-full shrink-0 flex-col lg:flex lg:w-[460px] xl:w-[560px]`}>
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+              <EventsSiteNotice about="events" />
+              <Tabs value={tab} onValueChange={setTab}>
+                <TabsList className="h-auto flex-wrap justify-start">
+                  <TabsTrigger value="home">Home</TabsTrigger>
+                  <TabsTrigger value="services">Services and steps</TabsTrigger>
+                  <TabsTrigger value="pick-press">Pick &amp; Press page</TabsTrigger>
+                  <TabsTrigger value="packages">Packages</TabsTrigger>
+                  <TabsTrigger value="faq">FAQ</TabsTrigger>
+                  <TabsTrigger value="print">Print services</TabsTrigger>
+                  <TabsTrigger value="form">Quote form</TabsTrigger>
+                  <TabsTrigger value="gallery">Gallery</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="home" className="mt-4 space-y-4">
+                  <HomeTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="services" className="mt-4 space-y-4">
+                  <ServicesTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="pick-press" className="mt-4 space-y-4">
+                  <PickPressTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="packages" className="mt-4 space-y-4">
+                  <PackagesTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="faq" className="mt-4 space-y-4">
+                  <FaqTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="print" className="mt-4 space-y-4">
+                  <PrintTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="form" className="mt-4 space-y-4">
+                  <FormTab events={events} setEvents={setEvents} />
+                </TabsContent>
+                <TabsContent value="gallery" className="mt-4 space-y-4">
+                  <GalleryTab events={events} setEvents={setEvents} />
+                </TabsContent>
+              </Tabs>
+            </div>
+          </div>
+        )}
+
+        <div className={`${mobilePane === "preview" ? "flex" : "hidden"} min-h-0 min-w-0 flex-1 flex-col lg:flex`}>
+          <StudioLivePreview
+            theme={draft}
+            target={previewTargetForEventsTab(tab)}
+            targetKey={tab}
+            expanded={previewExpanded}
+            onToggleExpanded={() => setPreviewExpanded((v) => !v)}
+            splitFrom="lg"
+          />
+        </div>
+      </div>
     </div>
   );
 }

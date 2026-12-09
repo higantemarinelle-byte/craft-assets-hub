@@ -25,3 +25,5 @@
 - Admin pages format money with `useMoney()` unless the row carries its own currency. Why: the store currency is chosen in Craft Studio.
 - Every fixed photo spot in the `events` slice is `{ assetId: null | uuid, alt }` merged with `mergeFixed` / `mergeSlot`, never `mergeDeep`, and listed in `extractAssetRefs`. Why: `mergeDeep` drops a saved ID whose default is null, and usage tracking must know where a photo is used.
 - A library photo reaches visitors only when `craft_assets.is_public` is true; it is set through `adminReserveAssetUpload` / `adminUpdateAsset` (`isPublic`), and `resolvePublicAssets` keeps its filter. Why: the library also holds photos the owner has not approved for the site.
+- Public page bodies live in `src/components/site/pages/`, the site frame in `StorefrontShell`; routes add only `head()`/search. Why: the Studio live preview renders the same components.
+- Studio preview = `StudioLivePreview` + owner-only `/studio-preview`, messages only via `src/lib/studio-preview/messages.ts`; the frame never saves. Public code that submits or signs out checks `useStudioPreview().active`. Why: previewing must never write or send.

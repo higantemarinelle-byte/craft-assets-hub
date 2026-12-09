@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme-context";
 import { Button } from "@/components/ui/button";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { QUOTE_CTA_LABEL, SITE_NAV } from "@/content/site";
+import { useStudioPreview } from "@/lib/studio-preview/context";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +45,11 @@ export function Header() {
 
   const close = () => setMobileOpen(false);
 
+  // Inside the Craft Studio preview the router is not on the previewed page,
+  // so the current link is marked from the previewed path instead.
+  const preview = useStudioPreview();
+  const previewCurrent = (to: string) => preview.active && (preview.path === to || preview.path.startsWith(`${to}/`));
+
   return (
     <header className={`${stickyCls} border-b border-ink/10 bg-card`}>
       <div className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center gap-3 px-[max(5vw,16px)] lg:gap-5">
@@ -73,7 +79,8 @@ export function Header() {
             <Link
               key={item.to}
               to={item.to}
-              className={`rounded-lg px-[11px] py-[9px] text-[15px] font-bold text-ink hover:bg-cream hover:text-magenta ${focus}`}
+              className={`rounded-lg px-[11px] py-[9px] text-[15px] font-bold text-ink hover:bg-cream hover:text-magenta ${focus}${previewCurrent(item.to) ? " bg-cream text-magenta" : ""}`}
+              {...(previewCurrent(item.to) ? { "aria-current": "page" as const } : {})}
               activeProps={{ className: "bg-cream text-magenta", "aria-current": "page" }}
             >
               {item.label}
@@ -116,7 +123,7 @@ export function Header() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => signOut()}>
+                  <DropdownMenuItem onClick={() => { if (!preview.active) void signOut(); }}>
                     <LogOut className="mr-2 h-4 w-4" /> Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -160,7 +167,8 @@ export function Header() {
               key={item.to}
               to={item.to}
               onClick={close}
-              className={`rounded-lg p-3 text-lg font-bold text-ink hover:bg-cream hover:text-magenta ${focus}`}
+              className={`rounded-lg p-3 text-lg font-bold text-ink hover:bg-cream hover:text-magenta ${focus}${previewCurrent(item.to) ? " bg-cream text-magenta" : ""}`}
+              {...(previewCurrent(item.to) ? { "aria-current": "page" as const } : {})}
               activeProps={{ className: "bg-cream text-magenta", "aria-current": "page" }}
             >
               {item.label}
