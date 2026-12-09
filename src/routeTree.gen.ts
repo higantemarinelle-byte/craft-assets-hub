@@ -57,6 +57,7 @@ import { Route as AuthenticatedPortalAdminProjectsIndexRouteImport } from './rou
 import { Route as AuthenticatedPortalAdminProjectsIdRouteImport } from './routes/_authenticated/portal-admin/projects.$id'
 import { Route as AuthenticatedPortalAdminQuoteRequestsIndexRouteImport } from './routes/_authenticated/portal-admin/quote-requests.index'
 import { Route as AuthenticatedPortalAdminQuoteRequestsIdRouteImport } from './routes/_authenticated/portal-admin/quote-requests.$id'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/orders.$id.packing-slip'
 
 const IndexRoute = IndexRouteImport.update({
@@ -322,6 +323,12 @@ const AuthenticatedPortalAdminQuoteRequestsIdRoute =
     path: '/quote-requests/$id',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedPortalAdminOrdersIdPackingSlipRoute =
   AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport.update({
     id: '/orders/$id/packing-slip',
@@ -370,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
   '/portal-admin/event-quotes/': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
@@ -419,6 +427,7 @@ export interface FileRoutesByTo {
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/portal-admin/craft-studio': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersIndexRoute
   '/portal-admin/event-quotes': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
@@ -471,6 +480,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/_authenticated/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/_authenticated/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/_authenticated/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
   '/_authenticated/portal-admin/event-quotes/': typeof AuthenticatedPortalAdminEventQuotesIndexRoute
@@ -523,6 +533,7 @@ export interface FileRouteTypes {
     | '/portal-admin/products/new'
     | '/portal-admin/projects/$id'
     | '/portal-admin/quote-requests/$id'
+    | '/lovable/email/transactional/preview'
     | '/portal-admin/craft-studio/'
     | '/portal-admin/customers/'
     | '/portal-admin/event-quotes/'
@@ -572,6 +583,7 @@ export interface FileRouteTypes {
     | '/portal-admin/products/new'
     | '/portal-admin/projects/$id'
     | '/portal-admin/quote-requests/$id'
+    | '/lovable/email/transactional/preview'
     | '/portal-admin/craft-studio'
     | '/portal-admin/customers'
     | '/portal-admin/event-quotes'
@@ -623,6 +635,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/products/new'
     | '/_authenticated/portal-admin/projects/$id'
     | '/_authenticated/portal-admin/quote-requests/$id'
+    | '/lovable/email/transactional/preview'
     | '/_authenticated/portal-admin/craft-studio/'
     | '/_authenticated/portal-admin/customers/'
     | '/_authenticated/portal-admin/event-quotes/'
@@ -655,6 +668,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   QuoteIndexRoute: typeof QuoteIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -995,6 +1009,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminQuoteRequestsIdRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/portal-admin/orders/$id/packing-slip': {
       id: '/_authenticated/portal-admin/orders/$id/packing-slip'
       path: '/orders/$id/packing-slip'
@@ -1135,6 +1156,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   QuoteIndexRoute: QuoteIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
