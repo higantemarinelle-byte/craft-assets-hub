@@ -14,9 +14,10 @@ function SiteCtaBand() {
   return <CtaBand events={events} />;
 }
 
-/** The quote pages are the destination of the band, so it is left off there. */
+/** The quote pages are the destination of the band, so it is left off there.
+ *  A guest's photo page (/p/...) has one job, saving the photo, so it is left off there too. */
 export function hidesCtaBand(pathname: string): boolean {
-  return pathname.startsWith("/quote");
+  return pathname.startsWith("/quote") || pathname.startsWith("/p/");
 }
 
 export function StorefrontShell({ hideCtaBand, children }: { hideCtaBand: boolean; children: ReactNode }) {

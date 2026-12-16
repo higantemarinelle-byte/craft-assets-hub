@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      booth_keys: {
+        Row: {
+          created_at: string | null
+          id: string
+          key_hash: string
+          label: string
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          id?: string
+          key_hash: string
+          label: string
+          revoked_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          key_hash?: string
+          label?: string
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
+      booth_shares: {
+        Row: {
+          bytes: number
+          code: string
+          content_type: string
+          created_at: string
+          event_name: string | null
+          expires_at: string
+          file_path: string
+          kind: string
+        }
+        ComputedFields: never
+        Insert: {
+          bytes: number
+          code: string
+          content_type: string
+          created_at?: string
+          event_name?: string | null
+          expires_at?: string
+          file_path: string
+          kind: string
+        }
+        Update: {
+          bytes?: number
+          code?: string
+          content_type?: string
+          created_at?: string
+          event_name?: string | null
+          expires_at?: string
+          file_path?: string
+          kind?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           accent: string | null

@@ -30,6 +30,7 @@ import { Route as StudioPreviewRouteImport } from './routes/studio-preview'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedPortalAdminRouteRouteImport } from './routes/_authenticated/portal-admin/route'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as QuoteIndexRouteImport } from './routes/quote.index'
 import { Route as QuoteThanksRouteImport } from './routes/quote.thanks'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
@@ -40,6 +41,7 @@ import { Route as AuthenticatedPortalAdminDiscountsRouteImport } from './routes/
 import { Route as AuthenticatedPortalAdminEmployeesRouteImport } from './routes/_authenticated/portal-admin/employees'
 import { Route as AuthenticatedPortalAdminThemeRouteImport } from './routes/_authenticated/portal-admin/theme'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
+import { Route as ApiBoothUploadRouteImport } from './routes/api/booth/upload'
 import { Route as AuthenticatedPortalAdminCraftStudioIndexRouteImport } from './routes/_authenticated/portal-admin/craft-studio.index'
 import { Route as AuthenticatedPortalAdminCraftStudioAssetsRouteImport } from './routes/_authenticated/portal-admin/craft-studio.assets'
 import { Route as AuthenticatedPortalAdminCraftStudioEventsRouteImport } from './routes/_authenticated/portal-admin/craft-studio.events'
@@ -166,6 +168,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => AuthRoute,
 } as any)
+const PCodeRoute = PCodeRouteImport.update({
+  id: '/p/$code',
+  path: '/p/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuoteIndexRoute = QuoteIndexRouteImport.update({
   id: '/quote/',
   path: '/quote/',
@@ -220,6 +227,11 @@ const AuthenticatedProjectsIdRoute = AuthenticatedProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiBoothUploadRoute = ApiBoothUploadRouteImport.update({
+  id: '/api/booth/upload',
+  path: '/api/booth/upload',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPortalAdminCraftStudioIndexRoute =
   AuthenticatedPortalAdminCraftStudioIndexRouteImport.update({
@@ -363,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/quote/': typeof QuoteIndexRoute
@@ -372,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/api/booth/upload': typeof ApiBoothUploadRoute
   '/portal-admin/': typeof AuthenticatedPortalAdminIndexRoute
   '/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
   '/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
@@ -414,6 +428,7 @@ export interface FileRoutesByTo {
   '/studio-preview': typeof StudioPreviewRoute
   '/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/quote': typeof QuoteIndexRoute
@@ -423,6 +438,7 @@ export interface FileRoutesByTo {
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/api/booth/upload': typeof ApiBoothUploadRoute
   '/portal-admin': typeof AuthenticatedPortalAdminIndexRoute
   '/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
   '/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
@@ -468,6 +484,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/quote/': typeof QuoteIndexRoute
@@ -477,6 +494,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/_authenticated/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
+  '/api/booth/upload': typeof ApiBoothUploadRoute
   '/_authenticated/portal-admin/': typeof AuthenticatedPortalAdminIndexRoute
   '/_authenticated/portal-admin/craft-studio/assets': typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
   '/_authenticated/portal-admin/craft-studio/events': typeof AuthenticatedPortalAdminCraftStudioEventsRoute
@@ -522,6 +540,7 @@ export interface FileRouteTypes {
     | '/portal-admin'
     | '/account'
     | '/auth/callback'
+    | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
     | '/quote/'
@@ -531,6 +550,7 @@ export interface FileRouteTypes {
     | '/portal-admin/employees'
     | '/portal-admin/theme'
     | '/projects/$id'
+    | '/api/booth/upload'
     | '/portal-admin/'
     | '/portal-admin/craft-studio/assets'
     | '/portal-admin/craft-studio/events'
@@ -573,6 +593,7 @@ export interface FileRouteTypes {
     | '/studio-preview'
     | '/account'
     | '/auth/callback'
+    | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
     | '/quote'
@@ -582,6 +603,7 @@ export interface FileRouteTypes {
     | '/portal-admin/employees'
     | '/portal-admin/theme'
     | '/projects/$id'
+    | '/api/booth/upload'
     | '/portal-admin'
     | '/portal-admin/craft-studio/assets'
     | '/portal-admin/craft-studio/events'
@@ -626,6 +648,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin'
     | '/_authenticated/account'
     | '/auth/callback'
+    | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
     | '/quote/'
@@ -635,6 +658,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/employees'
     | '/_authenticated/portal-admin/theme'
     | '/_authenticated/projects/$id'
+    | '/api/booth/upload'
     | '/_authenticated/portal-admin/'
     | '/_authenticated/portal-admin/craft-studio/assets'
     | '/_authenticated/portal-admin/craft-studio/events'
@@ -677,10 +701,12 @@ export interface RootRouteChildren {
   QuoteSubmittedRoute: typeof QuoteSubmittedRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudioPreviewRoute: typeof StudioPreviewRoute
+  PCodeRoute: typeof PCodeRoute
   QuoteThanksRoute: typeof QuoteThanksRoute
   ShopSlugRoute: typeof ShopSlugRoute
   QuoteIndexRoute: typeof QuoteIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  ApiBoothUploadRoute: typeof ApiBoothUploadRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -833,6 +859,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/p/$code': {
+      id: '/p/$code'
+      path: '/p/$code'
+      fullPath: '/p/$code'
+      preLoaderRoute: typeof PCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quote/': {
       id: '/quote/'
       path: '/quote'
@@ -902,6 +935,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$id'
       preLoaderRoute: typeof AuthenticatedProjectsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/booth/upload': {
+      id: '/api/booth/upload'
+      path: '/api/booth/upload'
+      fullPath: '/api/booth/upload'
+      preLoaderRoute: typeof ApiBoothUploadRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal-admin/craft-studio/': {
       id: '/_authenticated/portal-admin/craft-studio/'
@@ -1173,10 +1213,12 @@ const rootRouteChildren: RootRouteChildren = {
   QuoteSubmittedRoute: QuoteSubmittedRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudioPreviewRoute: StudioPreviewRoute,
+  PCodeRoute: PCodeRoute,
   QuoteThanksRoute: QuoteThanksRoute,
   ShopSlugRoute: ShopSlugRoute,
   QuoteIndexRoute: QuoteIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
+  ApiBoothUploadRoute: ApiBoothUploadRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
