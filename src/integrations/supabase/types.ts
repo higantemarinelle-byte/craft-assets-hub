@@ -107,6 +107,216 @@ export type Database = {
         }
         Relationships: []
       }
+      cost_labor_rates: {
+        Row: {
+          activity: string
+          created_at: string
+          hourly_rate: number
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity: string
+          created_at?: string
+          hourly_rate: number
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          activity?: string
+          created_at?: string
+          hourly_rate?: number
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cost_materials: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          pack_price: number
+          supplier: string | null
+          unit: string
+          units_per_pack: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          pack_price: number
+          supplier?: string | null
+          unit: string
+          units_per_pack: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          pack_price?: number
+          supplier?: string | null
+          unit?: string
+          units_per_pack?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cost_recipe_lines: {
+        Row: {
+          amount: number | null
+          created_at: string
+          id: string
+          kind: string
+          label: string | null
+          labor_rate_id: string | null
+          material_id: string | null
+          minutes: number | null
+          quantity: number | null
+          recipe_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          kind: string
+          label?: string | null
+          labor_rate_id?: string | null
+          material_id?: string | null
+          minutes?: number | null
+          quantity?: number | null
+          recipe_id: string
+          sort_order?: number
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          id?: string
+          kind?: string
+          label?: string | null
+          labor_rate_id?: string | null
+          material_id?: string | null
+          minutes?: number | null
+          quantity?: number | null
+          recipe_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_recipe_lines_labor_rate_id_fkey"
+            columns: ["labor_rate_id"]
+            isOneToOne: false
+            referencedRelation: "cost_labor_rates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_recipe_lines_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "cost_materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cost_recipe_lines_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "cost_recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cost_recipes: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cost_settings: {
+        Row: {
+          created_at: string
+          expected_units_per_month: number
+          fee_pct: number
+          fixed_fee_per_order: number
+          id: string
+          min_margin_pct: number
+          monthly_overhead: number
+          singleton: boolean
+          target_margin_pct: number
+          updated_at: string
+          updated_by: string | null
+          vat_rate_pct: number
+          vat_registered: boolean
+          waste_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expected_units_per_month?: number
+          fee_pct?: number
+          fixed_fee_per_order?: number
+          id?: string
+          min_margin_pct: number
+          monthly_overhead?: number
+          singleton?: boolean
+          target_margin_pct: number
+          updated_at?: string
+          updated_by?: string | null
+          vat_rate_pct?: number
+          vat_registered?: boolean
+          waste_pct?: number
+        }
+        Update: {
+          created_at?: string
+          expected_units_per_month?: number
+          fee_pct?: number
+          fixed_fee_per_order?: number
+          id?: string
+          min_margin_pct?: number
+          monthly_overhead?: number
+          singleton?: boolean
+          target_margin_pct?: number
+          updated_at?: string
+          updated_by?: string | null
+          vat_rate_pct?: number
+          vat_registered?: boolean
+          waste_pct?: number
+        }
+        Relationships: []
+      }
       craft_asset_categories: {
         Row: {
           created_at: string
@@ -626,6 +836,109 @@ export type Database = {
         }
         Relationships: []
       }
+      product_costing: {
+        Row: {
+          blank_material_id: string | null
+          created_at: string
+          id: string
+          packaging_material_id: string | null
+          packaging_quantity: number
+          product_id: string
+          updated_at: string
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blank_material_id?: string | null
+          created_at?: string
+          id?: string
+          packaging_material_id?: string | null
+          packaging_quantity?: number
+          product_id: string
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Update: {
+          blank_material_id?: string | null
+          created_at?: string
+          id?: string
+          packaging_material_id?: string | null
+          packaging_quantity?: number
+          product_id?: string
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_costing_blank_material_id_fkey"
+            columns: ["blank_material_id"]
+            isOneToOne: false
+            referencedRelation: "cost_materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_costing_packaging_material_id_fkey"
+            columns: ["packaging_material_id"]
+            isOneToOne: false
+            referencedRelation: "cost_materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_costing_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_costing_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_costing_recipes: {
+        Row: {
+          created_at: string
+          id: string
+          product_costing_id: string
+          quantity: number
+          recipe_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          product_costing_id: string
+          quantity?: number
+          recipe_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_costing_id?: string
+          quantity?: number
+          recipe_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_costing_recipes_product_costing_id_fkey"
+            columns: ["product_costing_id"]
+            isOneToOne: false
+            referencedRelation: "product_costing"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_costing_recipes_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "cost_recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_variants: {
         Row: {
           created_at: string
@@ -862,6 +1175,31 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      staff_permissions: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          id: string
+          permission: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          permission: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          permission?: string
+          user_id?: string
         }
         Relationships: []
       }
