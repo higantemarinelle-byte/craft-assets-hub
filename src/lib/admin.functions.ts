@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { uuidSchema, productSchema, discountSchema, categorySchema } from "@/lib/admin.schemas";
+import { uuidSchema, productSchema, productColumns, variantColumns, discountSchema, categorySchema } from "@/lib/admin.schemas";
 import type { z } from "zod";
 
 // This file must stay a thin wrapper: only imports, types and server-function
@@ -17,7 +17,7 @@ export const adminListProducts = createServerFn({ method: "GET" })
     const { admin } = await (await import("@/lib/admin.server")).getStaffAdmin(context);
     const { data, error } = await admin
       .from("products")
-      .select("id, slug, name, base_price, is_featured, is_published, images, category_id, sort_order, categories:category_id(name, slug), product_variants(stock)")
+      .select("id, slug, name, base_price, is_featured, is_published, channel, publish_at, images, category_id, sort_order, categories:category_id(name, slug), product_variants(stock)")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -28,6 +28,8 @@ export const adminListProducts = createServerFn({ method: "GET" })
       base_price: Number(p.base_price),
       is_featured: p.is_featured,
       is_published: p.is_published,
+      channel: p.channel === "shop" ? ("shop" as const) : ("project" as const),
+      publish_at: (p.publish_at ?? null) as string | null,
       image: p.images?.[0] ?? null,
       category_id: p.category_id ?? null,
       category_slug: p.categories?.slug ?? null,
@@ -61,7 +63,7 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
     let productId = prod.id;
     // Never send `id` in the update/insert payload — it's the row key,
     // not a mutable column.
-    const { id: _omit, ...prodPayload } = prod;
+    const prodPayload = productColumns(data);
     if (productId) {
       const { error } = await admin.from("products").update(prodPayload).eq("id", productId);
       if (error) throw new Error(error.message);
@@ -84,12 +86,12 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
     for (const v of variants) {
       if (v.id) {
         const { error: uErr } = await admin.from("product_variants")
-          .update({ label: v.label, price: v.price, stock: v.stock, sort_order: v.sort_order })
+          .update(variantColumns(v))
           .eq("id", v.id);
         if (uErr) throw new Error(`Update variant "${v.label}" failed: ${uErr.message}`);
       } else {
         const { error: iErr } = await admin.from("product_variants")
-          .insert({ product_id: productId, label: v.label, price: v.price, stock: v.stock, sort_order: v.sort_order });
+          .insert({ product_id: productId, ...variantColumns(v) });
         if (iErr) throw new Error(`Insert variant "${v.label}" failed: ${iErr.message}`);
       }
     }

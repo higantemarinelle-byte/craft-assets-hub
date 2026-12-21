@@ -11,12 +11,14 @@ import {
   isProductLive,
   parseSizeChart,
   priceSummary,
+  publishState,
   variantMaxQty,
   type ShopCartResult,
   type ShopCartServerLine,
   type ShopConfig,
   type ShopListingResult,
   type ShopProductDetail,
+  type ShopProductPreviewResult,
   type ShopProductResult,
   type ShopProductSummary,
   type ShopVariant,
@@ -170,6 +172,35 @@ export async function readShopProduct(slug: string): Promise<ShopProductResult> 
     variants,
   };
   return { status: "open", staffPreview: access.staffPreview, readyInText: access.readyInText, product };
+}
+
+/** Staff preview of one shop product by ID: drafts and scheduled products
+ *  included. The caller must have been checked as staff already. */
+export async function readShopProductPreview(id: string): Promise<ShopProductPreviewResult> {
+  const { data, error } = await db().from("products").select(PRODUCT_COLUMNS).eq("id", id).maybeSingle();
+  if (error) fail("preview", error);
+  const p = data as ProductRow | null;
+  if (!p) return { status: "not_found" };
+  if (p.channel !== "shop") return { status: "not_shop", name: p.name };
+  const settings = await readSettings();
+  return {
+    status: "ok",
+    product: {
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      description: p.description,
+      careInstructions: p.care_instructions,
+      images: p.images ?? [],
+      category: p.categories?.name ?? null,
+      sizeChart: parseSizeChart(p.size_chart),
+      variants: toVariants(p.product_variants),
+    },
+    readyInText: settings.readyInText,
+    state: publishState(p),
+    publishAt: p.publish_at,
+    shopVisible: settings.visible,
+  };
 }
 
 type CartVariantRow = VariantRow & {

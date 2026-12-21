@@ -100,10 +100,13 @@ export function ShopProductView({
   product,
   readyInText,
   staffPreview,
+  preview = false,
 }: {
   product: ShopProductDetail;
   readyInText: string;
   staffPreview: boolean;
+  /** Admin preview of a product that may not be live: nothing can be added to the cart. */
+  preview?: boolean;
 }) {
   const cart = useShopCart();
   const buyable = useMemo(() => buyableVariants(product.variants), [product.variants]);
@@ -129,7 +132,7 @@ export function ShopProductView({
   };
 
   const add = () => {
-    if (!selected) return;
+    if (!selected || preview) return;
     cart.add({
       variantId: selected.id,
       productId: product.id,
@@ -249,11 +252,11 @@ export function ShopProductView({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <button
                     type="button"
-                    disabled={!selected}
+                    disabled={!selected || preview}
                     onClick={add}
                     className={`${btnPrimary} w-full disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/20 sm:w-auto sm:min-w-[220px]`}
                   >
-                    {selected ? "Add to cart" : "Choose a size"}
+                    {preview ? "Add to cart (off in preview)" : selected ? "Add to cart" : "Choose a size"}
                   </button>
                   {added && (
                     <Link to="/shop/cart" className={`${btnGhost} w-full sm:w-auto`}>

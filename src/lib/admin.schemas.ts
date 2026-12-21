@@ -1,11 +1,31 @@
 // Client-safe validation schemas for the admin server functions.
 import { z } from "zod";
+import { SHOP_SLUG_PATTERN } from "@/lib/shop/shop-rules";
 
 export const uuidSchema = z.string().uuid();
 
+// Addresses under /shop/ that belong to shop pages, so no product may use them.
+export const RESERVED_PRODUCT_SLUGS = ["cart", "checkout", "order", "track", "policies"] as const;
+
+export function isReservedProductSlug(slug: string): boolean {
+  return (RESERVED_PRODUCT_SLUGS as readonly string[]).includes(slug.trim().toLowerCase());
+}
+
+/** Text that may be left out (unchanged), or emptied (saved as null). */
+const optionalText = (max: number) =>
+  z.string().trim().max(max).nullable().optional()
+    .transform((v) => (v === undefined ? undefined : v || null));
+
+const sizeChartRowSchema = z.object({
+  size: z.string().trim().min(1).max(40),
+  chest: z.string().trim().max(40).default(""),
+  length: z.string().trim().max(40).default(""),
+});
+
 export const productSchema = z.object({
   id: z.string().uuid().optional(),
-  slug: z.string().min(1),
+  slug: z.string().trim().min(1)
+    .refine((s) => !isReservedProductSlug(s), "This slug is used by a shop page. Please choose another."),
   name: z.string().min(1),
   description: z.string().optional().nullable(),
   care_instructions: z.string().optional().nullable(),
@@ -14,15 +34,65 @@ export const productSchema = z.object({
   images: z.array(z.string()).default([]),
   tags: z.array(z.string()).default([]),
   is_featured: z.boolean().default(false),
-  is_published: z.boolean().default(true),
+  // New products are drafts until Live is switched on.
+  is_published: z.boolean().default(false),
+  // Left out = unchanged (the database default for a new product is 'project').
+  channel: z.enum(["shop", "project"]).optional(),
+  // "Go live on": a timestamp, or null/empty for "as soon as Live is on".
+  publish_at: z.string().trim().nullable().optional()
+    .refine((v) => !v || Number.isFinite(Date.parse(v)), "Go live on is not a valid date and time")
+    .transform((v) => (v === undefined ? undefined : v ? new Date(v).toISOString() : null)),
+  // Same shape parseSizeChart (shop-rules.ts) reads; an empty list is saved as null.
+  size_chart: z.array(sizeChartRowSchema).max(40).nullable().optional()
+    .transform((rows) => (rows === undefined ? undefined : rows && rows.length ? rows : null)),
   variants: z.array(z.object({
     id: z.string().uuid().optional(),
     label: z.string().min(1),
     price: z.number().nonnegative(),
     stock: z.number().int().nonnegative(),
     sort_order: z.number().int().default(0),
+    size: optionalText(40),
+    color: optionalText(40),
+    color_hex: z.preprocess(
+      (v) => (typeof v === "string" && v.trim() === "" ? null : v),
+      z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Colour swatch must look like #1C242C").nullable().optional(),
+    ),
   })).default([]),
+}).superRefine((p, ctx) => {
+  if (p.channel === "shop" && !SHOP_SLUG_PATTERN.test(p.slug)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["slug"],
+      message: "Shop slugs use lowercase letters, numbers and dashes only",
+    });
+  }
 });
+
+type ProductInput = z.output<typeof productSchema>;
+
+/** Product columns to write: fields left out of the request are not touched. */
+export function productColumns(product: ProductInput) {
+  const { id: _id, variants: _variants, channel, publish_at, size_chart, ...rest } = product;
+  return {
+    ...rest,
+    ...(channel !== undefined ? { channel } : {}),
+    ...(publish_at !== undefined ? { publish_at } : {}),
+    ...(size_chart !== undefined ? { size_chart } : {}),
+  };
+}
+
+/** Variant columns to write: fields left out of the request are not touched. */
+export function variantColumns(v: ProductInput["variants"][number]) {
+  return {
+    label: v.label,
+    price: v.price,
+    stock: v.stock,
+    sort_order: v.sort_order,
+    ...(v.size !== undefined ? { size: v.size } : {}),
+    ...(v.color !== undefined ? { color: v.color } : {}),
+    ...(v.color_hex !== undefined ? { color_hex: v.color_hex } : {}),
+  };
+}
 
 export const discountSchema = z.object({
   id: z.string().uuid().optional(),

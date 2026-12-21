@@ -9,6 +9,7 @@ import {
   adminReorderProducts,
 } from "@/lib/admin.functions";
 import { useMoney } from "@/lib/format";
+import { publishBadgeLabel, publishState } from "@/lib/shop/shop-rules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -20,6 +21,20 @@ export const Route = createFileRoute("/_authenticated/portal-admin/products/")({
   head: () => ({ meta: [{ title: "Pre-made Products — Admin" }, { name: "robots", content: "noindex" }] }),
   component: ProductsPage,
 });
+
+const BADGE_TONE = {
+  draft: "bg-slate-100 text-slate-600",
+  scheduled: "bg-amber-100 text-amber-800",
+  live: "bg-emerald-100 text-emerald-800",
+} as const;
+
+function PublishBadge({ product }: { product: { is_published: boolean; publish_at: string | null } }) {
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE_TONE[publishState(product)]}`}>
+      {publishBadgeLabel(product)}
+    </span>
+  );
+}
 
 function ProductsPage() {
   // Shown in the store currency chosen in Craft Studio.
@@ -35,18 +50,22 @@ function ProductsPage() {
 
   const [q, setQ] = useState("");
   const [catFilter, setCatFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "featured">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "scheduled" | "draft" | "featured">("all");
+  const [channelFilter, setChannelFilter] = useState<"" | "shop" | "project">("");
 
   const filtered = useMemo(() => {
     return data.filter((p: any) => {
       if (q && !p.name.toLowerCase().includes(q.toLowerCase())) return false;
       if (catFilter && p.category_id !== catFilter) return false;
-      if (statusFilter === "published" && !p.is_published) return false;
-      if (statusFilter === "draft" && p.is_published) return false;
+      if (channelFilter && p.channel !== channelFilter) return false;
+      const state = publishState(p);
+      if (statusFilter === "published" && state !== "live") return false;
+      if (statusFilter === "scheduled" && state !== "scheduled") return false;
+      if (statusFilter === "draft" && state !== "draft") return false;
       if (statusFilter === "featured" && !p.is_featured) return false;
       return true;
     });
-  }, [data, q, catFilter, statusFilter]);
+  }, [data, q, catFilter, statusFilter, channelFilter]);
 
   const invalidateAll = () => {
     qc.invalidateQueries({ queryKey: ["admin", "catalog", "products"] });
@@ -110,12 +129,23 @@ function ProductsPage() {
           {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <select
+          value={channelFilter}
+          onChange={(e) => setChannelFilter(e.target.value as "" | "shop" | "project")}
+          aria-label="Filter by where it is sold"
+          className="rounded-md border bg-white px-3 py-2 text-sm"
+        >
+          <option value="">Shop and project</option>
+          <option value="shop">Craft Shop</option>
+          <option value="project">Project catalogue</option>
+        </select>
+        <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as any)}
           className="rounded-md border bg-white px-3 py-2 text-sm"
         >
           <option value="all">All statuses</option>
           <option value="published">Live</option>
+          <option value="scheduled">Scheduled</option>
           <option value="draft">Draft</option>
           <option value="featured">Popular designs</option>
         </select>
@@ -159,8 +189,13 @@ function ProductsPage() {
                       <div className="h-10 w-10 shrink-0 rounded border bg-gradient-to-br from-cyan via-magenta to-yellow" />
                     )}
                     <div>
-                      <div className="font-semibold">{p.name}</div>
-                      <div className="text-xs text-slate-500">/{p.slug}</div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{p.name}</span>
+                        <PublishBadge product={p} />
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {p.channel === "shop" ? "Craft Shop" : "Project catalogue"} · /{p.slug}
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -183,6 +218,11 @@ function ProductsPage() {
                 </td>
                 <td className="p-3">
                   <div className="flex justify-end gap-1">
+                    {p.channel === "shop" && (
+                      <Link to="/portal-admin/products/$id/preview" params={{ id: p.id }}>
+                        <Button size="icon" variant="ghost" aria-label="Preview" title="Preview the shop page"><Eye className="h-4 w-4" /></Button>
+                      </Link>
+                    )}
                     <Link to="/portal-admin/products/$id" params={{ id: p.id }}>
                       <Button size="icon" variant="ghost" aria-label="Edit"><Pencil className="h-4 w-4" /></Button>
                     </Link>
@@ -202,7 +242,7 @@ function ProductsPage() {
 
       <p className="mt-3 text-xs text-slate-500">
         <Star className="mr-1 inline h-3 w-3" /> <b>Popular</b> shows the product in the “Popular designs” storefront section.
-        <Eye className="ml-4 mr-1 inline h-3 w-3" /> <b>Live</b> makes it visible in the public shop. Use the arrows to reorder.
+        <Eye className="ml-4 mr-1 inline h-3 w-3" /> <b>Live</b> makes it visible in the public shop (from its “Go live on” time, when one is set). Use the arrows to reorder.
       </p>
     </div>
   );

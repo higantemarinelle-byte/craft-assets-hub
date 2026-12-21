@@ -15,6 +15,16 @@ import {
   saveShopOrderNotes,
   saveShopSettings,
 } from "./shop-admin.server";
+import { readShopProductPreview } from "./shop.server";
+
+/** Staff preview of a shop product, live or not. */
+export const adminPreviewShopProduct = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => z.object({ id: z.string().uuid() }).parse(raw))
+  .handler(async ({ data, context }) => {
+    await requireStaffAccess(context as any);
+    return readShopProductPreview(data.id);
+  });
 
 export const adminListShopOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

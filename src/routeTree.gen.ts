@@ -70,6 +70,7 @@ import { Route as AuthenticatedPortalAdminShopOrdersIndexRouteImport } from './r
 import { Route as AuthenticatedPortalAdminShopOrdersIdRouteImport } from './routes/_authenticated/portal-admin/shop-orders.$id'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/orders.$id.packing-slip'
+import { Route as AuthenticatedPortalAdminProductsIdPreviewRouteImport } from './routes/_authenticated/portal-admin/products.$id_.preview'
 import { Route as AuthenticatedPortalAdminShopOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/shop-orders.$id_.packing-slip'
 
 const IndexRoute = IndexRouteImport.update({
@@ -405,6 +406,12 @@ const AuthenticatedPortalAdminOrdersIdPackingSlipRoute =
     path: '/orders/$id/packing-slip',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
+const AuthenticatedPortalAdminProductsIdPreviewRoute =
+  AuthenticatedPortalAdminProductsIdPreviewRouteImport.update({
+    id: '/products/$id_/preview',
+    path: '/products/$id/preview',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
 const AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute =
   AuthenticatedPortalAdminShopOrdersIdPackingSlipRouteImport.update({
     id: '/shop-orders/$id_/packing-slip',
@@ -473,6 +480,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/quote-requests/': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
   '/portal-admin/shop-orders/': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/portal-admin/products/$id/preview': typeof AuthenticatedPortalAdminProductsIdPreviewRoute
   '/portal-admin/shop-orders/$id/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRoutesByTo {
@@ -535,6 +543,7 @@ export interface FileRoutesByTo {
   '/portal-admin/quote-requests': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
   '/portal-admin/shop-orders': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/portal-admin/products/$id/preview': typeof AuthenticatedPortalAdminProductsIdPreviewRoute
   '/portal-admin/shop-orders/$id/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRoutesById {
@@ -600,6 +609,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/quote-requests/': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
   '/_authenticated/portal-admin/shop-orders/': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/_authenticated/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/_authenticated/portal-admin/products/$id_/preview': typeof AuthenticatedPortalAdminProductsIdPreviewRoute
   '/_authenticated/portal-admin/shop-orders/$id_/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRouteTypes {
@@ -665,6 +675,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests/'
     | '/portal-admin/shop-orders/'
     | '/portal-admin/orders/$id/packing-slip'
+    | '/portal-admin/products/$id/preview'
     | '/portal-admin/shop-orders/$id/packing-slip'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | '/portal-admin/quote-requests'
     | '/portal-admin/shop-orders'
     | '/portal-admin/orders/$id/packing-slip'
+    | '/portal-admin/products/$id/preview'
     | '/portal-admin/shop-orders/$id/packing-slip'
   id:
     | '__root__'
@@ -791,6 +803,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/quote-requests/'
     | '/_authenticated/portal-admin/shop-orders/'
     | '/_authenticated/portal-admin/orders/$id/packing-slip'
+    | '/_authenticated/portal-admin/products/$id_/preview'
     | '/_authenticated/portal-admin/shop-orders/$id_/packing-slip'
   fileRoutesById: FileRoutesById
 }
@@ -1256,6 +1269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/products/$id_/preview': {
+      id: '/_authenticated/portal-admin/products/$id_/preview'
+      path: '/products/$id/preview'
+      fullPath: '/portal-admin/products/$id/preview'
+      preLoaderRoute: typeof AuthenticatedPortalAdminProductsIdPreviewRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
     '/_authenticated/portal-admin/shop-orders/$id_/packing-slip': {
       id: '/_authenticated/portal-admin/shop-orders/$id_/packing-slip'
       path: '/shop-orders/$id/packing-slip'
@@ -1294,6 +1314,7 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminQuoteRequestsIndexRoute: typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
   AuthenticatedPortalAdminShopOrdersIndexRoute: typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   AuthenticatedPortalAdminOrdersIdPackingSlipRoute: typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  AuthenticatedPortalAdminProductsIdPreviewRoute: typeof AuthenticatedPortalAdminProductsIdPreviewRoute
   AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute: typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 
@@ -1351,6 +1372,8 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminShopOrdersIndexRoute,
     AuthenticatedPortalAdminOrdersIdPackingSlipRoute:
       AuthenticatedPortalAdminOrdersIdPackingSlipRoute,
+    AuthenticatedPortalAdminProductsIdPreviewRoute:
+      AuthenticatedPortalAdminProductsIdPreviewRoute,
     AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute:
       AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute,
   }

@@ -24,6 +24,62 @@ export function isProductLive(
   return Number.isFinite(at) && at <= now.getTime();
 }
 
+// ---------- draft, scheduled, live (product admin) ----------
+
+export type PublishState = "draft" | "scheduled" | "live";
+
+/** Draft: Live is off. Scheduled: Live is on and the go-live date is still ahead. */
+export function publishState(
+  product: { is_published: boolean; publish_at: string | null },
+  now: Date = new Date(),
+): PublishState {
+  if (!product.is_published) return "draft";
+  if (!product.publish_at) return "live";
+  const at = Date.parse(product.publish_at);
+  if (!Number.isFinite(at)) return "draft";
+  return at <= now.getTime() ? "live" : "scheduled";
+}
+
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000; // Manila is UTC+8 all year
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "1 Jan, 9:00 am" in Manila time; the year is added when it is not this year. */
+export function formatManilaShort(iso: string, now: Date = new Date()): string {
+  const at = Date.parse(iso);
+  if (!Number.isFinite(at)) return "";
+  const d = new Date(at + MANILA_OFFSET_MS);
+  const year = d.getUTCFullYear();
+  const thisYear = new Date(now.getTime() + MANILA_OFFSET_MS).getUTCFullYear();
+  const h = d.getUTCHours();
+  const time = `${h % 12 === 0 ? 12 : h % 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()] ?? ""}${year === thisYear ? "" : ` ${year}`}, ${time}`;
+}
+
+/** The badge in the products list: "Draft", "Scheduled: 1 Jan, 9:00 am" or "Live". */
+export function publishBadgeLabel(
+  product: { is_published: boolean; publish_at: string | null },
+  now: Date = new Date(),
+): string {
+  const state = publishState(product, now);
+  if (state === "draft") return "Draft";
+  if (state === "live") return "Live";
+  return `Scheduled: ${formatManilaShort(product.publish_at ?? "", now)}`;
+}
+
+/** A date-and-time field value ("2027-01-01T09:00", Manila time) as a stored timestamp. */
+export function manilaInputToIso(value: string): string | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(value.trim());
+  if (!m) return null;
+  const at = Date.parse(`${m[1]}T${m[2]}:00+08:00`);
+  return Number.isFinite(at) ? new Date(at).toISOString() : null;
+}
+
+/** A stored timestamp as a date-and-time field value in Manila time. */
+export function isoToManilaInput(iso: string | null | undefined): string {
+  const at = iso ? Date.parse(iso) : Number.NaN;
+  return Number.isFinite(at) ? new Date(at + MANILA_OFFSET_MS).toISOString().slice(0, 16) : "";
+}
+
 // ---------- money ----------
 
 const toCentavos = (n: number) => Math.round(n * 100);
@@ -229,5 +285,18 @@ export type ShopListingResult =
   | (Open & { products: ShopProductSummary[]; categories: Array<{ slug: string; name: string }> });
 
 export type ShopProductResult = { status: "hidden" } | { status: "not_found" } | (Open & { product: ShopProductDetail });
+
+/** What staff get when previewing a shop product that may not be live yet. */
+export type ShopProductPreviewResult =
+  | { status: "not_found" }
+  | { status: "not_shop"; name: string }
+  | {
+      status: "ok";
+      product: ShopProductDetail;
+      readyInText: string;
+      state: PublishState;
+      publishAt: string | null;
+      shopVisible: boolean;
+    };
 
 export type ShopCartResult = { status: "hidden" } | { status: "open"; staffPreview: boolean; lines: ShopCartServerLine[] };
