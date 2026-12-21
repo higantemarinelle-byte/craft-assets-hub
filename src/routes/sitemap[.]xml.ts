@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 
 const BASE_URL = "https://craftandcling.shop";
 
@@ -18,19 +16,21 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/print-services", priority: "0.7", changefreq: "monthly" },
           { path: "/gallery", priority: "0.7", changefreq: "monthly" },
           { path: "/privacy", priority: "0.3", changefreq: "yearly" },
-          { path: "/shop", priority: "0.9", changefreq: "daily" },
           { path: "/gang-sheet", priority: "0.8", changefreq: "monthly" },
           { path: "/how-it-works", priority: "0.6", changefreq: "monthly" },
           { path: "/about", priority: "0.5", changefreq: "monthly" },
         ];
 
+        // Craft Shop pages are listed only while the shop is switched on, and
+        // only products that are published and past their go-live date.
         try {
-          const sb = createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-            auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-          });
-          const { data } = await sb.from("products").select("slug").eq("is_published", true);
-          for (const p of data ?? []) entries.push({ path: `/shop/${p.slug}`, priority: "0.7", changefreq: "weekly" });
-        } catch {}
+          const { readSitemapShopPaths } = await import("@/lib/shop/shop.server");
+          for (const path of await readSitemapShopPaths()) {
+            entries.push({ path, priority: path === "/shop" ? "0.8" : "0.7", changefreq: "weekly" });
+          }
+        } catch (error) {
+          console.error("[sitemap] shop pages left out", error);
+        }
 
         const urls = entries.map((e) =>
           `  <url>\n    <loc>${BASE_URL}${e.path}</loc>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`

@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
+import { ShopCartProvider } from "@/lib/shop/shop-cart";
 import { AuthProvider } from "@/lib/auth";
 import { StorefrontShell, hidesCtaBand } from "@/components/site/StorefrontShell";
 import { STUDIO_PREVIEW_PATH } from "@/lib/studio-preview/pages";
@@ -135,8 +136,10 @@ function RootComponent() {
       <AuthProvider>
         <ThemeProvider>
           <CartProvider>
-            {isBare ? adminShell : <StorefrontThemeScope>{storefrontShell}</StorefrontThemeScope>}
-            <Toaster />
+            <ShopCartProvider>
+              {isBare ? adminShell : <StorefrontThemeScope>{storefrontShell}</StorefrontThemeScope>}
+              <Toaster />
+            </ShopCartProvider>
           </CartProvider>
         </ThemeProvider>
       </AuthProvider>

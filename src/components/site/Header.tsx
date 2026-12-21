@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, User, LogOut, LayoutDashboard, Menu, X } from "lucide-react";
+import { ShoppingBag, ShoppingCart, User, LogOut, LayoutDashboard, Menu, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
@@ -8,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { QUOTE_CTA_LABEL, SITE_NAV } from "@/content/site";
 import { useStudioPreview } from "@/lib/studio-preview/context";
+import { useShopCart } from "@/lib/shop/shop-cart";
+import { shopConfigQuery, useShopViewer } from "@/lib/shop/shop.queries";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,8 +26,23 @@ import {
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-cyan";
 const ctaClass = `min-h-11 items-center justify-center rounded-full border-2 border-magenta bg-magenta px-5 text-base font-black whitespace-nowrap text-cream transition hover:border-ink hover:bg-ink ${focus}`;
 
+const SHOP_NAV_ITEM = { label: "Craft Shop", to: "/shop" } as const;
+type NavItem = (typeof SITE_NAV)[number] | typeof SHOP_NAV_ITEM;
+
 export function Header() {
   const { count } = useCart();
+  // Craft Shop appears in the menu only while it is open to this visitor
+  // (switched on in Shop settings, or the visitor is signed-in staff).
+  const shopOpen = useQuery(shopConfigQuery(useShopViewer())).data?.open === true;
+  const shopCount = useShopCart().count;
+  // One more link does not fit beside the quote button on small laptops, so
+  // with the shop link the full menu starts at a wider screen.
+  const wide = shopOpen;
+  const navItems: NavItem[] = [];
+  for (const item of SITE_NAV) {
+    navItems.push(item);
+    if (shopOpen && item.to === "/print-services") navItems.push(SHOP_NAV_ITEM);
+  }
   const { user, isStaff, signOut } = useAuth();
   const { theme } = useTheme();
   const name = theme.brand.name || "Craft & Cling";
@@ -74,12 +92,12 @@ export function Header() {
           )}
         </Link>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 lg:flex">
-          {SITE_NAV.map((item) => (
+        <nav aria-label="Main" className={`ml-auto hidden items-center gap-1 ${wide ? "xl:flex" : "lg:flex"}`}>
+          {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className={`rounded-lg px-[11px] py-[9px] text-[15px] font-bold text-ink hover:bg-cream hover:text-magenta ${focus}${previewCurrent(item.to) ? " bg-cream text-magenta" : ""}`}
+              className={`rounded-lg px-[11px] py-[9px] text-[15px] font-bold whitespace-nowrap text-ink hover:bg-cream hover:text-magenta ${focus}${previewCurrent(item.to) ? " bg-cream text-magenta" : ""}`}
               {...(previewCurrent(item.to) ? { "aria-current": "page" as const } : {})}
               activeProps={{ className: "bg-cream text-magenta", "aria-current": "page" }}
             >
@@ -88,7 +106,19 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1 lg:ml-0">
+        <div className={`ml-auto flex items-center gap-1 ${wide ? "xl:ml-0" : "lg:ml-0"}`}>
+          {shopOpen && shopCount > 0 && (
+            <Link
+              to="/shop/cart"
+              onClick={close}
+              aria-label={`Craft Shop cart, ${shopCount} ${shopCount === 1 ? "item" : "items"}`}
+              className={`relative inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink px-3 text-sm font-bold text-ink hover:bg-ink hover:text-cream ${focus}`}
+            >
+              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+              <span className="rounded-full bg-magenta px-1.5 text-xs font-bold text-cream">{shopCount}</span>
+            </Link>
+          )}
+
           {count > 0 && (
             <Link
               to="/cart"
@@ -139,13 +169,13 @@ export function Header() {
               </Link>
             ))}
 
-          <Link to="/quote" className={`${ctaClass} ml-1 hidden lg:inline-flex`}>
+          <Link to="/quote" className={`${ctaClass} ml-1 hidden ${wide ? "xl:inline-flex" : "lg:inline-flex"}`}>
             {QUOTE_CTA_LABEL}
           </Link>
 
           <button
             type="button"
-            className={`ml-1 grid size-12 place-items-center rounded-[10px] border-2 border-ink bg-card text-ink lg:hidden ${focus}`}
+            className={`ml-1 grid size-12 place-items-center rounded-[10px] border-2 border-ink bg-card text-ink ${wide ? "xl:hidden" : "lg:hidden"} ${focus}`}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             aria-controls="site-mobile-nav"
@@ -160,9 +190,9 @@ export function Header() {
         <nav
           id="site-mobile-nav"
           aria-label="Main"
-          className="absolute inset-x-0 top-[72px] flex max-h-[calc(100dvh-72px)] flex-col overflow-y-auto border-b border-ink/10 bg-card px-[max(5vw,16px)] pt-2.5 pb-[18px] lg:hidden"
+          className={`absolute inset-x-0 top-[72px] flex max-h-[calc(100dvh-72px)] flex-col overflow-y-auto border-b border-ink/10 bg-card px-[max(5vw,16px)] pt-2.5 pb-[18px] ${wide ? "xl:hidden" : "lg:hidden"}`}
         >
-          {SITE_NAV.map((item) => (
+          {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}

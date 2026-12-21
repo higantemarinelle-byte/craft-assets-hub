@@ -35,6 +35,7 @@ import { Route as QuoteIndexRouteImport } from './routes/quote.index'
 import { Route as QuoteThanksRouteImport } from './routes/quote.thanks'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
+import { Route as ShopCartRouteImport } from './routes/shop.cart'
 import { Route as AuthenticatedPortalAdminIndexRouteImport } from './routes/_authenticated/portal-admin/index'
 import { Route as AuthenticatedPortalAdminCategoriesRouteImport } from './routes/_authenticated/portal-admin/categories'
 import { Route as AuthenticatedPortalAdminDiscountsRouteImport } from './routes/_authenticated/portal-admin/discounts'
@@ -191,6 +192,11 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopCartRoute = ShopCartRouteImport.update({
+  id: '/shop/cart',
+  path: '/shop/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPortalAdminIndexRoute =
@@ -378,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop/cart': typeof ShopCartRoute
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
@@ -431,6 +438,7 @@ export interface FileRoutesByTo {
   '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop/cart': typeof ShopCartRoute
   '/quote': typeof QuoteIndexRoute
   '/shop': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
@@ -487,6 +495,7 @@ export interface FileRoutesById {
   '/p/$code': typeof PCodeRoute
   '/quote/thanks': typeof QuoteThanksRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/shop/cart': typeof ShopCartRoute
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/_authenticated/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
@@ -543,6 +552,7 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
+    | '/shop/cart'
     | '/quote/'
     | '/shop/'
     | '/portal-admin/categories'
@@ -596,6 +606,7 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
+    | '/shop/cart'
     | '/quote'
     | '/shop'
     | '/portal-admin/categories'
@@ -651,6 +662,7 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/quote/thanks'
     | '/shop/$slug'
+    | '/shop/cart'
     | '/quote/'
     | '/shop/'
     | '/_authenticated/portal-admin/categories'
@@ -704,6 +716,7 @@ export interface RootRouteChildren {
   PCodeRoute: typeof PCodeRoute
   QuoteThanksRoute: typeof QuoteThanksRoute
   ShopSlugRoute: typeof ShopSlugRoute
+  ShopCartRoute: typeof ShopCartRoute
   QuoteIndexRoute: typeof QuoteIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
   ApiBoothUploadRoute: typeof ApiBoothUploadRoute
@@ -892,6 +905,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop/cart': {
+      id: '/shop/cart'
+      path: '/shop/cart'
+      fullPath: '/shop/cart'
+      preLoaderRoute: typeof ShopCartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal-admin/': {
@@ -1216,6 +1236,7 @@ const rootRouteChildren: RootRouteChildren = {
   PCodeRoute: PCodeRoute,
   QuoteThanksRoute: QuoteThanksRoute,
   ShopSlugRoute: ShopSlugRoute,
+  ShopCartRoute: ShopCartRoute,
   QuoteIndexRoute: QuoteIndexRoute,
   ShopIndexRoute: ShopIndexRoute,
   ApiBoothUploadRoute: ApiBoothUploadRoute,

@@ -1,0 +1,227 @@
+// Server-only reads for Craft Shop. The shop tables have RLS on with no
+// policies, so everything goes through the admin client, and every read here
+// applies the same three checks itself: shop visible (or staff), product
+// published, go-live date passed.
+
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { getOptionalUserId } from "@/lib/optional-auth.server";
+import {
+  canSeeShop,
+  colorsOf,
+  isProductLive,
+  parseSizeChart,
+  priceSummary,
+  variantMaxQty,
+  type ShopCartResult,
+  type ShopCartServerLine,
+  type ShopConfig,
+  type ShopListingResult,
+  type ShopProductDetail,
+  type ShopProductResult,
+  type ShopProductSummary,
+  type ShopVariant,
+} from "./shop-rules";
+
+// The generated database types reach this draft with the next update from
+// main, so the shop tables and new columns are read through local row types.
+const db = () => supabaseAdmin as unknown as { from: (table: string) => any };
+
+type VariantRow = {
+  id: string;
+  label: string;
+  size: string | null;
+  color: string | null;
+  color_hex: string | null;
+  price: number | string;
+  stock: number;
+  sort_order: number;
+};
+
+type ProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  care_instructions: string | null;
+  images: string[] | null;
+  size_chart: unknown;
+  channel: string;
+  is_published: boolean;
+  publish_at: string | null;
+  categories: { slug: string; name: string } | null;
+  product_variants: VariantRow[] | null;
+};
+
+const PRODUCT_COLUMNS =
+  "id, slug, name, description, care_instructions, images, size_chart, channel, is_published, publish_at, " +
+  "categories:category_id(slug, name), product_variants(id, label, size, color, color_hex, price, stock, sort_order)";
+
+function fail(context: string, error: unknown): never {
+  console.error(`[shop.${context}]`, error);
+  throw new Error("The shop is unavailable right now. Please try again.");
+}
+
+async function readSettings(): Promise<{ visible: boolean; readyInText: string }> {
+  const { data, error } = await db().from("shop_settings").select("shop_visible, ready_in_text").maybeSingle();
+  if (error) fail("settings", error);
+  return { visible: data?.shop_visible === true, readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "" };
+}
+
+async function viewerIsStaff(): Promise<boolean> {
+  const userId = await getOptionalUserId();
+  if (!userId) return false;
+  const { data, error } = await db().from("user_roles").select("role").eq("user_id", userId);
+  if (error) fail("roles", error);
+  return ((data ?? []) as Array<{ role: string }>).some((r) => r.role === "owner" || r.role === "employee");
+}
+
+type Access = { open: boolean; staffPreview: boolean; readyInText: string; visible: boolean };
+
+/** Decided on the server for every shop read. Staff are only looked up while the shop is hidden. */
+async function shopAccess(): Promise<Access> {
+  const settings = await readSettings();
+  const staff = settings.visible ? false : await viewerIsStaff();
+  return {
+    visible: settings.visible,
+    open: canSeeShop(settings.visible, staff),
+    staffPreview: !settings.visible && staff,
+    readyInText: settings.readyInText,
+  };
+}
+
+function toVariants(rows: VariantRow[] | null): ShopVariant[] {
+  return [...(rows ?? [])]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((v) => ({
+      id: v.id,
+      label: v.label,
+      size: v.size,
+      color: v.color,
+      colorHex: v.color_hex,
+      price: Number(v.price),
+      maxQty: variantMaxQty(v.stock),
+    }))
+    .filter((v) => v.price > 0);
+}
+
+async function liveProducts(slug?: string): Promise<ProductRow[]> {
+  let q = db().from("products").select(PRODUCT_COLUMNS).eq("channel", "shop").eq("is_published", true);
+  if (slug) q = q.eq("slug", slug);
+  const { data, error } = await q.order("sort_order", { ascending: true }).order("name");
+  if (error) fail("products", error);
+  const now = new Date();
+  return ((data ?? []) as ProductRow[]).filter((p) => isProductLive(p, now));
+}
+
+export async function readShopConfig(): Promise<ShopConfig> {
+  const access = await shopAccess();
+  return { visible: access.visible, staffPreview: access.staffPreview, open: access.open };
+}
+
+export async function readShopListing(): Promise<ShopListingResult> {
+  const access = await shopAccess();
+  if (!access.open) return { status: "hidden" };
+
+  const products: ShopProductSummary[] = [];
+  const categories = new Map<string, string>();
+  for (const p of await liveProducts()) {
+    const variants = toVariants(p.product_variants);
+    const price = priceSummary(variants);
+    if (!price) continue; // nothing priced yet: not ready to sell
+    if (p.categories) categories.set(p.categories.slug, p.categories.name);
+    products.push({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      image: p.images?.[0] ?? null,
+      category: p.categories?.name ?? null,
+      categorySlug: p.categories?.slug ?? null,
+      fromPrice: price.fromPrice,
+      hasPriceRange: price.hasPriceRange,
+      soldOut: variants.every((v) => v.maxQty < 1),
+      colors: colorsOf(variants.filter((v) => v.maxQty > 0)),
+    });
+  }
+  return {
+    status: "open",
+    staffPreview: access.staffPreview,
+    readyInText: access.readyInText,
+    products,
+    categories: [...categories].map(([slug, name]) => ({ slug, name })),
+  };
+}
+
+export async function readShopProduct(slug: string): Promise<ShopProductResult> {
+  const access = await shopAccess();
+  if (!access.open) return { status: "hidden" };
+  const [p] = await liveProducts(slug);
+  if (!p) return { status: "not_found" };
+  const variants = toVariants(p.product_variants);
+  if (!variants.length) return { status: "not_found" };
+  const product: ShopProductDetail = {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    careInstructions: p.care_instructions,
+    images: p.images ?? [],
+    category: p.categories?.name ?? null,
+    sizeChart: parseSizeChart(p.size_chart),
+    variants,
+  };
+  return { status: "open", staffPreview: access.staffPreview, readyInText: access.readyInText, product };
+}
+
+type CartVariantRow = VariantRow & {
+  products: {
+    id: string;
+    slug: string;
+    name: string;
+    images: string[] | null;
+    channel: string;
+    is_published: boolean;
+    publish_at: string | null;
+  } | null;
+};
+
+/** Current name, price and stock for the variants in a shopper's cart. */
+export async function readShopCartLines(variantIds: string[]): Promise<ShopCartResult> {
+  const access = await shopAccess();
+  if (!access.open) return { status: "hidden" };
+  if (!variantIds.length) return { status: "open", staffPreview: access.staffPreview, lines: [] };
+
+  const { data, error } = await db()
+    .from("product_variants")
+    .select("id, label, size, color, color_hex, price, stock, sort_order, products!inner(id, slug, name, images, channel, is_published, publish_at)")
+    .in("id", variantIds);
+  if (error) fail("cart", error);
+
+  const now = new Date();
+  const lines: ShopCartServerLine[] = [];
+  for (const v of (data ?? []) as CartVariantRow[]) {
+    const p = v.products;
+    if (!p || !isProductLive(p, now)) continue;
+    lines.push({
+      variantId: v.id,
+      productId: p.id,
+      slug: p.slug,
+      name: p.name,
+      variantLabel: v.label,
+      unitPrice: Number(v.price),
+      image: p.images?.[0] ?? null,
+      maxQty: variantMaxQty(v.stock),
+    });
+  }
+  return { status: "open", staffPreview: access.staffPreview, lines };
+}
+
+/** Sitemap entries: nothing while the shop is hidden. */
+export async function readSitemapShopPaths(): Promise<string[]> {
+  const settings = await readSettings();
+  if (!settings.visible) return [];
+  const paths = ["/shop"];
+  for (const p of await liveProducts()) {
+    if (toVariants(p.product_variants).length) paths.push(`/shop/${p.slug}`);
+  }
+  return paths;
+}
