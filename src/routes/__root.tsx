@@ -1,5 +1,11 @@
 import { SITE_URL } from "@/content/site";
-import { SHARE_IMAGE_PATH } from "@/lib/storefront/event-photos";
+import {
+  SHARE_IMAGE_ALT,
+  SHARE_IMAGE_HEIGHT,
+  SHARE_IMAGE_PATH,
+  SHARE_IMAGE_TYPE,
+  SHARE_IMAGE_WIDTH,
+} from "@/lib/storefront/brand";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -85,6 +91,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "Craft & Cling — On-site souvenirs and photo booth for events" },
       { name: "twitter:description", content: "Pick & Press souvenir booth and photo booth for events, designed around your theme. Based in Angeles, Pampanga. Request a quote." },
       { property: "og:image", content: `${SITE_URL}${SHARE_IMAGE_PATH}` },
+      { property: "og:image:width", content: String(SHARE_IMAGE_WIDTH) },
+      { property: "og:image:height", content: String(SHARE_IMAGE_HEIGHT) },
+      { property: "og:image:type", content: SHARE_IMAGE_TYPE },
+      { property: "og:image:alt", content: SHARE_IMAGE_ALT },
       { name: "twitter:image", content: `${SITE_URL}${SHARE_IMAGE_PATH}` },
     ],
     links: [

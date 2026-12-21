@@ -31,7 +31,6 @@ import p09w2000 from "@/assets/events/event-photo-09-2000.jpg.asset.json";
 import p10w640 from "@/assets/events/event-photo-10-640.jpg.asset.json";
 import p10w1200 from "@/assets/events/event-photo-10-1200.jpg.asset.json";
 import p10w2000 from "@/assets/events/event-photo-10-2000.jpg.asset.json";
-import share from "@/assets/events/event-share-1200x630.jpg.asset.json";
 
 export type BundledPhoto = {
   id: string;
@@ -54,6 +53,3 @@ export const BUNDLED_PHOTOS: Record<string, BundledPhoto> = {
 };
 
 export const BUNDLED_PHOTO_IDS = Object.keys(BUNDLED_PHOTOS).sort();
-
-/** 1200x630 crop of photo 01 for link previews (path on the site's own domain). */
-export const SHARE_IMAGE_PATH = share.url;

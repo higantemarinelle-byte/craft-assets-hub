@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE_URL } from "@/content/site";
 import { pageHead } from "@/lib/seo";
-import { SHARE_IMAGE_PATH } from "@/lib/storefront/event-photos";
+import { SHARE_IMAGE_PATH } from "@/lib/storefront/brand";
 import { Home } from "@/components/site/pages/Home";
 
 export const Route = createFileRoute("/")({
