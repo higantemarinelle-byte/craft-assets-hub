@@ -6,6 +6,9 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { ProjectStatusBadge } from "@/components/site/ProjectStatusBadge";
 import { CalendarDays, Package } from "lucide-react";
+import { myShopOrdersQuery } from "@/lib/shop/shop.queries";
+import { formatOrderTime, statusLabel } from "@/lib/shop/shop-order-rules";
+import { peso } from "@/lib/shop/shop-rules";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({ meta: [{ title: "My Projects — Craft & Cling" }, { name: "robots", content: "noindex" }] }),
@@ -21,6 +24,8 @@ function Account() {
   const { user, signOut, isStaff } = useAuth();
   const fetchProjects = useServerFn(listMyProjects);
   const { data: projects = [] } = useQuery({ queryKey: ["my-projects"], queryFn: () => fetchProjects() });
+  // Empty unless this customer has Craft Shop orders and may see the shop.
+  const { data: shopOrders = [] } = useQuery({ ...myShopOrdersQuery(user?.id ?? null), enabled: !!user });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 md:px-6">
@@ -89,6 +94,43 @@ function Account() {
           </ul>
         )}
       </section>
+
+      {shopOrders.length > 0 && (
+        <section className="mt-12" aria-labelledby="my-shop-orders">
+          <h2 id="my-shop-orders" className="text-display text-3xl">My shop orders</h2>
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+            {shopOrders.map((o) => (
+              <li key={o.reference}>
+                <Link
+                  to="/shop/order/$reference"
+                  params={{ reference: o.reference }}
+                  className="block rounded-lg border-2 border-ink bg-cream p-5 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-ink)]"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{o.reference}</div>
+                      <div className="text-display text-xl mt-1">{peso(o.total)}</div>
+                    </div>
+                    <span className="shrink-0 rounded-full border-2 border-ink bg-card px-3 py-1 text-xs font-bold">{statusLabel(o.status)}</span>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <dt className="uppercase tracking-widest text-muted-foreground">Placed</dt>
+                      <dd className="font-semibold">{formatOrderTime(o.placedAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="uppercase tracking-widest text-muted-foreground">{o.fulfilment === "pickup" ? "Pickup" : "Delivery"}</dt>
+                      <dd className="font-semibold">
+                        {o.itemCount} item{o.itemCount === 1 ? "" : "s"}
+                      </dd>
+                    </div>
+                  </dl>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

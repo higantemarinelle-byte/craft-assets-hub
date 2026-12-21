@@ -112,12 +112,18 @@ export function ShopCartView({
                 <dd className="text-[24px] font-black text-ink">{peso(totals.subtotal)}</dd>
               </dl>
               <p className="mt-2 text-[15px] text-ink/70">Pickup or delivery is chosen at checkout, where you see the full total before paying.</p>
-              <button type="button" disabled className={`${btnPrimary} mt-5 w-full cursor-not-allowed border-ink/20 bg-ink/20 hover:border-ink/20 hover:bg-ink/20`}>
-                Checkout
-              </button>
-              <p className="mt-2 text-center text-[14px] font-bold text-ink/60">Checkout is being set up.</p>
+              {totals.count > 0 ? (
+                <Link to="/shop/checkout" className={`${btnPrimary} mt-5 w-full`}>
+                  Checkout
+                </Link>
+              ) : (
+                <p className="mt-5 text-center text-[15px] font-bold text-ink/70">Nothing here can be bought right now.</p>
+              )}
               <Link to="/shop" className={`mt-4 block text-center font-black text-magenta hover:underline ${focus}`}>
                 Keep browsing
+              </Link>
+              <Link to="/shop/track" className={`mt-3 block text-center text-[15px] font-bold text-ink/70 hover:text-magenta ${focus}`}>
+                Already ordered? Track your order
               </Link>
             </aside>
           </div>

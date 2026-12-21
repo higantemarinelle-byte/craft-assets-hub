@@ -75,10 +75,10 @@ async function viewerIsStaff(): Promise<boolean> {
   return ((data ?? []) as Array<{ role: string }>).some((r) => r.role === "owner" || r.role === "employee");
 }
 
-type Access = { open: boolean; staffPreview: boolean; readyInText: string; visible: boolean };
+export type ShopAccess = { open: boolean; staffPreview: boolean; readyInText: string; visible: boolean };
 
 /** Decided on the server for every shop read. Staff are only looked up while the shop is hidden. */
-async function shopAccess(): Promise<Access> {
+export async function shopAccess(): Promise<ShopAccess> {
   const settings = await readSettings();
   const staff = settings.visible ? false : await viewerIsStaff();
   return {

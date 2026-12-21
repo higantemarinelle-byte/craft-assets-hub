@@ -15,6 +15,7 @@ type ShopCartValue = {
   add: (item: ShopCartItem) => void;
   setQty: (variantId: string, quantity: number) => void;
   remove: (variantId: string) => void;
+  clear: () => void;
 };
 
 const ShopCartContext = createContext<ShopCartValue | null>(null);
@@ -82,6 +83,7 @@ export function ShopCartProvider({ children }: { children: ReactNode }) {
       setQty: (variantId, quantity) =>
         setItems((prev) => prev.map((p) => (p.variantId === variantId ? { ...p, quantity: capQty(quantity) } : p))),
       remove: (variantId) => setItems((prev) => prev.filter((p) => p.variantId !== variantId)),
+      clear: () => setItems([]),
     }),
     [items, ready],
   );

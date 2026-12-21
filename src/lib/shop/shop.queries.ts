@@ -6,6 +6,8 @@ import { queryOptions } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { getShopCartLines, getShopConfig, getShopListing, getShopProduct } from "./shop.functions";
 import { SHOP_SLUG_PATTERN, type ShopProductResult } from "./shop-rules";
+import { getShopCheckout, listMyShopOrders, lookupShopOrder } from "./shop-orders.functions";
+import { SHOP_REFERENCE_PATTERN, type ShopOrderResult } from "./shop-order-rules";
 
 export type ShopViewer = "public" | "staff";
 
@@ -36,3 +38,27 @@ export const shopCartQuery = (variantIds: string[], viewer: ShopViewer) =>
     queryFn: () => getShopCartLines({ data: { variantIds } }),
     staleTime: 15_000,
   });
+
+// ---------- checkout and orders ----------
+// The signed-in customer is part of these keys: their details are prefilled
+// and their own orders open without an email.
+
+export const shopCheckoutQuery = (viewer: ShopViewer, userId: string | null) =>
+  queryOptions({ queryKey: ["shop", "checkout", viewer, userId], queryFn: () => getShopCheckout(), staleTime: 15_000 });
+
+export const shopOrderQuery = (reference: string, email: string | null, userId: string | null, viewer: ShopViewer) =>
+  queryOptions({
+    queryKey: ["shop", "order", reference, email, userId, viewer],
+    queryFn: async (): Promise<ShopOrderResult> => {
+      if (SHOP_REFERENCE_PATTERN.test(reference)) {
+        return lookupShopOrder({ data: { reference, ...(email ? { email } : {}) } });
+      }
+      // Not an order reference: still let the server say whether the shop is open.
+      return (await getShopConfig()).open ? { status: "not_found" } : { status: "hidden" };
+    },
+    staleTime: 15_000,
+    retry: false,
+  });
+
+export const myShopOrdersQuery = (userId: string | null) =>
+  queryOptions({ queryKey: ["shop", "my-orders", userId], queryFn: () => listMyShopOrders(), staleTime: 30_000 });
