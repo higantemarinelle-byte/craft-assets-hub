@@ -3,6 +3,7 @@ import { template as eventQuoteConfirmation } from './event-quote-confirmation'
 import { template as eventQuoteOwnerAlert } from './event-quote-owner-alert'
 import { template as shopOrderConfirmation } from './shop-order-confirmation'
 import { template as shopOrderOwnerAlert } from './shop-order-owner-alert'
+import { template as shopOrderStatus } from './shop-order-status'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -26,4 +27,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'event-quote-confirmation': eventQuoteConfirmation,
   'shop-order-confirmation': shopOrderConfirmation,
   'shop-order-owner-alert': shopOrderOwnerAlert,
+  'shop-order-status': shopOrderStatus,
 }

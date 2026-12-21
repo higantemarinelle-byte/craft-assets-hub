@@ -43,3 +43,27 @@ export function shopOrderOwnerAlertData(order: ShopOrderView, orderId: string) {
     adminUrl: `${SITE_URL}/portal-admin/shop-orders/${encodeURIComponent(orderId)}`,
   };
 }
+
+const STATUS_COPY = {
+  paid: { headline: "We received your payment", text: "Thank you! Your payment is confirmed and we are now making your order." },
+  ready_for_pickup: { headline: "Your order is ready for pickup", text: "Your order is ready. Please bring your order reference when you pick it up." },
+  shipped: { headline: "Your order is on its way", text: "We have handed your order to the courier." },
+} as const;
+
+/** For the customer when staff move an order to Paid, Ready for pickup or
+ *  Shipped. Order facts and what staff entered (courier, tracking number)
+ *  only; nothing the buyer typed and no staff note. */
+export function shopOrderStatusData(order: ShopOrderView, status: keyof typeof STATUS_COPY) {
+  const copy = STATUS_COPY[status];
+  return {
+    reference: order.reference,
+    status,
+    headline: copy.headline,
+    text: copy.text,
+    place: status === "ready_for_pickup" ? order.pickupLabel : "",
+    courier: status === "shipped" ? (order.courier ?? "") : "",
+    trackingNumber: status === "shipped" ? (order.trackingNumber ?? "") : "",
+    total: peso(order.total),
+    orderUrl: `${SITE_URL}/shop/order/${encodeURIComponent(order.reference)}`,
+  };
+}

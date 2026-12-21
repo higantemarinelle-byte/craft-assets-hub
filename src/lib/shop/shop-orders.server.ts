@@ -42,7 +42,7 @@ function fail(context: string, error: unknown): never {
 // ---------- checkout options ----------
 
 /** QR codes whose photo is still in the library and marked "show on the website". */
-async function publicQrs(raw: unknown): Promise<PaymentQr[]> {
+export async function publicQrs(raw: unknown): Promise<PaymentQr[]> {
   const qrs = parsePaymentQrs(raw);
   if (!qrs.length) return [];
   const { data, error } = await supabaseAdmin
@@ -95,7 +95,7 @@ const ORDER_COLUMNS =
   "id, reference, user_id, status, customer_name, email, mobile, fulfilment, delivery_area_name, address, subtotal, " +
   "delivery_fee, total, payment_reference, payment_proof_path, payment_submitted_at, courier, tracking_number, created_at";
 
-type OrderRow = {
+export type OrderRow = {
   id: string;
   reference: string | null;
   user_id: string | null;
@@ -117,7 +117,7 @@ type OrderRow = {
   created_at: string;
 };
 
-async function orderById(id: string): Promise<OrderRow | null> {
+export async function orderById(id: string): Promise<OrderRow | null> {
   const { data, error } = await supabaseAdmin.from("shop_orders").select(ORDER_COLUMNS).eq("id", id).maybeSingle();
   if (error) fail("order", error);
   return (data as OrderRow | null) ?? null;
@@ -134,7 +134,7 @@ async function authorisedOrder(reference: string, email: string | undefined): Pr
   return canViewOrder({ userId: row.user_id, email: row.email }, { userId, email }) ? row : null;
 }
 
-async function toOrderView(row: OrderRow): Promise<ShopOrderView> {
+export async function toOrderView(row: OrderRow): Promise<ShopOrderView> {
   const status = toOrderStatus(row.status);
   const [items, events, settings] = await Promise.all([
     supabaseAdmin

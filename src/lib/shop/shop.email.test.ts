@@ -9,7 +9,8 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 import { template as confirmationTemplate } from "../email-templates/shop-order-confirmation";
 import { template as ownerTemplate } from "../email-templates/shop-order-owner-alert";
 import { TEMPLATES } from "../email-templates/registry";
-import { shopOrderConfirmationData, shopOrderOwnerAlertData } from "./shop.email";
+import { template as statusTemplate } from "../email-templates/shop-order-status";
+import { shopOrderConfirmationData, shopOrderOwnerAlertData, shopOrderStatusData } from "./shop.email";
 import type { ShopOrderView } from "./shop-order-rules";
 import { sendShopOrderEmails } from "./shop-orders.server";
 
@@ -97,5 +98,19 @@ describe("shop order emails", () => {
     sendTemplateEmail.mockRejectedValue(new Error("down"));
     await expect(sendShopOrderEmails(ORDER_ID, order)).resolves.toBeUndefined();
     expect(sendTemplateEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells the customer about Paid, Ready for pickup and Shipped with only order facts", async () => {
+    const shipped = shopOrderStatusData({ ...order, status: "shipped", courier: "TEST Courier", trackingNumber: "TRK123" }, "shipped");
+    const html = await render(React.createElement(statusTemplate.component, shipped));
+    for (const typed of [...TYPED, "buyer@example.com"]) expect(html).not.toContain(typed);
+    for (const expected of ["Your order is on its way", "SHOP-2026-0042", "TEST Courier", "TRK123", "https://craftandcling.shop/shop/order/SHOP-2026-0042"]) {
+      expect(html).toContain(expected);
+    }
+    expect(statusTemplate.subject(shipped)).toBe("Your order is on its way (SHOP-2026-0042) – Craft & Cling");
+
+    const ready = shopOrderStatusData({ ...order, courier: "TEST Courier", trackingNumber: "TRK123" }, "ready_for_pickup");
+    expect(ready).toMatchObject({ headline: "Your order is ready for pickup", place: "Pick up in Angeles", courier: "", trackingNumber: "" });
+    expect(shopOrderStatusData(order, "paid")).toMatchObject({ headline: "We received your payment", place: "", courier: "" });
   });
 });

@@ -17,6 +17,8 @@ import {
   FileText,
   CalendarHeart,
   ChevronDown,
+  Store,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { isOwnerUser } from "@/lib/permissions";
@@ -78,6 +80,8 @@ function AdminLayout() {
       { to: "/portal-admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
       { to: "/portal-admin/event-quotes", label: "Event Quotes", icon: CalendarHeart },
       ...(isCraftOwner ? [{ to: "/portal-admin/craft-studio", label: "Craft Studio", icon: Palette }] : []),
+      { to: "/portal-admin/shop-orders", label: "Shop Orders", icon: Store },
+      ...(hasOwnerRole && isCraftOwner ? [{ to: "/portal-admin/shop-settings", label: "Shop Settings", icon: Settings }] : []),
     ],
     team: hasOwnerRole ? [{ to: "/portal-admin/employees", label: "Employees", icon: Users }] : [],
     older: OLDER_TOOLS,

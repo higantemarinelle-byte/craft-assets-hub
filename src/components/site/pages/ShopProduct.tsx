@@ -288,6 +288,11 @@ export function ShopProductView({
                 See print services
               </Link>
             </aside>
+            <p className="mt-5 text-[15px] text-ink/70">
+              <Link to="/shop/policies" className={`font-bold text-magenta underline ${focus}`}>
+                Delivery, exchanges and refunds
+              </Link>
+            </p>
           </div>
         </div>
       </Wrap>

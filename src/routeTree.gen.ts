@@ -37,11 +37,13 @@ import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
 import { Route as ShopCartRouteImport } from './routes/shop.cart'
 import { Route as ShopCheckoutRouteImport } from './routes/shop.checkout'
+import { Route as ShopPoliciesRouteImport } from './routes/shop.policies'
 import { Route as ShopTrackRouteImport } from './routes/shop.track'
 import { Route as AuthenticatedPortalAdminIndexRouteImport } from './routes/_authenticated/portal-admin/index'
 import { Route as AuthenticatedPortalAdminCategoriesRouteImport } from './routes/_authenticated/portal-admin/categories'
 import { Route as AuthenticatedPortalAdminDiscountsRouteImport } from './routes/_authenticated/portal-admin/discounts'
 import { Route as AuthenticatedPortalAdminEmployeesRouteImport } from './routes/_authenticated/portal-admin/employees'
+import { Route as AuthenticatedPortalAdminShopSettingsRouteImport } from './routes/_authenticated/portal-admin/shop-settings'
 import { Route as AuthenticatedPortalAdminThemeRouteImport } from './routes/_authenticated/portal-admin/theme'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as ApiBoothUploadRouteImport } from './routes/api/booth/upload'
@@ -64,8 +66,11 @@ import { Route as AuthenticatedPortalAdminProjectsIndexRouteImport } from './rou
 import { Route as AuthenticatedPortalAdminProjectsIdRouteImport } from './routes/_authenticated/portal-admin/projects.$id'
 import { Route as AuthenticatedPortalAdminQuoteRequestsIndexRouteImport } from './routes/_authenticated/portal-admin/quote-requests.index'
 import { Route as AuthenticatedPortalAdminQuoteRequestsIdRouteImport } from './routes/_authenticated/portal-admin/quote-requests.$id'
+import { Route as AuthenticatedPortalAdminShopOrdersIndexRouteImport } from './routes/_authenticated/portal-admin/shop-orders.index'
+import { Route as AuthenticatedPortalAdminShopOrdersIdRouteImport } from './routes/_authenticated/portal-admin/shop-orders.$id'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/orders.$id.packing-slip'
+import { Route as AuthenticatedPortalAdminShopOrdersIdPackingSlipRouteImport } from './routes/_authenticated/portal-admin/shop-orders.$id_.packing-slip'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -207,6 +212,11 @@ const ShopCheckoutRoute = ShopCheckoutRouteImport.update({
   path: '/shop/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShopPoliciesRoute = ShopPoliciesRouteImport.update({
+  id: '/shop/policies',
+  path: '/shop/policies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopTrackRoute = ShopTrackRouteImport.update({
   id: '/shop/track',
   path: '/shop/track',
@@ -234,6 +244,12 @@ const AuthenticatedPortalAdminEmployeesRoute =
   AuthenticatedPortalAdminEmployeesRouteImport.update({
     id: '/employees',
     path: '/employees',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminShopSettingsRoute =
+  AuthenticatedPortalAdminShopSettingsRouteImport.update({
+    id: '/shop-settings',
+    path: '/shop-settings',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
 const AuthenticatedPortalAdminThemeRoute =
@@ -365,6 +381,18 @@ const AuthenticatedPortalAdminQuoteRequestsIdRoute =
     path: '/quote-requests/$id',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
+const AuthenticatedPortalAdminShopOrdersIndexRoute =
+  AuthenticatedPortalAdminShopOrdersIndexRouteImport.update({
+    id: '/shop-orders/',
+    path: '/shop-orders/',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminShopOrdersIdRoute =
+  AuthenticatedPortalAdminShopOrdersIdRouteImport.update({
+    id: '/shop-orders/$id',
+    path: '/shop-orders/$id',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -375,6 +403,12 @@ const AuthenticatedPortalAdminOrdersIdPackingSlipRoute =
   AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport.update({
     id: '/orders/$id/packing-slip',
     path: '/orders/$id/packing-slip',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute =
+  AuthenticatedPortalAdminShopOrdersIdPackingSlipRouteImport.update({
+    id: '/shop-orders/$id_/packing-slip',
+    path: '/shop-orders/$id/packing-slip',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
 
@@ -404,12 +438,14 @@ export interface FileRoutesByFullPath {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/cart': typeof ShopCartRoute
   '/shop/checkout': typeof ShopCheckoutRoute
+  '/shop/policies': typeof ShopPoliciesRoute
   '/shop/track': typeof ShopTrackRoute
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
+  '/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/booth/upload': typeof ApiBoothUploadRoute
@@ -426,6 +462,7 @@ export interface FileRoutesByFullPath {
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/portal-admin/shop-orders/$id': typeof AuthenticatedPortalAdminShopOrdersIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
@@ -434,7 +471,9 @@ export interface FileRoutesByFullPath {
   '/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/portal-admin/quote-requests/': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
+  '/portal-admin/shop-orders/': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/portal-admin/shop-orders/$id/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -461,12 +500,14 @@ export interface FileRoutesByTo {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/cart': typeof ShopCartRoute
   '/shop/checkout': typeof ShopCheckoutRoute
+  '/shop/policies': typeof ShopPoliciesRoute
   '/shop/track': typeof ShopTrackRoute
   '/quote': typeof QuoteIndexRoute
   '/shop': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
+  '/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
   '/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/booth/upload': typeof ApiBoothUploadRoute
@@ -483,6 +524,7 @@ export interface FileRoutesByTo {
   '/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/portal-admin/shop-orders/$id': typeof AuthenticatedPortalAdminShopOrdersIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/portal-admin/craft-studio': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/portal-admin/customers': typeof AuthenticatedPortalAdminCustomersIndexRoute
@@ -491,7 +533,9 @@ export interface FileRoutesByTo {
   '/portal-admin/products': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/portal-admin/projects': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/portal-admin/quote-requests': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
+  '/portal-admin/shop-orders': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/portal-admin/shop-orders/$id/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -521,12 +565,14 @@ export interface FileRoutesById {
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/cart': typeof ShopCartRoute
   '/shop/checkout': typeof ShopCheckoutRoute
+  '/shop/policies': typeof ShopPoliciesRoute
   '/shop/track': typeof ShopTrackRoute
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/_authenticated/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
   '/_authenticated/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/_authenticated/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
+  '/_authenticated/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
   '/_authenticated/portal-admin/theme': typeof AuthenticatedPortalAdminThemeRoute
   '/_authenticated/projects/$id': typeof AuthenticatedProjectsIdRoute
   '/api/booth/upload': typeof ApiBoothUploadRoute
@@ -543,6 +589,7 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/products/new': typeof AuthenticatedPortalAdminProductsNewRoute
   '/_authenticated/portal-admin/projects/$id': typeof AuthenticatedPortalAdminProjectsIdRoute
   '/_authenticated/portal-admin/quote-requests/$id': typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  '/_authenticated/portal-admin/shop-orders/$id': typeof AuthenticatedPortalAdminShopOrdersIdRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/portal-admin/craft-studio/': typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   '/_authenticated/portal-admin/customers/': typeof AuthenticatedPortalAdminCustomersIndexRoute
@@ -551,7 +598,9 @@ export interface FileRoutesById {
   '/_authenticated/portal-admin/products/': typeof AuthenticatedPortalAdminProductsIndexRoute
   '/_authenticated/portal-admin/projects/': typeof AuthenticatedPortalAdminProjectsIndexRoute
   '/_authenticated/portal-admin/quote-requests/': typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
+  '/_authenticated/portal-admin/shop-orders/': typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   '/_authenticated/portal-admin/orders/$id/packing-slip': typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  '/_authenticated/portal-admin/shop-orders/$id_/packing-slip': typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -581,12 +630,14 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/cart'
     | '/shop/checkout'
+    | '/shop/policies'
     | '/shop/track'
     | '/quote/'
     | '/shop/'
     | '/portal-admin/categories'
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
+    | '/portal-admin/shop-settings'
     | '/portal-admin/theme'
     | '/projects/$id'
     | '/api/booth/upload'
@@ -603,6 +654,7 @@ export interface FileRouteTypes {
     | '/portal-admin/products/new'
     | '/portal-admin/projects/$id'
     | '/portal-admin/quote-requests/$id'
+    | '/portal-admin/shop-orders/$id'
     | '/lovable/email/transactional/preview'
     | '/portal-admin/craft-studio/'
     | '/portal-admin/customers/'
@@ -611,7 +663,9 @@ export interface FileRouteTypes {
     | '/portal-admin/products/'
     | '/portal-admin/projects/'
     | '/portal-admin/quote-requests/'
+    | '/portal-admin/shop-orders/'
     | '/portal-admin/orders/$id/packing-slip'
+    | '/portal-admin/shop-orders/$id/packing-slip'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -638,12 +692,14 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/cart'
     | '/shop/checkout'
+    | '/shop/policies'
     | '/shop/track'
     | '/quote'
     | '/shop'
     | '/portal-admin/categories'
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
+    | '/portal-admin/shop-settings'
     | '/portal-admin/theme'
     | '/projects/$id'
     | '/api/booth/upload'
@@ -660,6 +716,7 @@ export interface FileRouteTypes {
     | '/portal-admin/products/new'
     | '/portal-admin/projects/$id'
     | '/portal-admin/quote-requests/$id'
+    | '/portal-admin/shop-orders/$id'
     | '/lovable/email/transactional/preview'
     | '/portal-admin/craft-studio'
     | '/portal-admin/customers'
@@ -668,7 +725,9 @@ export interface FileRouteTypes {
     | '/portal-admin/products'
     | '/portal-admin/projects'
     | '/portal-admin/quote-requests'
+    | '/portal-admin/shop-orders'
     | '/portal-admin/orders/$id/packing-slip'
+    | '/portal-admin/shop-orders/$id/packing-slip'
   id:
     | '__root__'
     | '/'
@@ -697,12 +756,14 @@ export interface FileRouteTypes {
     | '/shop/$slug'
     | '/shop/cart'
     | '/shop/checkout'
+    | '/shop/policies'
     | '/shop/track'
     | '/quote/'
     | '/shop/'
     | '/_authenticated/portal-admin/categories'
     | '/_authenticated/portal-admin/discounts'
     | '/_authenticated/portal-admin/employees'
+    | '/_authenticated/portal-admin/shop-settings'
     | '/_authenticated/portal-admin/theme'
     | '/_authenticated/projects/$id'
     | '/api/booth/upload'
@@ -719,6 +780,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/products/new'
     | '/_authenticated/portal-admin/projects/$id'
     | '/_authenticated/portal-admin/quote-requests/$id'
+    | '/_authenticated/portal-admin/shop-orders/$id'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/portal-admin/craft-studio/'
     | '/_authenticated/portal-admin/customers/'
@@ -727,7 +789,9 @@ export interface FileRouteTypes {
     | '/_authenticated/portal-admin/products/'
     | '/_authenticated/portal-admin/projects/'
     | '/_authenticated/portal-admin/quote-requests/'
+    | '/_authenticated/portal-admin/shop-orders/'
     | '/_authenticated/portal-admin/orders/$id/packing-slip'
+    | '/_authenticated/portal-admin/shop-orders/$id_/packing-slip'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -754,6 +818,7 @@ export interface RootRouteChildren {
   ShopSlugRoute: typeof ShopSlugRoute
   ShopCartRoute: typeof ShopCartRoute
   ShopCheckoutRoute: typeof ShopCheckoutRoute
+  ShopPoliciesRoute: typeof ShopPoliciesRoute
   ShopTrackRoute: typeof ShopTrackRoute
   QuoteIndexRoute: typeof QuoteIndexRoute
   ShopIndexRoute: typeof ShopIndexRoute
@@ -960,6 +1025,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shop/policies': {
+      id: '/shop/policies'
+      path: '/shop/policies'
+      fullPath: '/shop/policies'
+      preLoaderRoute: typeof ShopPoliciesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop/track': {
       id: '/shop/track'
       path: '/shop/track'
@@ -993,6 +1065,13 @@ declare module '@tanstack/react-router' {
       path: '/employees'
       fullPath: '/portal-admin/employees'
       preLoaderRoute: typeof AuthenticatedPortalAdminEmployeesRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
+    '/_authenticated/portal-admin/shop-settings': {
+      id: '/_authenticated/portal-admin/shop-settings'
+      path: '/shop-settings'
+      fullPath: '/portal-admin/shop-settings'
+      preLoaderRoute: typeof AuthenticatedPortalAdminShopSettingsRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
     '/_authenticated/portal-admin/theme': {
@@ -1149,6 +1228,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminQuoteRequestsIdRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/shop-orders/': {
+      id: '/_authenticated/portal-admin/shop-orders/'
+      path: '/shop-orders'
+      fullPath: '/portal-admin/shop-orders/'
+      preLoaderRoute: typeof AuthenticatedPortalAdminShopOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
+    '/_authenticated/portal-admin/shop-orders/$id': {
+      id: '/_authenticated/portal-admin/shop-orders/$id'
+      path: '/shop-orders/$id'
+      fullPath: '/portal-admin/shop-orders/$id'
+      preLoaderRoute: typeof AuthenticatedPortalAdminShopOrdersIdRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -1163,6 +1256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminOrdersIdPackingSlipRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/shop-orders/$id_/packing-slip': {
+      id: '/_authenticated/portal-admin/shop-orders/$id_/packing-slip'
+      path: '/shop-orders/$id/packing-slip'
+      fullPath: '/portal-admin/shop-orders/$id/packing-slip'
+      preLoaderRoute: typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
   }
 }
 
@@ -1170,6 +1270,7 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminCategoriesRoute: typeof AuthenticatedPortalAdminCategoriesRoute
   AuthenticatedPortalAdminDiscountsRoute: typeof AuthenticatedPortalAdminDiscountsRoute
   AuthenticatedPortalAdminEmployeesRoute: typeof AuthenticatedPortalAdminEmployeesRoute
+  AuthenticatedPortalAdminShopSettingsRoute: typeof AuthenticatedPortalAdminShopSettingsRoute
   AuthenticatedPortalAdminThemeRoute: typeof AuthenticatedPortalAdminThemeRoute
   AuthenticatedPortalAdminIndexRoute: typeof AuthenticatedPortalAdminIndexRoute
   AuthenticatedPortalAdminCraftStudioAssetsRoute: typeof AuthenticatedPortalAdminCraftStudioAssetsRoute
@@ -1183,6 +1284,7 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminProductsNewRoute: typeof AuthenticatedPortalAdminProductsNewRoute
   AuthenticatedPortalAdminProjectsIdRoute: typeof AuthenticatedPortalAdminProjectsIdRoute
   AuthenticatedPortalAdminQuoteRequestsIdRoute: typeof AuthenticatedPortalAdminQuoteRequestsIdRoute
+  AuthenticatedPortalAdminShopOrdersIdRoute: typeof AuthenticatedPortalAdminShopOrdersIdRoute
   AuthenticatedPortalAdminCraftStudioIndexRoute: typeof AuthenticatedPortalAdminCraftStudioIndexRoute
   AuthenticatedPortalAdminCustomersIndexRoute: typeof AuthenticatedPortalAdminCustomersIndexRoute
   AuthenticatedPortalAdminEventQuotesIndexRoute: typeof AuthenticatedPortalAdminEventQuotesIndexRoute
@@ -1190,7 +1292,9 @@ interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminProductsIndexRoute: typeof AuthenticatedPortalAdminProductsIndexRoute
   AuthenticatedPortalAdminProjectsIndexRoute: typeof AuthenticatedPortalAdminProjectsIndexRoute
   AuthenticatedPortalAdminQuoteRequestsIndexRoute: typeof AuthenticatedPortalAdminQuoteRequestsIndexRoute
+  AuthenticatedPortalAdminShopOrdersIndexRoute: typeof AuthenticatedPortalAdminShopOrdersIndexRoute
   AuthenticatedPortalAdminOrdersIdPackingSlipRoute: typeof AuthenticatedPortalAdminOrdersIdPackingSlipRoute
+  AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute: typeof AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute
 }
 
 const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteRouteChildren =
@@ -1201,6 +1305,8 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminDiscountsRoute,
     AuthenticatedPortalAdminEmployeesRoute:
       AuthenticatedPortalAdminEmployeesRoute,
+    AuthenticatedPortalAdminShopSettingsRoute:
+      AuthenticatedPortalAdminShopSettingsRoute,
     AuthenticatedPortalAdminThemeRoute: AuthenticatedPortalAdminThemeRoute,
     AuthenticatedPortalAdminIndexRoute: AuthenticatedPortalAdminIndexRoute,
     AuthenticatedPortalAdminCraftStudioAssetsRoute:
@@ -1225,6 +1331,8 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminProjectsIdRoute,
     AuthenticatedPortalAdminQuoteRequestsIdRoute:
       AuthenticatedPortalAdminQuoteRequestsIdRoute,
+    AuthenticatedPortalAdminShopOrdersIdRoute:
+      AuthenticatedPortalAdminShopOrdersIdRoute,
     AuthenticatedPortalAdminCraftStudioIndexRoute:
       AuthenticatedPortalAdminCraftStudioIndexRoute,
     AuthenticatedPortalAdminCustomersIndexRoute:
@@ -1239,8 +1347,12 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
       AuthenticatedPortalAdminProjectsIndexRoute,
     AuthenticatedPortalAdminQuoteRequestsIndexRoute:
       AuthenticatedPortalAdminQuoteRequestsIndexRoute,
+    AuthenticatedPortalAdminShopOrdersIndexRoute:
+      AuthenticatedPortalAdminShopOrdersIndexRoute,
     AuthenticatedPortalAdminOrdersIdPackingSlipRoute:
       AuthenticatedPortalAdminOrdersIdPackingSlipRoute,
+    AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute:
+      AuthenticatedPortalAdminShopOrdersIdPackingSlipRoute,
   }
 
 const AuthenticatedPortalAdminRouteRouteWithChildren =
@@ -1298,6 +1410,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopSlugRoute: ShopSlugRoute,
   ShopCartRoute: ShopCartRoute,
   ShopCheckoutRoute: ShopCheckoutRoute,
+  ShopPoliciesRoute: ShopPoliciesRoute,
   ShopTrackRoute: ShopTrackRoute,
   QuoteIndexRoute: QuoteIndexRoute,
   ShopIndexRoute: ShopIndexRoute,

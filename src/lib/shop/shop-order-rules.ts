@@ -77,9 +77,9 @@ export const orderAccessSchema = z.object({
 
 // ---------- payment QR codes (saved in shop settings) ----------
 
-export const PAYMENT_METHODS = ["qrph", "gcash", "maya"] as const;
+export const PAYMENT_METHODS = ["gcash", "maya", "qrph", "bank"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = { qrph: "QR Ph", gcash: "GCash", maya: "Maya" };
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = { gcash: "GCash", maya: "Maya", qrph: "QR Ph", bank: "Bank" };
 
 export type PaymentQr = { method: PaymentMethod; assetId: string; accountName: string };
 

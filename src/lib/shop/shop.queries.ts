@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { getShopCartLines, getShopConfig, getShopListing, getShopProduct } from "./shop.functions";
 import { SHOP_SLUG_PATTERN, type ShopProductResult } from "./shop-rules";
 import { getShopCheckout, listMyShopOrders, lookupShopOrder } from "./shop-orders.functions";
+import { getShopPolicies } from "./shop-admin.functions";
 import { SHOP_REFERENCE_PATTERN, type ShopOrderResult } from "./shop-order-rules";
 
 export type ShopViewer = "public" | "staff";
@@ -62,3 +63,6 @@ export const shopOrderQuery = (reference: string, email: string | null, userId: 
 
 export const myShopOrdersQuery = (userId: string | null) =>
   queryOptions({ queryKey: ["shop", "my-orders", userId], queryFn: () => listMyShopOrders(), staleTime: 30_000 });
+
+export const shopPoliciesQuery = (viewer: ShopViewer) =>
+  queryOptions({ queryKey: ["shop", "policies", viewer], queryFn: () => getShopPolicies(), staleTime: 60_000 });

@@ -67,7 +67,7 @@ async function readSettings(): Promise<{ visible: boolean; readyInText: string }
   return { visible: data?.shop_visible === true, readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "" };
 }
 
-async function viewerIsStaff(): Promise<boolean> {
+export async function viewerIsStaff(): Promise<boolean> {
   const userId = await getOptionalUserId();
   if (!userId) return false;
   const { data, error } = await db().from("user_roles").select("role").eq("user_id", userId);
@@ -104,7 +104,7 @@ function toVariants(rows: VariantRow[] | null): ShopVariant[] {
     .filter((v) => v.price > 0);
 }
 
-async function liveProducts(slug?: string): Promise<ProductRow[]> {
+export async function liveProducts(slug?: string): Promise<ProductRow[]> {
   let q = db().from("products").select(PRODUCT_COLUMNS).eq("channel", "shop").eq("is_published", true);
   if (slug) q = q.eq("slug", slug);
   const { data, error } = await q.order("sort_order", { ascending: true }).order("name");
@@ -219,7 +219,7 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
 export async function readSitemapShopPaths(): Promise<string[]> {
   const settings = await readSettings();
   if (!settings.visible) return [];
-  const paths = ["/shop"];
+  const paths = ["/shop", "/shop/policies"];
   for (const p of await liveProducts()) {
     if (toVariants(p.product_variants).length) paths.push(`/shop/${p.slug}`);
   }

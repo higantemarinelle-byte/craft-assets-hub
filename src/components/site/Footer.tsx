@@ -3,6 +3,9 @@ import { useTheme } from "@/lib/theme-context";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { currentYearReplace } from "@/lib/storefront/site-config";
 import type { FooterLink as FooterLinkT, SocialLink } from "@/lib/theme";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { shopConfigQuery } from "@/lib/shop/shop.queries";
 
 const SOCIAL_ICON: Record<string, any> = {
   instagram: Instagram,
@@ -16,6 +19,8 @@ const SOCIAL_ICON: Record<string, any> = {
 
 export function Footer() {
   const { theme } = useTheme();
+  // Fixed link, shown only while Craft Shop is visible to the public.
+  const shop = useQuery(shopConfigQuery("public"));
   const f = theme.footerV2;
   if (!f?.enabled) return null;
   const brandName = f.businessName || theme.brand.name || "Craft & Cling";
@@ -73,6 +78,14 @@ export function Footer() {
       <div className="border-t border-cream/10 px-4 py-4 text-center text-xs text-cream/50 md:px-6">
         {currentYearReplace(f.copyrightText || `© {year} ${brandName}`)}
         {f.showPoweredBy && <span className="ml-2">· Powered by Craft &amp; Cling</span>}
+        {shop.data?.visible && (
+          <span className="ml-2">
+            ·{" "}
+            <Link to="/shop/policies" className="underline hover:text-yellow">
+              Delivery, exchanges and refunds
+            </Link>
+          </span>
+        )}
       </div>
     </footer>
   );

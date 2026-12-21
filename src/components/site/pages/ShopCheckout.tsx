@@ -336,6 +336,10 @@ export function ShopCheckoutForm({
                 I agree that Craft &amp; Cling may collect and use my details to process and deliver this order, under the Data Privacy Act of 2012. See our{" "}
                 <Link to="/privacy" target="_blank" className={`font-bold text-magenta underline ${focusRing}`}>
                   privacy notice
+                </Link>{" "}
+                and our{" "}
+                <Link to="/shop/policies" target="_blank" className={`font-bold text-magenta underline ${focusRing}`}>
+                  delivery, exchanges and refunds
                 </Link>
                 .
               </span>
