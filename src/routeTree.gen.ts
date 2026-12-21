@@ -25,7 +25,6 @@ import { Route as PrintServicesRouteImport } from './routes/print-services'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectSubmittedRouteImport } from './routes/project-submitted'
 import { Route as QuoteSubmittedRouteImport } from './routes/quote-submitted'
-import { Route as ShopHarnessRouteImport } from './routes/shop-harness'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudioPreviewRouteImport } from './routes/studio-preview'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -145,11 +144,6 @@ const ProjectSubmittedRoute = ProjectSubmittedRouteImport.update({
 const QuoteSubmittedRoute = QuoteSubmittedRouteImport.update({
   id: '/quote-submitted',
   path: '/quote-submitted',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShopHarnessRoute = ShopHarnessRouteImport.update({
-  id: '/shop-harness',
-  path: '/shop-harness',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -400,7 +394,6 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop-harness': typeof ShopHarnessRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio-preview': typeof StudioPreviewRoute
   '/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
@@ -459,7 +452,6 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop-harness': typeof ShopHarnessRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio-preview': typeof StudioPreviewRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -519,7 +511,6 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/project-submitted': typeof ProjectSubmittedRoute
   '/quote-submitted': typeof QuoteSubmittedRoute
-  '/shop-harness': typeof ShopHarnessRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio-preview': typeof StudioPreviewRoute
   '/_authenticated/portal-admin': typeof AuthenticatedPortalAdminRouteRouteWithChildren
@@ -580,7 +571,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop-harness'
     | '/sitemap.xml'
     | '/studio-preview'
     | '/portal-admin'
@@ -639,7 +629,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop-harness'
     | '/sitemap.xml'
     | '/studio-preview'
     | '/account'
@@ -698,7 +687,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/project-submitted'
     | '/quote-submitted'
-    | '/shop-harness'
     | '/sitemap.xml'
     | '/studio-preview'
     | '/_authenticated/portal-admin'
@@ -759,7 +747,6 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProjectSubmittedRoute: typeof ProjectSubmittedRoute
   QuoteSubmittedRoute: typeof QuoteSubmittedRoute
-  ShopHarnessRoute: typeof ShopHarnessRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudioPreviewRoute: typeof StudioPreviewRoute
   PCodeRoute: typeof PCodeRoute
@@ -887,13 +874,6 @@ declare module '@tanstack/react-router' {
       path: '/quote-submitted'
       fullPath: '/quote-submitted'
       preLoaderRoute: typeof QuoteSubmittedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shop-harness': {
-      id: '/shop-harness'
-      path: '/shop-harness'
-      fullPath: '/shop-harness'
-      preLoaderRoute: typeof ShopHarnessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1311,7 +1291,6 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProjectSubmittedRoute: ProjectSubmittedRoute,
   QuoteSubmittedRoute: QuoteSubmittedRoute,
-  ShopHarnessRoute: ShopHarnessRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudioPreviewRoute: StudioPreviewRoute,
   PCodeRoute: PCodeRoute,
