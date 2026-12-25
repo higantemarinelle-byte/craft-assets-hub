@@ -5,6 +5,7 @@
 
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getOptionalUserId } from "@/lib/optional-auth.server";
+import { hasPolicies, parsePolicies } from "./shop-admin-rules";
 import {
   canSeeShop,
   colorsOf,
@@ -63,10 +64,10 @@ function fail(context: string, error: unknown): never {
   throw new Error("The shop is unavailable right now. Please try again.");
 }
 
-async function readSettings(): Promise<{ visible: boolean; readyInText: string }> {
-  const { data, error } = await db().from("shop_settings").select("shop_visible, ready_in_text").maybeSingle();
+async function readSettings(): Promise<{ visible: boolean; readyInText: string; hasPolicies: boolean }> {
+  const { data, error } = await db().from("shop_settings").select("shop_visible, ready_in_text, policies").maybeSingle();
   if (error) fail("settings", error);
-  return { visible: data?.shop_visible === true, readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "" };
+  return { visible: data?.shop_visible === true, readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "", hasPolicies: hasPolicies(parsePolicies(data?.policies)) };
 }
 
 export async function viewerIsStaff(): Promise<boolean> {
@@ -250,7 +251,7 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
 export async function readSitemapShopPaths(): Promise<string[]> {
   const settings = await readSettings();
   if (!settings.visible) return [];
-  const paths = ["/shop", "/shop/policies"];
+  const paths = ["/shop", ...(settings.hasPolicies ? ["/shop/policies"] : [])];
   for (const p of await liveProducts()) {
     if (toVariants(p.product_variants).length) paths.push(`/shop/${p.slug}`);
   }

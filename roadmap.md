@@ -5,5 +5,5 @@
 - [x] Phase 1: shop pages and cart (/shop, /shop/$slug, /shop/cart, header link, sitemap)
 - [x] Phase 2: checkout, QR payment, order page, guest tracking, order emails
 - [x] Phase 3: admin shop orders, shop settings, status emails, policies page
-- [ ] Phase 4: product admin: drafts by default, go-live date, preview, ₱ label (waits on the costing draft being accepted)
+- [x] Phase 4: product admin: drafts by default, go-live date, preview, ₱ label
 - [ ] Launch product "T-shirt with A3 front print" as data (waits on stock count and colour from the owner)

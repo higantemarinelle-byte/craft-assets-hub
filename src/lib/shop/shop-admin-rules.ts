@@ -92,6 +92,9 @@ const pickText = <K extends string>(raw: unknown, keys: readonly K[], max: numbe
 export const parsePolicies = (raw: unknown): ShopPolicies => pickText(raw, POLICY_SECTIONS.map((s) => s.key), 4000);
 export const parseBusiness = (raw: unknown): ShopBusiness => pickText(raw, BUSINESS_FIELDS.map((f) => f.key), 200);
 
+/** True once the owner has written at least one policy. */
+export const hasPolicies = (policies: ShopPolicies): boolean => POLICY_SECTIONS.some((s) => policies[s.key].trim() !== "");
+
 /** Business details for the policies page: the public sees filled fields
  *  only; staff also see which ones are still to add. */
 export function businessRows(business: ShopBusiness, isStaff: boolean): Array<{ label: string; value: string; toAdd: boolean }> {

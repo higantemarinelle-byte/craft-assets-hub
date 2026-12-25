@@ -9,6 +9,8 @@ import {
   settingsFieldErrors,
   shopSettingsSchema,
   statusChangeSchema,
+  hasPolicies,
+  parsePolicies,
   visibilityWarnings,
 } from "./shop-admin-rules";
 
@@ -88,6 +90,11 @@ describe("shop settings", () => {
     expect(visibilityWarnings({ qrCount: 1, pickupEnabled: true, activeAreas: 0, liveProducts: 1 })).toEqual([]);
     expect(visibilityWarnings({ qrCount: 1, pickupEnabled: false, activeAreas: 1, liveProducts: 1 })).toEqual([]);
     expect(visibilityWarnings({ qrCount: 0, pickupEnabled: false, activeAreas: 0, liveProducts: 0 })).toHaveLength(3);
+  });
+  it("knows when no policy has been written", () => {
+    expect(hasPolicies(parsePolicies({}))).toBe(false);
+    expect(hasPolicies(parsePolicies({ refunds: "   " }))).toBe(false);
+    expect(hasPolicies(parsePolicies({ refunds: "TEST" }))).toBe(true);
   });
 });
 

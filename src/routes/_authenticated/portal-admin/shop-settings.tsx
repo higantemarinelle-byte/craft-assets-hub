@@ -17,6 +17,7 @@ import {
   POLICY_SECTIONS,
   settingsFieldErrors,
   shopSettingsSchema,
+  hasPolicies,
   visibilityWarnings,
   type AdminShopSettings,
   type ShopBusiness,
@@ -274,6 +275,9 @@ function ShopSettings() {
         <section className={card} aria-labelledby="ss-policies">
           <h2 id="ss-policies" className="text-lg font-black">Policies</h2>
           <p className="text-sm text-muted-foreground">Shown on the public "Delivery, exchanges and refunds" page. Empty sections are left out.</p>
+          {!hasPolicies(form.policies) && (
+            <p className="mt-2 text-sm font-semibold">Nothing is written yet, so that page asks buyers to message you before they order.</p>
+          )}
           {POLICY_SECTIONS.map((s) => (
             <div key={s.key} className="mt-3">
               <Label htmlFor={`ss-policy-${s.key}`}>{s.title}</Label>

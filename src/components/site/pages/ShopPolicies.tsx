@@ -1,12 +1,14 @@
 // Craft Shop policies: delivery, exchanges, refunds and business details,
 // all written by the owner in Shop settings. Nothing here is made up: an
-// empty section is left out for the public and flagged to staff.
+// empty section is left out for the public and flagged to staff. While all of
+// them are empty the page says so and points to a person.
 
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Band, Wrap, btnGhost, h1Class, h2Class, leadClass } from "@/components/site/events/ui";
+import { Band, Wrap, btnGhost, btnPrimary, h1Class, h2Class, leadClass } from "@/components/site/events/ui";
 import { ShopComingSoon, StaffPreviewNote } from "@/components/shop/ShopParts";
-import { POLICY_SECTIONS, businessRows } from "@/lib/shop/shop-admin-rules";
+import { CONTACT } from "@/content/site";
+import { POLICY_SECTIONS, businessRows, hasPolicies } from "@/lib/shop/shop-admin-rules";
 import { shopPoliciesQuery, useShopViewer } from "@/lib/shop/shop.queries";
 
 const toAdd = "rounded-lg border border-yellow bg-yellow/25 px-3 py-1.5 text-[15px] font-bold text-ink";
@@ -24,7 +26,23 @@ export function ShopPoliciesPage() {
         <div className="max-w-[760px]">
           {data.staffPreview && <StaffPreviewNote />}
           <h1 className={h1Class}>Delivery, exchanges and refunds</h1>
-          <p className={`${leadClass} mt-4`}>How Craft Shop orders are delivered, exchanged and refunded.</p>
+          {hasPolicies(data.policies) || data.isStaff ? (
+            <p className={`${leadClass} mt-4`}>How Craft Shop orders are delivered, exchanged and refunded.</p>
+          ) : (
+            <>
+              <p className={`${leadClass} mt-4`}>
+                We're still writing this page. If you have a question about delivery, exchanges or refunds, please message us before you order.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href={CONTACT.messengerUrl} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
+                  Message us on Messenger
+                </a>
+                <a href={`mailto:${CONTACT.email}`} className={btnGhost}>
+                  Send an email
+                </a>
+              </div>
+            </>
+          )}
 
           {sections.map((s) => (
             <section key={s.key} className="mt-10" aria-labelledby={`policy-${s.key}`}>
