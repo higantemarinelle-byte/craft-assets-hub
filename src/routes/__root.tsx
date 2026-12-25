@@ -25,6 +25,7 @@ import { AuthProvider } from "@/lib/auth";
 import { StorefrontShell, hidesCtaBand } from "@/components/site/StorefrontShell";
 import { STUDIO_PREVIEW_PATH } from "@/lib/studio-preview/pages";
 import { ThemeProvider } from "@/lib/theme-context";
+import { preloadPublishedTheme } from "@/lib/theme-query";
 import { StorefrontThemeScope } from "@/components/site/StorefrontThemeScope";
 import { useRouterState } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
@@ -33,8 +34,8 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4">
       <div className="max-w-md text-center">
-        <div className="text-display text-[8rem] leading-none text-magenta">404</div>
-        <h2 className="mt-2 text-display text-2xl">Page not found</h2>
+        <div aria-hidden="true" className="text-display text-[8rem] leading-none text-magenta">404</div>
+        <h1 className="mt-2 text-display text-2xl">Page not found</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
@@ -43,7 +44,7 @@ function NotFoundComponent() {
             to="/"
             className="inline-flex items-center justify-center rounded-md border-2 border-ink bg-ink px-4 py-2 text-sm font-semibold text-cream hover:bg-magenta hover:border-magenta"
           >
-            Back to shop
+            Back to the home page
           </Link>
         </div>
       </div>
@@ -78,6 +79,7 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => preloadPublishedTheme(context.queryClient),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

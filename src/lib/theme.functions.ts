@@ -51,8 +51,10 @@ export type PublishedThemeResult = {
 export const getPublishedTheme = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublishedThemeResult> => {
     try {
-      const { setResponseHeader } = await import("@tanstack/react-start/server");
-      setResponseHeader("Cache-Control", "no-store");
+      const { getRequest, setResponseHeader } = await import("@tanstack/react-start/server");
+      // Only on the answer itself. A page that is drawn with this theme would get the
+      // header too, and no-store makes Back forget a half-filled form.
+      if (new URL(getRequest().url).pathname.startsWith("/_serverFn")) setResponseHeader("Cache-Control", "no-store");
     } catch {
       /* header is best-effort */
     }

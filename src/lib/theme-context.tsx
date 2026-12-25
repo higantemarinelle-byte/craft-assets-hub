@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getPublishedTheme, adminGetTheme } from "./theme.functions";
+import { adminGetTheme } from "./theme.functions";
 import { DEFAULT_THEME, mergeTheme, type Theme } from "./theme";
 import { useAuth } from "./auth";
 import { designTokensToCssVariables } from "./storefront/tokens";
 import { buildGoogleFontsHref } from "./storefront/fonts";
 import { themeQueryKeys } from "./theme-query-keys";
+import { publishedThemeQuery } from "./theme-query";
 
 type PublishedStatus = "loading" | "ok" | "empty" | "error";
 type ThemeCtxValue = {
@@ -81,9 +82,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Draft preview is gated on Craft Studio owner access, not general staff.
   const draftPreview = useIsDraftPreview() && isOwner;
 
-  const { data } = useQuery({
-    queryKey: themeQueryKeys.published,
-    queryFn: () => getPublishedTheme(),
+  const { data, isError } = useQuery({
+    ...publishedThemeQuery,
     staleTime: 0,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
@@ -99,7 +99,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     refetchOnMount: "always",
   });
 
-  const publishedStatus: PublishedStatus = data ? ((data as any).status ?? "ok") : "loading";
+  const publishedStatus: PublishedStatus = data ? ((data as any).status ?? "ok") : isError ? "error" : "loading";
   useEffect(() => {
     if (publishedStatus === "error") {
       console.error("[ThemeProvider] Published theme failed to load — showing default theme as a safe fallback.");
