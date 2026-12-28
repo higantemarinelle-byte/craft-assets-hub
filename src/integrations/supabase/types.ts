@@ -136,42 +136,51 @@ export type Database = {
         Row: {
           buy_url: string | null
           created_at: string
+          delivery_fee: number | null
           id: string
           is_active: boolean
           name: string
           notes: string | null
           pack_price: number
+          packs_per_delivery: number | null
           supplier: string | null
           unit: string
           units_per_pack: number
           updated_at: string
+          vendor_price: number | null
         }
         ComputedFields: never
         Insert: {
           buy_url?: string | null
           created_at?: string
+          delivery_fee?: number | null
           id?: string
           is_active?: boolean
           name: string
           notes?: string | null
           pack_price: number
+          packs_per_delivery?: number | null
           supplier?: string | null
           unit: string
           units_per_pack: number
           updated_at?: string
+          vendor_price?: number | null
         }
         Update: {
           buy_url?: string | null
           created_at?: string
+          delivery_fee?: number | null
           id?: string
           is_active?: boolean
           name?: string
           notes?: string | null
           pack_price?: number
+          packs_per_delivery?: number | null
           supplier?: string | null
           unit?: string
           units_per_pack?: number
           updated_at?: string
+          vendor_price?: number | null
         }
         Relationships: []
       }
