@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { adminListStaff, adminAssignRole, adminRevokeRole } from "@/lib/admin.functions";
+import { adminListStaff, adminAssignRole, adminRevokeRole, adminSetCostingAccess } from "@/lib/admin.functions";
+import { isOwnerUser } from "@/lib/permissions";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -16,6 +18,7 @@ function EmployeesPage() {
   const fetch = useServerFn(adminListStaff);
   const assign = useServerFn(adminAssignRole);
   const revoke = useServerFn(adminRevokeRole);
+  const setCosting = useServerFn(adminSetCostingAccess);
   const qc = useQueryClient();
   const { data = [] } = useQuery({ queryKey: ["admin:staff"], queryFn: () => fetch() });
   const [email, setEmail] = useState("");
@@ -36,6 +39,16 @@ function EmployeesPage() {
   const remove = async (userId: string, r: "owner" | "employee") => {
     await revoke({ data: { userId, role: r } });
     qc.invalidateQueries({ queryKey: ["admin:staff"] });
+  };
+
+  const toggleCosting = async (userId: string, allowed: boolean) => {
+    try {
+      await setCosting({ data: { userId, allowed } });
+      toast.success(allowed ? "Costing access given" : "Costing access removed");
+      qc.invalidateQueries({ queryKey: ["admin:staff"] });
+    } catch (err: any) {
+      toast.error("Could not change costing access", { description: err?.message });
+    }
   };
 
   return (
@@ -59,6 +72,7 @@ function EmployeesPage() {
               <th className="p-3 text-left">Name</th>
               <th className="p-3 text-left">Email</th>
               <th className="p-3 text-left">Roles</th>
+              <th className="p-3 text-left">Can see costing</th>
               <th className="p-3"></th>
             </tr>
           </thead>
@@ -74,6 +88,17 @@ function EmployeesPage() {
                     ))}
                   </div>
                 </td>
+                <td className="p-3">
+                  {u.roles.includes("owner") && isOwnerUser({ email: u.email }) ? (
+                    <span className="text-xs text-muted-foreground">Always (owner)</span>
+                  ) : (
+                    <Switch
+                      checked={!!u.can_view_costing}
+                      onCheckedChange={(v) => toggleCosting(u.user_id, v)}
+                      aria-label={`Can see costing: ${u.email ?? u.user_id}`}
+                    />
+                  )}
+                </td>
                 <td className="p-3 text-right">
                   {u.roles.map((r: string) => (
                     <Button key={r} size="sm" variant="ghost" onClick={() => remove(u.user_id, r as any)} className="text-xs">
@@ -83,7 +108,7 @@ function EmployeesPage() {
                 </td>
               </tr>
             ))}
-            {data.length === 0 && <tr><td colSpan={4} className="p-10 text-center text-muted-foreground">No staff yet.</td></tr>}
+            {data.length === 0 && <tr><td colSpan={5} className="p-10 text-center text-muted-foreground">No staff yet.</td></tr>}
           </tbody>
         </table>
       </div>

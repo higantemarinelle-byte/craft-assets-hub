@@ -72,3 +72,27 @@ export async function requireOwnerCapability(
   }
   return result;
 }
+
+export const COSTING_PERMISSION = "view_costing";
+
+/**
+ * Costing: the Craft owner (owner role + allowlisted email), or a staff member
+ * the owner granted `view_costing` in `staff_permissions`. That table has RLS
+ * on with no policies, so the grant is read with the admin client. Anything
+ * unexpected (no row, lookup error) is a refusal.
+ */
+export async function requireCostingAccess(ctx: AuthContext): Promise<{ roles: string[]; viaOwner: boolean }> {
+  const roles = await loadRoles(ctx);
+  const email = emailFromContext(ctx);
+  if (roles.includes("owner") && email && isOwnerUser({ email })) return { roles, viaOwner: true };
+  if (!roles.includes("owner") && !roles.includes("employee")) throw new ForbiddenError("Costing access required");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await (supabaseAdmin as any)
+    .from("staff_permissions")
+    .select("id")
+    .eq("user_id", ctx.userId)
+    .eq("permission", COSTING_PERMISSION)
+    .maybeSingle();
+  if (error || !data) throw new ForbiddenError("Costing access required");
+  return { roles, viaOwner: false };
+}

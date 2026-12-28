@@ -278,3 +278,28 @@
 .craft-admin .status-tile[data-status="contacted"] { border-top-color: var(--admin-yellow); }
 .craft-admin .status-tile[data-status="quoted"] { border-top-color: var(--admin-cyan); }
 .craft-admin .status-tile[data-status="booked"] { border-top-color: var(--admin-blue); }
+
+/* Costing: margin chip and the "why" note. Green at target, amber between
+ * minimum and target, red below minimum. */
+.craft-admin .margin-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--admin-mist);
+  color: var(--admin-ink);
+}
+.craft-admin .margin-chip[data-level="good"] { background: #d9f2e1; color: #14532d; }
+.craft-admin .margin-chip[data-level="warn"] { background: color-mix(in srgb, var(--admin-yellow) 45%, white); }
+.craft-admin .margin-chip[data-level="bad"] { background: #fbdcdc; color: #8a1c1c; }
+
+.craft-admin .margin-note {
+  border-left: 4px solid var(--admin-mist);
+  border-radius: 0.375rem;
+  background: var(--admin-paper);
+  padding: 0.625rem 0.875rem;
+}
+.craft-admin .margin-note[data-level="warn"] { border-left-color: var(--admin-yellow); }
+.craft-admin .margin-note[data-level="bad"] { border-left-color: #c62828; }

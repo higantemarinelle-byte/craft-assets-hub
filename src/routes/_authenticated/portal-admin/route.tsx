@@ -19,6 +19,7 @@ import {
   ChevronDown,
   Store,
   Settings,
+  Calculator,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { isOwnerUser } from "@/lib/permissions";
@@ -26,6 +27,7 @@ import { useEffect, useState } from "react";
 import { buildGoogleFontsHref } from "@/lib/storefront/fonts";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { useCostingAccess } from "@/components/admin/costing/queries";
 
 export const Route = createFileRoute("/_authenticated/portal-admin")({
   ssr: false,
@@ -74,6 +76,8 @@ function AdminLayout() {
   const isCraftOwner = isOwnerUser(user);
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Costing shows only for the owner and staff the owner allowed; the server checks again.
+  const canSeeCosting = useCostingAccess().data?.allowed === true;
 
   const groups: NavGroups = {
     top: [
@@ -82,6 +86,7 @@ function AdminLayout() {
       ...(isCraftOwner ? [{ to: "/portal-admin/craft-studio", label: "Craft Studio", icon: Palette }] : []),
       { to: "/portal-admin/shop-orders", label: "Shop Orders", icon: Store },
       ...(hasOwnerRole && isCraftOwner ? [{ to: "/portal-admin/shop-settings", label: "Shop Settings", icon: Settings }] : []),
+      ...(canSeeCosting ? [{ to: "/portal-admin/costing", label: "Costing", icon: Calculator }] : []),
     ],
     team: hasOwnerRole ? [{ to: "/portal-admin/employees", label: "Employees", icon: Users }] : [],
     older: OLDER_TOOLS,

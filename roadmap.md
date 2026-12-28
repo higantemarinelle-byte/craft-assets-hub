@@ -7,3 +7,6 @@
 - [x] Phase 3: admin shop orders, shop settings, status emails, policies page
 - [x] Phase 4: product admin: drafts by default, go-live date, preview, ₱ label
 - [ ] Launch product "T-shirt with A3 front print" as data (waits on stock count and colour from the owner)
+
+## Admin costing
+- [x] Admin Costing page, product costing panel, "Products under margin" list and the "Can see costing" grant on Employees (built; waits on the owner's signed-in check)

@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { resolvePublicAssets } from "@/lib/storefront/assets.functions";
 import { isReservedProductSlug } from "@/lib/admin.schemas";
 import { isoToManilaInput, manilaInputToIso, parseSizeChart, type SizeChartRow } from "@/lib/shop/shop-rules";
+import { ProductCostingPanel } from "@/components/admin/costing/ProductCostingPanel";
 
 type Variant = {
   id?: string;
@@ -466,6 +467,9 @@ export function ProductForm({
           ))}
         </div>
       </div>
+
+      {/* Private costing: renders nothing for staff without costing access. */}
+      <ProductCostingPanel productId={initial?.id} basePrice={Number(form.base_price) || 0} variants={variants} />
     </form>
   );
 }

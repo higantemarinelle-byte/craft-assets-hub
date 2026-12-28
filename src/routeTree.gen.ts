@@ -41,6 +41,7 @@ import { Route as ShopPoliciesRouteImport } from './routes/shop.policies'
 import { Route as ShopTrackRouteImport } from './routes/shop.track'
 import { Route as AuthenticatedPortalAdminIndexRouteImport } from './routes/_authenticated/portal-admin/index'
 import { Route as AuthenticatedPortalAdminCategoriesRouteImport } from './routes/_authenticated/portal-admin/categories'
+import { Route as AuthenticatedPortalAdminCostingRouteImport } from './routes/_authenticated/portal-admin/costing'
 import { Route as AuthenticatedPortalAdminDiscountsRouteImport } from './routes/_authenticated/portal-admin/discounts'
 import { Route as AuthenticatedPortalAdminEmployeesRouteImport } from './routes/_authenticated/portal-admin/employees'
 import { Route as AuthenticatedPortalAdminShopSettingsRouteImport } from './routes/_authenticated/portal-admin/shop-settings'
@@ -233,6 +234,12 @@ const AuthenticatedPortalAdminCategoriesRoute =
   AuthenticatedPortalAdminCategoriesRouteImport.update({
     id: '/categories',
     path: '/categories',
+    getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalAdminCostingRoute =
+  AuthenticatedPortalAdminCostingRouteImport.update({
+    id: '/costing',
+    path: '/costing',
     getParentRoute: () => AuthenticatedPortalAdminRouteRoute,
   } as any)
 const AuthenticatedPortalAdminDiscountsRoute =
@@ -450,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
+  '/portal-admin/costing': typeof AuthenticatedPortalAdminCostingRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
@@ -513,6 +521,7 @@ export interface FileRoutesByTo {
   '/quote': typeof QuoteIndexRoute
   '/shop': typeof ShopIndexRoute
   '/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
+  '/portal-admin/costing': typeof AuthenticatedPortalAdminCostingRoute
   '/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
@@ -579,6 +588,7 @@ export interface FileRoutesById {
   '/quote/': typeof QuoteIndexRoute
   '/shop/': typeof ShopIndexRoute
   '/_authenticated/portal-admin/categories': typeof AuthenticatedPortalAdminCategoriesRoute
+  '/_authenticated/portal-admin/costing': typeof AuthenticatedPortalAdminCostingRoute
   '/_authenticated/portal-admin/discounts': typeof AuthenticatedPortalAdminDiscountsRoute
   '/_authenticated/portal-admin/employees': typeof AuthenticatedPortalAdminEmployeesRoute
   '/_authenticated/portal-admin/shop-settings': typeof AuthenticatedPortalAdminShopSettingsRoute
@@ -645,6 +655,7 @@ export interface FileRouteTypes {
     | '/quote/'
     | '/shop/'
     | '/portal-admin/categories'
+    | '/portal-admin/costing'
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
     | '/portal-admin/shop-settings'
@@ -708,6 +719,7 @@ export interface FileRouteTypes {
     | '/quote'
     | '/shop'
     | '/portal-admin/categories'
+    | '/portal-admin/costing'
     | '/portal-admin/discounts'
     | '/portal-admin/employees'
     | '/portal-admin/shop-settings'
@@ -773,6 +785,7 @@ export interface FileRouteTypes {
     | '/quote/'
     | '/shop/'
     | '/_authenticated/portal-admin/categories'
+    | '/_authenticated/portal-admin/costing'
     | '/_authenticated/portal-admin/discounts'
     | '/_authenticated/portal-admin/employees'
     | '/_authenticated/portal-admin/shop-settings'
@@ -1066,6 +1079,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalAdminCategoriesRouteImport
       parentRoute: typeof AuthenticatedPortalAdminRouteRoute
     }
+    '/_authenticated/portal-admin/costing': {
+      id: '/_authenticated/portal-admin/costing'
+      path: '/costing'
+      fullPath: '/portal-admin/costing'
+      preLoaderRoute: typeof AuthenticatedPortalAdminCostingRouteImport
+      parentRoute: typeof AuthenticatedPortalAdminRouteRoute
+    }
     '/_authenticated/portal-admin/discounts': {
       id: '/_authenticated/portal-admin/discounts'
       path: '/discounts'
@@ -1288,6 +1308,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedPortalAdminRouteRouteChildren {
   AuthenticatedPortalAdminCategoriesRoute: typeof AuthenticatedPortalAdminCategoriesRoute
+  AuthenticatedPortalAdminCostingRoute: typeof AuthenticatedPortalAdminCostingRoute
   AuthenticatedPortalAdminDiscountsRoute: typeof AuthenticatedPortalAdminDiscountsRoute
   AuthenticatedPortalAdminEmployeesRoute: typeof AuthenticatedPortalAdminEmployeesRoute
   AuthenticatedPortalAdminShopSettingsRoute: typeof AuthenticatedPortalAdminShopSettingsRoute
@@ -1322,6 +1343,7 @@ const AuthenticatedPortalAdminRouteRouteChildren: AuthenticatedPortalAdminRouteR
   {
     AuthenticatedPortalAdminCategoriesRoute:
       AuthenticatedPortalAdminCategoriesRoute,
+    AuthenticatedPortalAdminCostingRoute: AuthenticatedPortalAdminCostingRoute,
     AuthenticatedPortalAdminDiscountsRoute:
       AuthenticatedPortalAdminDiscountsRoute,
     AuthenticatedPortalAdminEmployeesRoute:

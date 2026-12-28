@@ -197,15 +197,17 @@ export const adminDeleteDiscount = createServerFn({ method: "POST" })
 export const adminListStaff = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { admin } = await (await import("@/lib/admin.server")).getStaffAdmin(context, true);
+    const server = await import("@/lib/admin.server");
+    const { admin } = await server.getStaffAdmin(context, true);
     const { data: roles } = await admin.from("user_roles").select("user_id, role").in("role", ["owner", "employee"]);
     if (!roles?.length) return [];
+    const costingGrants = await server.listCostingGrants(admin);
     const userIds: string[] = [...new Set(roles.map((r: any) => String(r.user_id)))];
     const { data: profiles } = await admin.from("profiles").select("id, email, full_name").in("id", userIds);
     return userIds.map((uid: string) => {
       const prof = profiles?.find((p: any) => p.id === uid);
       const userRoles = roles.filter((r: any) => r.user_id === uid).map((r: any) => r.role);
-      return { user_id: uid, email: prof?.email, full_name: prof?.full_name, roles: userRoles };
+      return { user_id: uid, email: prof?.email, full_name: prof?.full_name, roles: userRoles, can_view_costing: costingGrants.has(uid) };
     });
   });
 
@@ -227,6 +229,20 @@ export const adminRevokeRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { admin } = await (await import("@/lib/admin.server")).getStaffAdmin(context, true);
     await admin.from("user_roles").delete().eq("user_id", data.userId).eq("role", data.role);
+    return { ok: true };
+  });
+
+/** Owner only: give or take away a staff member's access to costing. */
+export const adminSetCostingAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { userId: string; allowed: boolean }) => ({
+    userId: uuidSchema.parse(input.userId),
+    allowed: input.allowed === true,
+  }))
+  .handler(async ({ data, context }) => {
+    const server = await import("@/lib/admin.server");
+    const { admin } = await server.getStaffAdmin(context, true);
+    await server.setCostingGrant(admin, data.userId, data.allowed, (context as any).userId);
     return { ok: true };
   });
 
