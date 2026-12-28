@@ -22,6 +22,9 @@ export type Material = {
   name: string;
   unit: string;
   packPrice: number;
+  vendorPrice: number | null;
+  deliveryFee: number | null;
+  packsPerDelivery: number | null;
   unitsPerPack: number;
   supplier: string;
   /** Where to buy it: an http(s) link, or null. */
@@ -64,6 +67,17 @@ export type PriceCheck = {
   marginPct: number | null;
   level: MarginLevel;
 };
+
+/** Pack price from its parts. Null vendor price means the pack price is typed by hand. */
+export function packPriceFrom(
+  vendorPrice: number | null,
+  deliveryFee: number | null,
+  packsPerDelivery: number | null,
+): number | null {
+  if (vendorPrice === null) return null;
+  const total = vendorPrice + (deliveryFee ?? 0) / (packsPerDelivery ?? 1);
+  return Math.round((total + Number.EPSILON) * 100) / 100;
+}
 
 export function materialUnitCost(m: Pick<Material, "packPrice" | "unitsPerPack">): number {
   return m.unitsPerPack > 0 ? m.packPrice / m.unitsPerPack : 0;

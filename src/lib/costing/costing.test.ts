@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   marginLevel,
   marginReasons,
+  packPriceFrom,
   priceCheck,
   priceForMargin,
   roundUpToStep,
@@ -27,7 +28,24 @@ const settings: CostSettings = {
 };
 
 const mat = (id: string, name: string, packPrice: number, unitsPerPack: number) => ({
-  id, name, unit: "pc", packPrice, unitsPerPack, supplier: "", buyUrl: null, notes: "", isActive: true, updatedAt: null,
+  id, name, unit: "pc", packPrice, vendorPrice: null, deliveryFee: null, packsPerDelivery: null,
+  unitsPerPack, supplier: "", buyUrl: null, notes: "", isActive: true, updatedAt: null,
+});
+
+describe("pack price from vendor and delivery", () => {
+  it("adds the delivery fee divided across packs and rounds to cents", () => {
+    expect(packPriceFrom(325.36, 38, 1)).toBe(363.36);
+    expect(packPriceFrom(100, 1, 3)).toBe(100.33);
+  });
+
+  it("defaults a missing delivery fee to 0 and missing packs to 1", () => {
+    expect(packPriceFrom(325.36, null, null)).toBe(325.36);
+    expect(packPriceFrom(0, null, null)).toBe(0);
+  });
+
+  it("returns null without a vendor price so the manual pack price still applies", () => {
+    expect(packPriceFrom(null, 38, 1)).toBeNull();
+  });
 });
 
 const catalog: CostingCatalog = {

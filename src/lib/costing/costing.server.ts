@@ -6,6 +6,7 @@
 
 import {
   isEmptyAssignment,
+  packPriceFrom,
   priceCheck,
   priceForMargin,
   unitCostFor,
@@ -96,6 +97,9 @@ export async function loadCatalog(): Promise<CostingCatalog> {
       name: m.name,
       unit: m.unit,
       packPrice: num(m.pack_price),
+      vendorPrice: m.vendor_price == null ? null : num(m.vendor_price),
+      deliveryFee: m.delivery_fee == null ? null : num(m.delivery_fee),
+      packsPerDelivery: m.packs_per_delivery == null ? null : num(m.packs_per_delivery),
       unitsPerPack: num(m.units_per_pack),
       supplier: m.supplier ?? "",
       buyUrl: m.buy_url ?? null,
@@ -115,10 +119,16 @@ export async function loadCatalog(): Promise<CostingCatalog> {
 }
 
 function materialRow(input: MaterialInput) {
+  const vendorPrice = input.vendorPrice ?? null;
+  const deliveryFee = input.deliveryFee ?? null;
+  const packsPerDelivery = input.packsPerDelivery ?? null;
   return {
     name: input.name,
     unit: input.unit,
-    pack_price: input.packPrice,
+    pack_price: packPriceFrom(vendorPrice, deliveryFee, packsPerDelivery) ?? input.packPrice,
+    vendor_price: vendorPrice,
+    delivery_fee: deliveryFee,
+    packs_per_delivery: packsPerDelivery,
     units_per_pack: input.unitsPerPack,
     supplier: input.supplier || null,
     notes: input.notes || null,
@@ -128,8 +138,15 @@ function materialRow(input: MaterialInput) {
 
 export async function saveMaterial(input: MaterialInput) {
   const admin = await adminClient();
-  // A caller that does not send the link leaves the saved one alone.
-  const row = { ...materialRow(input), ...(input.buyUrl === undefined ? {} : { buy_url: input.buyUrl }) };
+  const { vendor_price, delivery_fee, packs_per_delivery, ...base } = materialRow(input);
+  // A caller that does not send an optional field leaves the saved one alone.
+  const row = {
+    ...base,
+    ...(input.vendorPrice === undefined ? {} : { vendor_price }),
+    ...(input.deliveryFee === undefined ? {} : { delivery_fee }),
+    ...(input.packsPerDelivery === undefined ? {} : { packs_per_delivery }),
+    ...(input.buyUrl === undefined ? {} : { buy_url: input.buyUrl }),
+  };
   const { error } = input.id
     ? await admin.from("cost_materials").update(row).eq("id", input.id)
     : await admin.from("cost_materials").insert(row);

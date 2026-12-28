@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { useMoney } from "@/lib/format";
 import {
   materialUnitCost,
+  packPriceFrom,
   type CostingCatalog,
   type LaborRate,
   type Material,
@@ -57,8 +58,8 @@ function ListShell({ title, hint, addLabel, onAdd, children }: {
   );
 }
 
-function FormDialog({ title, open, onClose, onSubmit, saving, children }: {
-  title: string; open: boolean; onClose: () => void; onSubmit: () => void; saving: boolean; children: ReactNode;
+function FormDialog({ title, open, onClose, onSubmit, onFieldChange, saving, children }: {
+  title: string; open: boolean; onClose: () => void; onSubmit: () => void; onFieldChange: () => void; saving: boolean; children: ReactNode;
 }) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -66,6 +67,7 @@ function FormDialog({ title, open, onClose, onSubmit, saving, children }: {
         <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
         <form
           className="space-y-4"
+          onChange={onFieldChange}
           onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); onSubmit(); }}
         >
           {children}
@@ -91,9 +93,17 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 
 // ---------------------------------------------------------------- materials
 
-type MaterialForm = { id?: string; name: string; unit: string; packPrice: string; unitsPerPack: string; supplier: string; buyUrl: string; notes: string; isActive: boolean };
+type MaterialForm = {
+  id?: string; name: string; unit: string; packPrice: string; vendorPrice: string; deliveryFee: string;
+  packsPerDelivery: string; unitsPerPack: string; supplier: string; buyUrl: string; notes: string; isActive: boolean;
+};
 
-const blankMaterial: MaterialForm = { name: "", unit: "", packPrice: "", unitsPerPack: "", supplier: "", buyUrl: "", notes: "", isActive: true };
+const blankMaterial: MaterialForm = {
+  name: "", unit: "", packPrice: "", vendorPrice: "", deliveryFee: "", packsPerDelivery: "1",
+  unitsPerPack: "", supplier: "", buyUrl: "", notes: "", isActive: true,
+};
+
+const optionalNumber = (value: string) => (value.trim() === "" ? null : toNumber(value));
 
 export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
   const money = useMoney();
@@ -109,13 +119,22 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
     setError("");
     setForm({
       id: m.id, name: m.name, unit: m.unit, packPrice: String(m.packPrice), unitsPerPack: String(m.unitsPerPack),
+      vendorPrice: m.vendorPrice === null ? "" : String(m.vendorPrice),
+      deliveryFee: m.deliveryFee === null ? "" : String(m.deliveryFee),
+      packsPerDelivery: m.packsPerDelivery === null ? "" : String(m.packsPerDelivery),
       supplier: m.supplier, buyUrl: m.buyUrl ?? "", notes: m.notes, isActive: m.isActive,
     });
   };
 
   const submit = () => {
     if (!form) return;
-    const packPrice = toNumber(form.packPrice);
+    const vendorPrice = optionalNumber(form.vendorPrice);
+    const deliveryFee = optionalNumber(form.deliveryFee);
+    const packsPerDelivery = optionalNumber(form.packsPerDelivery);
+    if (vendorPrice !== null && !(vendorPrice >= 0)) return setError("Vendor price must be 0 or more.");
+    if (deliveryFee !== null && !(deliveryFee >= 0)) return setError("Delivery fee must be 0 or more.");
+    if (packsPerDelivery !== null && !(packsPerDelivery > 0)) return setError("Packs per delivery must be more than 0.");
+    const packPrice = packPriceFrom(vendorPrice, deliveryFee, packsPerDelivery) ?? toNumber(form.packPrice);
     const unitsPerPack = toNumber(form.unitsPerPack);
     if (!form.name.trim() || !form.unit.trim()) return setError("Give the material a name and a unit.");
     if (!(packPrice >= 0)) return setError("Enter the pack price.");
@@ -126,11 +145,21 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
     saving.mutate({
       ...(form.id ? { id: form.id } : {}),
       name: form.name, unit: form.unit, packPrice, unitsPerPack,
+      vendorPrice, deliveryFee, packsPerDelivery,
       supplier: form.supplier, buyUrl: buyUrl || null, notes: form.notes, isActive: form.isActive,
     });
   };
 
-  const preview = form ? toNumber(form.packPrice) / toNumber(form.unitsPerPack) : NaN;
+  const vendorPrice = form ? optionalNumber(form.vendorPrice) : null;
+  const deliveryFee = form ? optionalNumber(form.deliveryFee) : null;
+  const packsPerDelivery = form ? optionalNumber(form.packsPerDelivery) : null;
+  const hasVendorPrice = !!form?.vendorPrice.trim();
+  const partsValid = vendorPrice !== null && vendorPrice >= 0
+    && (deliveryFee === null || deliveryFee >= 0)
+    && (packsPerDelivery === null || packsPerDelivery > 0);
+  const computedPackPrice = partsValid ? packPriceFrom(vendorPrice, deliveryFee, packsPerDelivery) : null;
+  const effectivePackPrice = hasVendorPrice ? computedPackPrice : form ? toNumber(form.packPrice) : null;
+  const preview = form && effectivePackPrice !== null ? effectivePackPrice / toNumber(form.unitsPerPack) : NaN;
 
   return (
     <>
@@ -157,7 +186,12 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
                   <div className="font-bold">{m.name}</div>
                   {!m.isActive && <div className="text-xs text-muted-foreground">Inactive</div>}
                 </td>
-                <td className={td}>{money(m.packPrice)}</td>
+                <td className={td}>
+                  <div>{money(m.packPrice)}</div>
+                  {m.vendorPrice !== null && m.deliveryFee !== null && (
+                    <div className="text-xs text-muted-foreground">{money(m.vendorPrice)} + {money(m.deliveryFee)} delivery</div>
+                  )}
+                </td>
                 <td className={td}>{m.unitsPerPack} {m.unit}</td>
                 <td className={`${td} font-bold`}>{money(materialUnitCost(m))} / {m.unit}</td>
                 <td className={td}>
@@ -187,14 +221,28 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
         </table>
       </ListShell>
 
-      <FormDialog title={form?.id ? "Edit material" : "Add material"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} saving={saving.isPending}>
+      <FormDialog title={form?.id ? "Edit material" : "Add material"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} onFieldChange={() => setError("")} saving={saving.isPending}>
         {form && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. 2XL blank shirt, white" /></Field>
-              <Field label="Unit" hint="What one unit is: pc, sheet, ml, metre."><Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="pc" /></Field>
-              <Field label="Pack price"><Input type="number" step="0.01" min="0" value={form.packPrice} onChange={(e) => setForm({ ...form, packPrice: e.target.value })} /></Field>
+              <Field label="Unit" hint="What one unit is: pc, sheet, ml, metre. For a 100 m roll, use unit metre and 100 units per pack."><Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="pc" /></Field>
+              <Field label="Vendor price"><Input type="number" step="0.01" min="0" value={form.vendorPrice} onChange={(e) => setForm({ ...form, vendorPrice: e.target.value })} /></Field>
+              <Field label="Delivery fee"><Input type="number" step="0.01" min="0" value={form.deliveryFee} onChange={(e) => setForm({ ...form, deliveryFee: e.target.value })} /></Field>
+              <Field label="Packs per delivery" hint="How many packs one delivery fee covers, e.g. 10 shirts in one order"><Input type="number" step="1" min="1" value={form.packsPerDelivery} onChange={(e) => setForm({ ...form, packsPerDelivery: e.target.value })} /></Field>
               <Field label="Units per pack"><Input type="number" step="0.001" min="0" value={form.unitsPerPack} onChange={(e) => setForm({ ...form, unitsPerPack: e.target.value })} /></Field>
+              <Field label="Pack price">
+                <Input
+                  type="number" step="0.01" min="0" readOnly={hasVendorPrice}
+                  value={hasVendorPrice ? (computedPackPrice === null ? "" : String(computedPackPrice)) : form.packPrice}
+                  onChange={(e) => setForm({ ...form, packPrice: e.target.value })}
+                />
+                {hasVendorPrice && computedPackPrice !== null && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {money(vendorPrice ?? 0)} + {money(deliveryFee ?? 0)} ÷ {packsPerDelivery ?? 1} = <strong>{money(computedPackPrice)}</strong>
+                  </p>
+                )}
+              </Field>
             </div>
             {Number.isFinite(preview) && preview >= 0 && (
               <p className="text-sm">Cost per unit: <strong>{money(preview)}</strong></p>
@@ -205,7 +253,7 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
             </Field>
             <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <div className="flex items-center gap-3">
-              <Switch checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} id="material-active" />
+              <Switch checked={form.isActive} onCheckedChange={(v) => { setError(""); setForm({ ...form, isActive: v }); }} id="material-active" />
               <Label htmlFor="material-active">Active (can be picked for new recipes and products)</Label>
             </div>
             {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}
@@ -275,7 +323,7 @@ export function LaborRatesTab({ catalog }: { catalog: CostingCatalog }) {
         </table>
       </ListShell>
 
-      <FormDialog title={form?.id ? "Edit labor rate" : "Add labor rate"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} saving={saving.isPending}>
+      <FormDialog title={form?.id ? "Edit labor rate" : "Add labor rate"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} onFieldChange={() => setError("")} saving={saving.isPending}>
         {form && (
           <>
             <Field label="Activity"><Input value={form.activity} onChange={(e) => setForm({ ...form, activity: e.target.value })} placeholder="e.g. Pressing" /></Field>
@@ -345,9 +393,14 @@ export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
     });
   };
 
-  const setLine = (i: number, next: LineForm) =>
+  const setLine = (i: number, next: LineForm) => {
+    setError("");
     setForm((f) => (f ? { ...f, lines: f.lines.map((l, j) => (j === i ? next : l)) } : f));
-  const addLine = (line: LineForm) => setForm((f) => (f ? { ...f, lines: [...f.lines, line] } : f));
+  };
+  const addLine = (line: LineForm) => {
+    setError("");
+    setForm((f) => (f ? { ...f, lines: [...f.lines, line] } : f));
+  };
 
   const submit = () => {
     if (!form) return;
@@ -410,7 +463,7 @@ export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
         </table>
       </ListShell>
 
-      <FormDialog title={form?.id ? "Edit recipe" : "Add recipe"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} saving={saving.isPending}>
+      <FormDialog title={form?.id ? "Edit recipe" : "Add recipe"} open={!!form} onClose={() => setForm(null)} onSubmit={submit} onFieldChange={() => setError("")} saving={saving.isPending}>
         {form && (
           <>
             <Field label="Name"><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. A4 front DTF print" /></Field>
@@ -441,7 +494,7 @@ export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
                       <Input aria-label="Amount" type="number" step="0.01" min="0" placeholder="Amount" value={line.amount} onChange={(e) => setLine(i, { ...line, amount: e.target.value })} />
                     </>
                   )}
-                  <Button type="button" size="icon" variant="ghost" aria-label="Remove line" onClick={() => setForm({ ...form, lines: form.lines.filter((_, j) => j !== i) })}>
+                  <Button type="button" size="icon" variant="ghost" aria-label="Remove line" onClick={() => { setError(""); setForm({ ...form, lines: form.lines.filter((_, j) => j !== i) }); }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -460,7 +513,7 @@ export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
             </div>
             <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <div className="flex items-center gap-3">
-              <Switch checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} id="recipe-active" />
+              <Switch checked={form.isActive} onCheckedChange={(v) => { setError(""); setForm({ ...form, isActive: v }); }} id="recipe-active" />
               <Label htmlFor="recipe-active">Active (can be picked for products)</Label>
             </div>
             {error && <p role="alert" className="text-sm font-bold text-destructive">{error}</p>}

@@ -33,6 +33,9 @@ export const MATERIAL_HEADERS = {
   name: "Name",
   unit: "Unit",
   packPrice: "Pack price",
+  vendorPrice: "Vendor price",
+  deliveryFee: "Delivery fee",
+  packsPerDelivery: "Packs per delivery",
   unitsPerPack: "Units per pack",
   unitCost: "Cost per unit",
   supplier: "Supplier",
@@ -47,11 +50,13 @@ export function materialsTable(catalog: Pick<CostingCatalog, "materials">, curre
   const h = MATERIAL_HEADERS;
   return {
     headers: [
-      h.id, h.name, h.unit, `${h.packPrice} (${currency})`, h.unitsPerPack, `${h.unitCost} (${currency})`,
+      h.id, h.name, h.unit, `${h.packPrice} (${currency})`, `${h.vendorPrice} (${currency})`,
+      `${h.deliveryFee} (${currency})`, h.packsPerDelivery, h.unitsPerPack, `${h.unitCost} (${currency})`,
       h.supplier, h.buyUrl, h.notes, h.isActive,
     ],
     rows: catalog.materials.map((m) => [
-      m.id, m.name, m.unit, m.packPrice, m.unitsPerPack, calc(materialUnitCost(m)),
+      m.id, m.name, m.unit, m.packPrice, m.vendorPrice, m.deliveryFee, m.packsPerDelivery,
+      m.unitsPerPack, calc(materialUnitCost(m)),
       m.supplier, m.buyUrl ?? "", m.notes, yesNo(m.isActive),
     ]),
   };

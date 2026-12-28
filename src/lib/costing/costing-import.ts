@@ -4,7 +4,7 @@
 // from the sheet are never part of the result, so they are never touched.
 
 import type { ZodTypeAny } from "zod";
-import type { LaborRate, Material } from "./costing";
+import { packPriceFrom, type LaborRate, type Material } from "./costing";
 import { LABOR_HEADERS, MATERIAL_HEADERS } from "./costing-export";
 import { IMPORT_MAX_ROWS, laborRateSchema, materialSchema, type LaborRateInput, type MaterialInput } from "./costing.schemas";
 import { parseCsv, parseSheetBoolean, parseSheetNumber, unguardFormula } from "./csv";
@@ -12,13 +12,15 @@ import { parseCsv, parseSheetBoolean, parseSheetNumber, unguardFormula } from ".
 export const IMPORT_MAX_BYTES = 1024 * 1024;
 
 type Value = string | number | boolean | null;
-type FieldKind = "text" | "number" | "active" | "link";
+type FieldKind = "text" | "number" | "optionalNumber" | "active" | "link";
 type Field = {
   key: string;
   header: string;
   kind: FieldKind;
   /** Used for a new row when the sheet has no such column. Without it the column is required for new rows. */
   fallback?: Value;
+  /** Computed after the other fields are read; undefined means read this field normally. */
+  compute?: (values: Record<string, Value>) => Value | undefined;
 };
 
 export type ImportChange = { field: string; from: string; to: string };
@@ -48,7 +50,12 @@ function show(value: Value, kind: FieldKind): string {
 }
 
 function same(a: Value, b: Value, kind: FieldKind): boolean {
-  if (kind === "number") return Math.abs(Number(a) - Number(b)) < 1e-9;
+  if (kind === "number" || kind === "optionalNumber") {
+    const aEmpty = a === null || a === "";
+    const bEmpty = b === null || b === "";
+    if (aEmpty || bEmpty) return aEmpty && bEmpty;
+    return Math.abs(Number(a) - Number(b)) < 1e-9;
+  }
   if (kind === "active") return !!a === !!b;
   return String(a ?? "").trim() === String(b ?? "").trim();
 }
@@ -104,6 +111,7 @@ function plan<T>(args: {
     return { row, rowNumber, name, target };
   });
 
+  const readFields = [...fields.filter((f) => !f.compute), ...fields.filter((f) => f.compute)];
   const rows: ImportRow<T>[] = matched.map(({ row, rowNumber, name, target }) => {
     const bad = (error: string): ImportRow<T> => ({ rowNumber, status: "error", label: name || "(no name)", changes: [], error });
     if (!name) return bad(`${nameSpec.header} is empty.`);
@@ -113,7 +121,14 @@ function plan<T>(args: {
     if (clash && target && clash.id !== target.id) return bad(`Another ${noun} is already called "${name}".`);
 
     const values: Record<string, Value> = {};
-    for (const f of fields) {
+    for (const f of readFields) {
+      if (f.compute) {
+        const computed = f.compute(values);
+        if (computed !== undefined) {
+          values[f.key] = computed;
+          continue;
+        }
+      }
       const index = column(f.header);
       const current = target ? (target.values[f.key] ?? null) : undefined;
       if (index < 0) {
@@ -123,8 +138,14 @@ function plan<T>(args: {
         continue;
       }
       const raw = read(row, index);
-      if (f.kind === "number") {
-        if (raw === "") return bad(`${f.header} is empty.`);
+      if (f.kind === "number" || f.kind === "optionalNumber") {
+        if (raw === "") {
+          if (f.kind === "optionalNumber") {
+            values[f.key] = null;
+            continue;
+          }
+          return bad(`${f.header} is empty.`);
+        }
         const n = parseSheetNumber(raw);
         if (Number.isNaN(n)) return bad(`${f.header} is not a number: "${raw}".`);
         values[f.key] = n;
@@ -167,7 +188,20 @@ function plan<T>(args: {
 const MATERIAL_FIELDS: Field[] = [
   { key: "name", header: MATERIAL_HEADERS.name, kind: "text" },
   { key: "unit", header: MATERIAL_HEADERS.unit, kind: "text" },
-  { key: "packPrice", header: MATERIAL_HEADERS.packPrice, kind: "number" },
+  {
+    key: "packPrice", header: MATERIAL_HEADERS.packPrice, kind: "number",
+    compute: (values) => {
+      if (typeof values.vendorPrice !== "number") return undefined;
+      return packPriceFrom(
+        values.vendorPrice,
+        typeof values.deliveryFee === "number" ? values.deliveryFee : null,
+        typeof values.packsPerDelivery === "number" ? values.packsPerDelivery : null,
+      ) ?? undefined;
+    },
+  },
+  { key: "vendorPrice", header: MATERIAL_HEADERS.vendorPrice, kind: "optionalNumber", fallback: null },
+  { key: "deliveryFee", header: MATERIAL_HEADERS.deliveryFee, kind: "optionalNumber", fallback: null },
+  { key: "packsPerDelivery", header: MATERIAL_HEADERS.packsPerDelivery, kind: "optionalNumber", fallback: null },
   { key: "unitsPerPack", header: MATERIAL_HEADERS.unitsPerPack, kind: "number" },
   { key: "supplier", header: MATERIAL_HEADERS.supplier, kind: "text", fallback: "" },
   { key: "buyUrl", header: MATERIAL_HEADERS.buyUrl, kind: "link", fallback: null },
@@ -187,6 +221,7 @@ export function planMaterialsImport(text: string, materials: Material[]): Import
       id: m.id,
       values: {
         name: m.name, unit: m.unit, packPrice: m.packPrice, unitsPerPack: m.unitsPerPack,
+        vendorPrice: m.vendorPrice, deliveryFee: m.deliveryFee, packsPerDelivery: m.packsPerDelivery,
         supplier: m.supplier, buyUrl: m.buyUrl, notes: m.notes, isActive: m.isActive,
       },
     })),

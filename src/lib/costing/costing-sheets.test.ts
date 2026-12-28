@@ -12,11 +12,13 @@ const ID_L = "33333333-3333-4333-8333-333333333333";
 const materials: Material[] = [
   {
     id: ID_A, name: "Soft Premium tee (XS-XL)", unit: "pc", packPrice: 363.36, unitsPerPack: 1,
+    vendorPrice: 325.36, deliveryFee: 38, packsPerDelivery: 1,
     supplier: "Lazada, LazMall", buyUrl: "https://www.lazada.com.ph/products/tee?a=1,2", isActive: true, updatedAt: null,
     notes: 'Sale price ₱325.36 + ₱38 shipping.\nSize "L" was out of stock.',
   },
   {
     id: ID_B, name: "DTF A4 print", unit: "A4 print", packPrice: 180, unitsPerPack: 6,
+    vendorPrice: null, deliveryFee: null, packsPerDelivery: null,
     supplier: "", buyUrl: null, notes: "-10% at 25+ sheets", isActive: false, updatedAt: null,
   },
 ];
@@ -101,14 +103,45 @@ describe("where-to-buy link", () => {
     expect(costingImportSchema.safeParse({ kind: "materials", rows }).success).toBe(false);
     expect(costingImportSchema.safeParse({ kind: "materials", rows: rows.slice(0, 500) }).success).toBe(true);
   });
+
+  it("validates nullable vendor and delivery parts", () => {
+    expect(materialSchema.parse({ ...base, vendorPrice: null, deliveryFee: null, packsPerDelivery: null })).toMatchObject({
+      vendorPrice: null, deliveryFee: null, packsPerDelivery: null,
+    });
+    expect(materialSchema.safeParse({ ...base, vendorPrice: -1 }).success).toBe(false);
+    expect(materialSchema.safeParse({ ...base, deliveryFee: -1 }).success).toBe(false);
+    expect(materialSchema.safeParse({ ...base, packsPerDelivery: 0 }).success).toBe(false);
+  });
 });
 
 describe("uploading a sheet", () => {
   type MaterialPlan = ReturnType<typeof planMaterialsImport>;
 
   it("exporting Materials and uploading the same file changes nothing", () => {
-    const plan = ready<MaterialPlan>(planMaterialsImport(toCsv(materialsTable({ materials })), materials));
+    const table = materialsTable({ materials });
+    expect(table.headers.slice(3, 7)).toEqual([
+      "Pack price (PHP)", "Vendor price (PHP)", "Delivery fee (PHP)", "Packs per delivery",
+    ]);
+    const plan = ready<MaterialPlan>(planMaterialsImport(toCsv(table), materials));
     expect(plan.counts).toEqual({ new: 0, changed: 0, unchanged: 2, errors: 0 });
+  });
+
+  it("computes pack price from the parts and ignores the sheet's pack price", () => {
+    const plan = ready<MaterialPlan>(planMaterialsImport(sheet([
+      "ID,Name,Unit,Pack price (PHP),Vendor price (PHP),Delivery fee (PHP),Packs per delivery,Units per pack",
+      `${ID_A},Soft Premium tee (XS-XL),pc,not-a-price,325.36,38,2,1`,
+    ]), materials));
+    const row = plan.rows[0]!;
+    expect(row.input).toMatchObject({ packPrice: 344.36, vendorPrice: 325.36, deliveryFee: 38, packsPerDelivery: 2 });
+    expect(row.changes).toContainEqual({ field: "Pack price", from: "363.36", to: "344.36" });
+  });
+
+  it("keeps the saved vendor and delivery parts when those columns are missing", () => {
+    const plan = ready<MaterialPlan>(planMaterialsImport(sheet([
+      "ID,Name,Unit,Pack price (PHP),Units per pack",
+      `${ID_A},Soft Premium tee renamed,pc,363.36,1`,
+    ]), materials));
+    expect(plan.rows[0]!.input).toMatchObject({ vendorPrice: 325.36, deliveryFee: 38, packsPerDelivery: 1 });
   });
 
   it("exporting Labor rates and uploading the same file changes nothing", () => {
@@ -158,7 +191,7 @@ describe("uploading a sheet", () => {
       "Name,Unit,Pack price (PHP),Units per pack,Where to buy,Active (yes/no)",
       "Twin,pc,10,1,,",
       "twin,pc,12,1,,",
-      "Soft Premium tee (XS-XL),pc,abc,1,,",
+      "Bad number,pc,abc,1,,",
       "DTF A4 print,A4 print,180,6,javascript:alert(1),",
       "Mailer,pc,10,1,,maybe",
       "Zero pack,pc,10,0,,",
