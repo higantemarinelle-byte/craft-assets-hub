@@ -15,6 +15,7 @@ import {
   marginReasons,
   priceCheck,
   priceForMargin,
+  roundUpToStep,
   unitCostFor,
   type CostAssignment,
 } from "@/lib/costing/costing";
@@ -24,7 +25,14 @@ import { costingKeys, toNumber, useCostingAccess, useCostingCatalog, useCostingW
 import { MarginChip } from "./MarginChip";
 
 type PanelVariant = { id?: string; label: string; price: number };
-type Props = { productId: string | undefined; basePrice: number; variants: PanelVariant[] };
+type UsePrice = (variantIndex: number, price: number) => void;
+type Props = {
+  productId: string | undefined;
+  basePrice: number;
+  variants: PanelVariant[];
+  /** Fills a size's Price box in the product form. Nothing is saved by it. */
+  onUsePrice?: UsePrice;
+};
 
 const EMPTY: CostAssignment = { blankMaterialId: null, packagingMaterialId: null, packagingQuantity: 1, recipes: [] };
 const selectClass = "w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
@@ -48,7 +56,7 @@ export function ProductCostingPanel(props: Props) {
         <p className="text-xs text-muted-foreground">Private. Only the owner and staff the owner allows can see this.</p>
       </div>
       {props.productId ? (
-        <PanelBody productId={props.productId} basePrice={props.basePrice} variants={props.variants} />
+        <PanelBody productId={props.productId} basePrice={props.basePrice} variants={props.variants} {...(props.onUsePrice ? { onUsePrice: props.onUsePrice } : {})} />
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">Save the product first, then choose its blank and recipes here.</p>
       )}
@@ -56,7 +64,7 @@ export function ProductCostingPanel(props: Props) {
   );
 }
 
-function PanelBody({ productId, basePrice, variants }: { productId: string; basePrice: number; variants: PanelVariant[] }) {
+function PanelBody({ productId, basePrice, variants, onUsePrice }: { productId: string; basePrice: number; variants: PanelVariant[]; onUsePrice?: UsePrice }) {
   const money = useMoney();
   const catalogQuery = useCostingCatalog();
   const load = useServerFn(getProductCosting);
@@ -124,9 +132,10 @@ function PanelBody({ productId, basePrice, variants }: { productId: string; base
         const price = v.price > 0 ? v.price : basePrice;
         const cost = unitCostFor(catalog, live, settings, v.id ? variantBlanks[v.id] : null);
         const check = priceCheck(price, cost.total, settings);
+        const target = priceForMargin(cost.total, settings.targetMarginPct, settings);
         return {
-          v, price, cost, check,
-          target: priceForMargin(cost.total, settings.targetMarginPct, settings),
+          v, price, cost, check, target,
+          suggested: target === null ? null : roundUpToStep(target),
           breakEven: priceForMargin(cost.total, 0, settings),
           reasons: marginReasons({ check, cost, settings, money }),
         };
@@ -220,6 +229,19 @@ function PanelBody({ productId, basePrice, variants }: { productId: string; base
 
       {rows.length > 0 && (
         <>
+          {onUsePrice && rows.some((r) => r.suggested !== null) && (
+            <div>
+              <Button
+                type="button" size="sm" variant="outline"
+                onClick={() => rows.forEach((r, i) => { if (r.suggested !== null) onUsePrice(i, r.suggested); })}
+              >
+                Use suggested prices for all sizes
+              </Button>
+              <p className="mt-1 text-xs text-muted-foreground">
+                This fills the Price boxes above. The shop changes only when you press Save.
+              </p>
+            </div>
+          )}
           <div className="overflow-x-auto rounded-md border border-border">
             <table className="w-full text-sm">
               <thead>
@@ -229,7 +251,7 @@ function PanelBody({ productId, basePrice, variants }: { productId: string; base
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ v, price, cost, check, target, breakEven }, i) => (
+                {rows.map(({ v, price, cost, check, target, suggested, breakEven }, i) => (
                   <tr key={v.id ?? `new-${i}`} className="border-b border-border last:border-0">
                     <td className={`${td} font-bold`}>{v.label || "(unnamed)"}</td>
                     <td className={td}>
@@ -257,7 +279,18 @@ function PanelBody({ productId, basePrice, variants }: { productId: string; base
                     <td className={td}>{money(cost.total)}</td>
                     <td className={td}>{money(price)}</td>
                     <td className={td}><MarginChip marginPct={check.marginPct} level={check.level} /></td>
-                    <td className={td}>{target === null ? "Not reachable" : money(target)}</td>
+                    <td className={td}>
+                      {target === null ? "Not reachable" : money(target)}
+                      {onUsePrice && suggested !== null && v.price !== suggested && (
+                        <Button
+                          type="button" size="sm" variant="outline" className="mt-1 block h-7 px-2 text-xs"
+                          aria-label={`Use suggested price ${money(suggested)} for ${v.label || "this size"}`}
+                          onClick={() => onUsePrice(i, suggested)}
+                        >
+                          Use {money(suggested)}
+                        </Button>
+                      )}
+                    </td>
                     <td className={td}>{breakEven === null ? "Not reachable" : money(breakEven)}</td>
                   </tr>
                 ))}

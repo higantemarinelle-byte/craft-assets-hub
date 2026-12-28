@@ -178,6 +178,13 @@ export function priceForMargin(unitCost: number, marginPct: number, s: CostSetti
   return Math.ceil(price * 100 - 1e-7) / 100;
 }
 
+/** Rounds a price up to the next step (10 by default): 721 -> 730, 720 stays 720. */
+export function roundUpToStep(price: number, step = 10): number {
+  if (!(step > 0) || !Number.isFinite(price)) return price;
+  // 720.0000001 is 720 with floating error, not a reason to jump to 730.
+  return Math.ceil(price / step - 1e-6) * step;
+}
+
 const one = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
 /** Plain reasons shown when a price is below target. Empty when the price is fine. */

@@ -4,6 +4,7 @@ import {
   marginReasons,
   priceCheck,
   priceForMargin,
+  roundUpToStep,
   unitCostFor,
   type CostAssignment,
   type CostSettings,
@@ -115,6 +116,22 @@ describe("recommended and break-even price", () => {
 
   it("reports that no price works when fees and target leave nothing", () => {
     expect(priceForMargin(100, 40, { ...settings, feePct: 60 })).toBeNull();
+  });
+});
+
+describe("suggested price rounding", () => {
+  it("rounds up to the next 10", () => {
+    expect(roundUpToStep(721)).toBe(730);
+    expect(roundUpToStep(712.34)).toBe(720);
+  });
+  it("leaves a price already on a step alone, floating error included", () => {
+    expect(roundUpToStep(720)).toBe(720);
+    expect(roundUpToStep(720.0000001)).toBe(720);
+    expect(roundUpToStep(0.1 + 0.2, 0.1)).toBeCloseTo(0.3, 10);
+  });
+  it("uses the step it is given", () => {
+    expect(roundUpToStep(101, 50)).toBe(150);
+    expect(roundUpToStep(99.5, 1)).toBe(100);
   });
 });
 

@@ -469,7 +469,7 @@ export function ProductForm({
       </div>
 
       {/* Private costing: renders nothing for staff without costing access. */}
-      <ProductCostingPanel productId={initial?.id} basePrice={Number(form.base_price) || 0} variants={variants} />
+      <ProductCostingPanel productId={initial?.id} basePrice={Number(form.base_price) || 0} variants={variants} onUsePrice={(idx, price) => patchVariant(idx, { price })} />
     </form>
   );
 }
