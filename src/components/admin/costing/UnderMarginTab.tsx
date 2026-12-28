@@ -5,6 +5,9 @@ import { useMoney } from "@/lib/format";
 import { getMarginReport } from "@/lib/costing/costing.functions";
 import { costingKeys } from "./queries";
 import { MarginChip } from "./MarginChip";
+import { underMarginTable } from "@/lib/costing/costing-export";
+import { useCurrencyCode } from "./CatalogTabs";
+import { CostingExportBar } from "./CostingExportBar";
 
 const th = "p-3 text-left text-xs font-bold uppercase tracking-wide text-muted-foreground";
 const td = "p-3 align-top";
@@ -12,6 +15,7 @@ const td = "p-3 align-top";
 /** Recalculated from today's material prices every time it loads; nothing is stored. */
 export function UnderMarginTab() {
   const money = useMoney();
+  const currency = useCurrencyCode();
   const load = useServerFn(getMarginReport);
   const { data, isLoading, error } = useQuery({ queryKey: costingKeys.report, queryFn: () => load(), retry: false });
 
@@ -26,6 +30,7 @@ export function UnderMarginTab() {
 
   return (
     <section>
+      <CostingExportBar tab="under-margin" title="Products under margin" table={underMarginTable(data.settingsMissing ? [] : under, currency)} />
       <h2 className="text-lg font-black">Products under margin</h2>
       <p className="text-sm text-muted-foreground">
         Worked out from today&apos;s material prices each time you open this page.

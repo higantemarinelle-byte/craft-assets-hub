@@ -303,3 +303,34 @@
 }
 .craft-admin .margin-note[data-level="warn"] { border-left-color: var(--admin-yellow); }
 .craft-admin .margin-note[data-level="bad"] { border-left-color: #c62828; }
+
+/* Costing "Save as PDF": a plain sheet that exists only while printing from
+ * the Costing page. Everything is keyed on body.costing-print, which the
+ * export bar adds just before printing and removes after, so no other page
+ * prints differently. */
+.costing-print-sheet { display: none; }
+@media print {
+  body.costing-print { background: #fff !important; color: #000 !important; }
+  body.costing-print > :not(.costing-print-sheet) { display: none !important; }
+  body.costing-print > .costing-print-sheet {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-size: 9pt;
+  }
+  body.costing-print > .costing-print-sheet h1 { margin: 0; font-size: 14pt; font-weight: 700; color: #000; }
+  body.costing-print > .costing-print-sheet p { margin: 2pt 0 8pt; color: #000; }
+  body.costing-print > .costing-print-sheet table { width: 100%; border-collapse: collapse; }
+  body.costing-print > .costing-print-sheet th,
+  body.costing-print > .costing-print-sheet td {
+    border: 1px solid #000;
+    padding: 3pt 4pt;
+    text-align: left;
+    vertical-align: top;
+    color: #000;
+    background: #fff;
+    overflow-wrap: anywhere;
+  }
+  body.costing-print > .costing-print-sheet thead { display: table-header-group; }
+  body.costing-print > .costing-print-sheet tr { break-inside: avoid; }
+}

@@ -24,11 +24,20 @@ import {
   saveMaterialFn,
   saveRecipeFn,
 } from "@/lib/costing/costing.functions";
-import type { LaborRateInput, MaterialInput, RecipeInput } from "@/lib/costing/costing.schemas";
+import { isHttpUrl, type LaborRateInput, type MaterialInput, type RecipeInput } from "@/lib/costing/costing.schemas";
+import { laborTable, materialsTable, recipesTable } from "@/lib/costing/costing-export";
+import { useTheme } from "@/lib/theme-context";
+import { CostingExportBar } from "./CostingExportBar";
+import { CostingImport } from "./CostingImport";
 import { toNumber, useCostingWrite } from "./queries";
 
 const th = "p-3 text-left text-xs font-bold uppercase tracking-wide text-muted-foreground";
 const td = "p-3 align-top";
+/** The store currency code for the export headers, e.g. "Pack price (PHP)". */
+export function useCurrencyCode(): string {
+  return useTheme().theme.commerce?.currency ?? "PHP";
+}
+
 const selectClass = "w-full rounded-md border border-input bg-card px-3 py-2 text-sm";
 
 function ListShell({ title, hint, addLabel, onAdd, children }: {
@@ -82,12 +91,13 @@ function Field({ label, children, hint }: { label: string; children: ReactNode; 
 
 // ---------------------------------------------------------------- materials
 
-type MaterialForm = { id?: string; name: string; unit: string; packPrice: string; unitsPerPack: string; supplier: string; notes: string; isActive: boolean };
+type MaterialForm = { id?: string; name: string; unit: string; packPrice: string; unitsPerPack: string; supplier: string; buyUrl: string; notes: string; isActive: boolean };
 
-const blankMaterial: MaterialForm = { name: "", unit: "", packPrice: "", unitsPerPack: "", supplier: "", notes: "", isActive: true };
+const blankMaterial: MaterialForm = { name: "", unit: "", packPrice: "", unitsPerPack: "", supplier: "", buyUrl: "", notes: "", isActive: true };
 
 export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
   const money = useMoney();
+  const currency = useCurrencyCode();
   const save = useServerFn(saveMaterialFn);
   const remove = useServerFn(deleteMaterialFn);
   const [form, setForm] = useState<MaterialForm | null>(null);
@@ -99,7 +109,7 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
     setError("");
     setForm({
       id: m.id, name: m.name, unit: m.unit, packPrice: String(m.packPrice), unitsPerPack: String(m.unitsPerPack),
-      supplier: m.supplier, notes: m.notes, isActive: m.isActive,
+      supplier: m.supplier, buyUrl: m.buyUrl ?? "", notes: m.notes, isActive: m.isActive,
     });
   };
 
@@ -110,11 +120,13 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
     if (!form.name.trim() || !form.unit.trim()) return setError("Give the material a name and a unit.");
     if (!(packPrice >= 0)) return setError("Enter the pack price.");
     if (!(unitsPerPack > 0)) return setError("Units per pack must be more than 0.");
+    const buyUrl = form.buyUrl.trim();
+    if (buyUrl && (!isHttpUrl(buyUrl) || buyUrl.length > 2000)) return setError("The where-to-buy link must be a full link starting with http:// or https://");
     setError("");
     saving.mutate({
       ...(form.id ? { id: form.id } : {}),
       name: form.name, unit: form.unit, packPrice, unitsPerPack,
-      supplier: form.supplier, notes: form.notes, isActive: form.isActive,
+      supplier: form.supplier, buyUrl: buyUrl || null, notes: form.notes, isActive: form.isActive,
     });
   };
 
@@ -122,6 +134,9 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
 
   return (
     <>
+      <CostingExportBar tab="materials" title="Materials" table={materialsTable(catalog, currency)}>
+        <CostingImport kind="materials" catalog={catalog} />
+      </CostingExportBar>
       <ListShell
         title="Materials"
         hint="Blanks, film, ink, packaging. Cost per unit is the pack price divided by the units in a pack."
@@ -145,7 +160,14 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
                 <td className={td}>{money(m.packPrice)}</td>
                 <td className={td}>{m.unitsPerPack} {m.unit}</td>
                 <td className={`${td} font-bold`}>{money(materialUnitCost(m))} / {m.unit}</td>
-                <td className={td}>{m.supplier || "—"}</td>
+                <td className={td}>
+                  <div>{m.supplier || "—"}</div>
+                  {m.buyUrl && isHttpUrl(m.buyUrl) && (
+                    <a href={m.buyUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold underline underline-offset-2">
+                      Buy
+                    </a>
+                  )}
+                </td>
                 <td className={td}>{m.updatedAt ? new Date(m.updatedAt).toLocaleDateString() : "—"}</td>
                 <td className={`${td} whitespace-nowrap text-right`}>
                   <Button type="button" size="sm" variant="ghost" onClick={() => edit(m)}>Edit</Button>
@@ -178,6 +200,9 @@ export function MaterialsTab({ catalog }: { catalog: CostingCatalog }) {
               <p className="text-sm">Cost per unit: <strong>{money(preview)}</strong></p>
             )}
             <Field label="Supplier"><Input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} /></Field>
+            <Field label="Where to buy (link)" hint="Optional. The page where you order this, starting with https://">
+              <Input type="url" inputMode="url" maxLength={2000} placeholder="https://" value={form.buyUrl} onChange={(e) => setForm({ ...form, buyUrl: e.target.value })} />
+            </Field>
             <Field label="Notes"><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <div className="flex items-center gap-3">
               <Switch checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} id="material-active" />
@@ -197,6 +222,7 @@ type LaborForm = { id?: string; activity: string; hourlyRate: string };
 
 export function LaborRatesTab({ catalog }: { catalog: CostingCatalog }) {
   const money = useMoney();
+  const currency = useCurrencyCode();
   const save = useServerFn(saveLaborRateFn);
   const remove = useServerFn(deleteLaborRateFn);
   const [form, setForm] = useState<LaborForm | null>(null);
@@ -215,6 +241,9 @@ export function LaborRatesTab({ catalog }: { catalog: CostingCatalog }) {
 
   return (
     <>
+      <CostingExportBar tab="labor" title="Labor rates" table={laborTable(catalog, currency)}>
+        <CostingImport kind="labor" catalog={catalog} />
+      </CostingExportBar>
       <ListShell
         title="Labor rates"
         hint="What an hour of each kind of work costs you. Recipes use these by the minute."
@@ -295,6 +324,7 @@ function describeLine(line: Recipe["lines"][number], catalog: CostingCatalog): s
 
 export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
   const money = useMoney();
+  const currency = useCurrencyCode();
   const save = useServerFn(saveRecipeFn);
   const remove = useServerFn(deleteRecipeFn);
   const [form, setForm] = useState<RecipeForm | null>(null);
@@ -344,6 +374,7 @@ export function RecipesTab({ catalog }: { catalog: CostingCatalog }) {
 
   return (
     <>
+      <CostingExportBar tab="recipes" title="Recipes" table={recipesTable(catalog, currency)} />
       <ListShell
         title="Recipes"
         hint='Reusable building blocks, such as "A4 front DTF print": materials, minutes of work and other fixed amounts.'

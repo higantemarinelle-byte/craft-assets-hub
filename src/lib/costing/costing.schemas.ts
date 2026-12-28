@@ -6,6 +6,27 @@ const amount = z.number().finite().min(0).max(100_000_000);
 const quantity = z.number().finite().positive().max(1_000_000);
 const text = (max: number) => z.string().trim().max(max);
 
+/** True only for a real http:// or https:// link. */
+export function isHttpUrl(value: string): boolean {
+  if (!/^https?:\/\//i.test(value) || /\s/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/** Optional link: empty becomes null, anything that is not http(s) is rejected. */
+export const buyUrlSchema = z
+  .string()
+  .trim()
+  .max(2000, "The link is too long (2000 characters at most).")
+  .refine((v) => v === "" || isHttpUrl(v), "The link must start with http:// or https://")
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .optional();
+
 export const idSchema = z.object({ id: uuid });
 
 export const materialSchema = z.object({
@@ -15,6 +36,7 @@ export const materialSchema = z.object({
   packPrice: amount,
   unitsPerPack: quantity,
   supplier: text(160),
+  buyUrl: buyUrlSchema,
   notes: text(1000),
   isActive: z.boolean(),
 });
@@ -24,6 +46,14 @@ export const laborRateSchema = z.object({
   activity: text(120).min(1),
   hourlyRate: amount,
 });
+
+export const IMPORT_MAX_ROWS = 500;
+
+/** One sheet upload: only the new and changed rows, already matched to their IDs. */
+export const costingImportSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("materials"), rows: z.array(materialSchema).min(1).max(IMPORT_MAX_ROWS) }),
+  z.object({ kind: z.literal("labor"), rows: z.array(laborRateSchema).min(1).max(IMPORT_MAX_ROWS) }),
+]);
 
 export const recipeLineSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("material"), materialId: uuid, quantity }),
@@ -67,5 +97,6 @@ export const productCostingSchema = z.object({
 export type MaterialInput = z.infer<typeof materialSchema>;
 export type LaborRateInput = z.infer<typeof laborRateSchema>;
 export type RecipeInput = z.infer<typeof recipeSchema>;
+export type CostingImportInput = z.infer<typeof costingImportSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;
 export type ProductCostingInput = z.infer<typeof productCostingSchema>;

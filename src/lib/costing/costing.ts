@@ -24,6 +24,8 @@ export type Material = {
   packPrice: number;
   unitsPerPack: number;
   supplier: string;
+  /** Where to buy it: an http(s) link, or null. */
+  buyUrl: string | null;
   notes: string;
   isActive: boolean;
   updatedAt: string | null;

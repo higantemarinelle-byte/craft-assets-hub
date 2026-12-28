@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireCostingAccess } from "@/lib/permissions.server";
 import {
+  costingImportSchema,
   idSchema,
   laborRateSchema,
   materialSchema,
@@ -13,6 +14,7 @@ import {
   settingsSchema,
 } from "./costing.schemas";
 import {
+  applyCostingImport,
   deleteLaborRate,
   deleteMaterial,
   deleteRecipe,
@@ -132,4 +134,13 @@ export const saveCostSettingsFn = createServerFn({ method: "POST" })
     await requireCostingAccess(context as any);
     await saveSettings(data, (context as any).userId);
     return { ok: true };
+  });
+
+/** Applies an uploaded Materials or Labor rates sheet: new and changed rows only, 500 at most. */
+export const applyCostingImportFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => costingImportSchema.parse(raw))
+  .handler(async ({ data, context }) => {
+    await requireCostingAccess(context as any);
+    return applyCostingImport(data);
   });

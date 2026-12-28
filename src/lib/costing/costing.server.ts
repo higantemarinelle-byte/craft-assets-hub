@@ -16,6 +16,7 @@ import {
   type RecipeLine,
 } from "./costing";
 import type {
+  CostingImportInput,
   LaborRateInput,
   MaterialInput,
   ProductCostingInput,
@@ -97,6 +98,7 @@ export async function loadCatalog(): Promise<CostingCatalog> {
       packPrice: num(m.pack_price),
       unitsPerPack: num(m.units_per_pack),
       supplier: m.supplier ?? "",
+      buyUrl: m.buy_url ?? null,
       notes: m.notes ?? "",
       isActive: !!m.is_active,
       updatedAt: m.updated_at ?? null,
@@ -112,9 +114,8 @@ export async function loadCatalog(): Promise<CostingCatalog> {
   };
 }
 
-export async function saveMaterial(input: MaterialInput) {
-  const admin = await adminClient();
-  const row = {
+function materialRow(input: MaterialInput) {
+  return {
     name: input.name,
     unit: input.unit,
     pack_price: input.packPrice,
@@ -123,10 +124,44 @@ export async function saveMaterial(input: MaterialInput) {
     notes: input.notes || null,
     is_active: input.isActive,
   };
+}
+
+export async function saveMaterial(input: MaterialInput) {
+  const admin = await adminClient();
+  // A caller that does not send the link leaves the saved one alone.
+  const row = { ...materialRow(input), ...(input.buyUrl === undefined ? {} : { buy_url: input.buyUrl }) };
   const { error } = input.id
     ? await admin.from("cost_materials").update(row).eq("id", input.id)
     : await admin.from("cost_materials").insert(row);
   if (error) fail("save the material", error);
+}
+
+/**
+ * Saves the new and changed rows of an uploaded sheet in one statement, so the
+ * sheet is applied whole or not at all. Rows that are not in the list are
+ * never touched, and nothing is ever deleted here.
+ */
+export async function applyCostingImport(input: CostingImportInput): Promise<{ created: number; updated: number }> {
+  const admin = await adminClient();
+  const action = "save the uploaded sheet";
+  const table = input.kind === "materials" ? "cost_materials" : "cost_labor_rates";
+  const ids = input.rows.flatMap((r) => (r.id ? [r.id] : []));
+  if (new Set(ids).size !== ids.length) throw new Error("The sheet lists the same row twice.");
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const { data, error } = await admin.from(table).select("id").in("id", chunk);
+    if (error) fail(action, error);
+    if ((data ?? []).length !== chunk.length) {
+      throw new Error("Some rows in the sheet no longer exist. Download a fresh sheet and try again.");
+    }
+  }
+  const rows =
+    input.kind === "materials"
+      ? input.rows.map((r) => ({ id: r.id ?? crypto.randomUUID(), ...materialRow(r), buy_url: r.buyUrl ?? null }))
+      : input.rows.map((r) => ({ id: r.id ?? crypto.randomUUID(), activity: r.activity, hourly_rate: r.hourlyRate }));
+  const { error } = await admin.from(table).upsert(rows, { onConflict: "id" });
+  if (error) fail(action, error);
+  return { created: input.rows.length - ids.length, updated: ids.length };
 }
 
 export async function deleteMaterial(id: string) {

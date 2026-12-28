@@ -26,7 +26,7 @@ const settings: CostSettings = {
 };
 
 const mat = (id: string, name: string, packPrice: number, unitsPerPack: number) => ({
-  id, name, unit: "pc", packPrice, unitsPerPack, supplier: "", notes: "", isActive: true, updatedAt: null,
+  id, name, unit: "pc", packPrice, unitsPerPack, supplier: "", buyUrl: null, notes: "", isActive: true, updatedAt: null,
 });
 
 const catalog: CostingCatalog = {

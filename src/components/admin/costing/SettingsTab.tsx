@@ -9,6 +9,9 @@ import type { CostSettings } from "@/lib/costing/costing";
 import { saveCostSettingsFn } from "@/lib/costing/costing.functions";
 import type { SettingsInput } from "@/lib/costing/costing.schemas";
 import { toNumber, useCostingWrite } from "./queries";
+import { settingsTable } from "@/lib/costing/costing-export";
+import { useCurrencyCode } from "./CatalogTabs";
+import { CostingExportBar } from "./CostingExportBar";
 
 type Form = Record<"targetMarginPct" | "minMarginPct" | "feePct" | "fixedFee" | "monthlyOverhead" | "unitsPerMonth" | "wastePct" | "vatRatePct", string> & { vatRegistered: boolean };
 
@@ -24,6 +27,7 @@ const FIELDS: Array<{ key: keyof Omit<Form, "vatRegistered">; label: string; hin
 
 export function SettingsTab({ settings }: { settings: CostSettings | null }) {
   const money = useMoney();
+  const currency = useCurrencyCode();
   const save = useServerFn(saveCostSettingsFn);
   const s = (n: number | undefined, fallback = "") => (n === undefined ? fallback : String(n));
   const [form, setForm] = useState<Form>({
@@ -64,6 +68,7 @@ export function SettingsTab({ settings }: { settings: CostSettings | null }) {
 
   return (
     <section>
+      <CostingExportBar tab="settings" title="Settings" table={settingsTable(settings, currency)} />
       <h2 className="text-lg font-black">Settings</h2>
       <p className="text-sm text-muted-foreground">These apply to every product. Margin is profit divided by net revenue, not markup.</p>
       {!settings && (
