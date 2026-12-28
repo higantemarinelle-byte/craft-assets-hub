@@ -134,6 +134,7 @@ export type Database = {
       }
       cost_materials: {
         Row: {
+          buy_url: string | null
           created_at: string
           id: string
           is_active: boolean
@@ -147,6 +148,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          buy_url?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
@@ -159,6 +161,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          buy_url?: string | null
           created_at?: string
           id?: string
           is_active?: boolean
