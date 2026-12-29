@@ -60,6 +60,10 @@ describe("product save rules", () => {
     expect(columns).not.toHaveProperty("channel");
     expect(columns).not.toHaveProperty("publish_at");
     expect(columns).not.toHaveProperty("size_chart");
+    expect(columns).not.toHaveProperty("size_chart_image");
+    expect(productColumns(productSchema.parse({ ...base, size_chart_image: " asset:abc " }))).toMatchObject({ size_chart_image: "asset:abc" });
+    expect(productColumns(productSchema.parse({ ...base, size_chart_image: "" }))).toMatchObject({ size_chart_image: null });
+    expect(productSchema.safeParse({ ...base, size_chart_image: "x".repeat(501) }).success).toBe(false);
     const sent = productColumns(productSchema.parse({ ...base, channel: "shop", publish_at: null, size_chart: null }));
     expect(sent).toMatchObject({ channel: "shop", publish_at: null, size_chart: null });
     const variant = productSchema.parse({ ...base, variants: [{ label: "2XL", price: 700, stock: 1 }] }).variants[0]!;

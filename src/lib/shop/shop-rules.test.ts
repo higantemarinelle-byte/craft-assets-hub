@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  amountToFreeDelivery,
   buyableVariants,
   canSeeShop,
+  freeDeliveryApplies,
+  freeDeliveryFrom,
+  freeDeliveryTitle,
   cartTotals,
   clampQty,
   isProductLive,
@@ -133,5 +137,38 @@ describe("reconcileCart", () => {
     const lines = reconcileCart([item, { ...item, variantId: "gone" }], [{ ...server, maxQty: 0 }]);
     expect(lines.map((l) => l.state)).toEqual(["unavailable", "unavailable"]);
     expect(reconciledTotals(lines)).toEqual({ count: 0, subtotal: 0 });
+  });
+});
+
+describe("free delivery over a minimum order", () => {
+  const row = { free_delivery_enabled: true, free_delivery_min: 1500, free_delivery_title: "", free_delivery_note: " Applied automatically at checkout. " };
+  const fd = { minimum: 1500, title: "", note: "" };
+
+  it("is offered only when switched on, with a minimum above 0 and a delivery area on", () => {
+    expect(freeDeliveryFrom(row, true)).toEqual({ minimum: 1500, title: "", note: "Applied automatically at checkout." });
+    expect(freeDeliveryFrom({ ...row, free_delivery_min: "1500.00" }, true)?.minimum).toBe(1500);
+    expect(freeDeliveryFrom({ ...row, free_delivery_enabled: false }, true)).toBeNull();
+    expect(freeDeliveryFrom({ ...row, free_delivery_min: null }, true)).toBeNull();
+    expect(freeDeliveryFrom({ ...row, free_delivery_min: 0 }, true)).toBeNull();
+    expect(freeDeliveryFrom(row, false)).toBeNull();
+    expect(freeDeliveryFrom(null, true)).toBeNull();
+  });
+
+  it("applies once the items reach the minimum, to the centavo", () => {
+    expect(freeDeliveryApplies(1500, fd)).toBe(true);
+    expect(freeDeliveryApplies(1499.99, fd)).toBe(false);
+    expect(freeDeliveryApplies(0.1 + 0.2, { ...fd, minimum: 0.3 })).toBe(true);
+    expect(freeDeliveryApplies(5000, null)).toBe(false);
+  });
+
+  it("says how much more is needed, never below 0", () => {
+    expect(amountToFreeDelivery(700, fd)).toBe(800);
+    expect(amountToFreeDelivery(1499.5, fd)).toBe(0.5);
+    expect(amountToFreeDelivery(2000, fd)).toBe(0);
+  });
+
+  it("uses the owner's headline, or a default one with the minimum", () => {
+    expect(freeDeliveryTitle(fd)).toBe("Free delivery on orders of ₱1,500 or more");
+    expect(freeDeliveryTitle({ ...fd, title: "  Free delivery this week  " })).toBe("Free delivery this week");
   });
 });

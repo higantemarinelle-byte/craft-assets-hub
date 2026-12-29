@@ -3,7 +3,7 @@
 // no database, no browser APIs.
 
 import { z } from "zod";
-import { MAX_CART_LINES, MAX_LINE_QTY, peso } from "./shop-rules";
+import { MAX_CART_LINES, MAX_LINE_QTY, peso, type FreeDelivery } from "./shop-rules";
 
 // ---------- reference ----------
 
@@ -112,6 +112,8 @@ export type CheckoutOptions = {
   pickupLabel: string;
   areas: DeliveryArea[];
   qrs: PaymentQr[];
+  /** Null unless free delivery is offered right now. */
+  freeDelivery: FreeDelivery | null;
 };
 
 /** Orders can be placed only when there is a QR to pay with and a way to receive the order. */

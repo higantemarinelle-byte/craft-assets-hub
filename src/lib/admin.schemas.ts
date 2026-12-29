@@ -45,6 +45,8 @@ export const productSchema = z.object({
   // Same shape parseSizeChart (shop-rules.ts) reads; an empty list is saved as null.
   size_chart: z.array(sizeChartRowSchema).max(40).nullable().optional()
     .transform((rows) => (rows === undefined ? undefined : rows && rows.length ? rows : null)),
+  // One picture reference, same format as an entry in images; empty is saved as null.
+  size_chart_image: optionalText(500),
   variants: z.array(z.object({
     id: z.string().uuid().optional(),
     label: z.string().min(1),
@@ -72,12 +74,13 @@ type ProductInput = z.output<typeof productSchema>;
 
 /** Product columns to write: fields left out of the request are not touched. */
 export function productColumns(product: ProductInput) {
-  const { id: _id, variants: _variants, channel, publish_at, size_chart, ...rest } = product;
+  const { id: _id, variants: _variants, channel, publish_at, size_chart, size_chart_image, ...rest } = product;
   return {
     ...rest,
     ...(channel !== undefined ? { channel } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(size_chart !== undefined ? { size_chart } : {}),
+    ...(size_chart_image !== undefined ? { size_chart_image } : {}),
   };
 }
 

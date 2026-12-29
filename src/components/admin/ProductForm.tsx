@@ -43,6 +43,7 @@ type Initial = {
   channel?: string;
   publish_at?: string | null;
   size_chart?: unknown;
+  size_chart_image?: string | null;
   product_variants?: Variant[];
 } | null;
 
@@ -86,6 +87,7 @@ export function ProductForm({
     status: initialStatus,
   });
   const [sizeChart, setSizeChart] = useState<SizeChartRow[]>(() => parseSizeChart(initial?.size_chart) ?? []);
+  const [sizeChartImage, setSizeChartImage] = useState<string | null>(initial?.size_chart_image || null);
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [variants, setVariants] = useState<Variant[]>(
     initial?.product_variants?.length
@@ -108,7 +110,7 @@ export function ProductForm({
   // Mark dirty on any state change after mount.
   useEffect(() => {
     setDirty(true);
-  }, [form, images, variants, sizeChart]);
+  }, [form, images, variants, sizeChart, sizeChartImage]);
   // Reset dirty flag once on mount.
   useEffect(() => {
     setDirty(false);
@@ -198,6 +200,7 @@ export function ProductForm({
           size_chart: sizeChart
             .map((r) => ({ size: r.size.trim(), chest: r.chest.trim(), length: r.length.trim() }))
             .filter((r) => r.size),
+          size_chart_image: sizeChartImage,
           variants: variants.map((v, i) => ({
             ...v,
             price: Number(v.price),
@@ -389,6 +392,7 @@ export function ProductForm({
       <ImagesEditor images={images} onChange={setImages} />
 
       {form.channel === "shop" && <SizeChartEditor rows={sizeChart} onChange={setSizeChart} />}
+      {form.channel === "shop" && <SizeChartImageField value={sizeChartImage} onChange={setSizeChartImage} />}
 
       <div className="rounded-lg border-2 border-ink bg-cream p-5">
         <div className="mb-3 flex items-center justify-between">
@@ -547,6 +551,56 @@ function isAssetRef(value: string) {
 }
 function assetIdFromRef(value: string) {
   return value.slice(ASSET_PREFIX.length);
+}
+
+// ---------------------------------------------------------------------------
+// Size chart picture (Craft Shop products): one image reference, stored in
+// the same format as an entry in Images.
+// ---------------------------------------------------------------------------
+
+function SizeChartImageField({ value, onChange }: { value: string | null; onChange: (next: string | null) => void }) {
+  const assetId = value && isAssetRef(value) ? assetIdFromRef(value) : null;
+  const resolveFn = useServerFn(resolvePublicAssets);
+  const { data: resolved, isSuccess } = useQuery({
+    queryKey: ["admin", "catalog", "product-images", [assetId]],
+    queryFn: () => resolveFn({ data: { ids: assetId ? [assetId] : [] } }),
+    enabled: !!assetId,
+    staleTime: 5 * 60_000,
+  });
+  const url = assetId ? (resolved?.assets ?? []).find((a) => a?.id === assetId)?.url ?? "" : value ?? "";
+  const pick = (v: { assetId?: string | null } | null) => {
+    if (v?.assetId) onChange(`${ASSET_PREFIX}${v.assetId}`);
+  };
+  return (
+    <div className="rounded-lg border-2 border-ink bg-cream p-5">
+      <div className="text-sm font-bold uppercase tracking-widest">Size chart picture</div>
+      <div className="text-xs text-muted-foreground">
+        Optional. Upload your size chart as a picture. It shows in the Size chart pop-up, above the table if you fill one in.
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {value && (
+          <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded border bg-white text-xs text-muted-foreground">
+            {url ? <img src={url} alt="Size chart picture" className="h-full w-full object-contain" /> : "…"}
+          </div>
+        )}
+        <MediaPicker value={null} onChange={pick}>
+          <Button type="button" variant="outline" className="border-2 border-ink">
+            <ImagePlus className="mr-1 h-4 w-4" /> {value ? "Replace" : "Add from library"}
+          </Button>
+        </MediaPicker>
+        {value && (
+          <Button type="button" variant="ghost" onClick={() => onChange(null)}>
+            <Trash2 className="mr-1 h-4 w-4" /> Remove
+          </Button>
+        )}
+      </div>
+      {assetId && isSuccess && !url && (
+        <p className="mt-2 text-sm font-bold text-destructive">
+          Buyers can't see this picture: mark it "show on the website" in the Media Library.
+        </p>
+      )}
+    </div>
+  );
 }
 
 function ImagesEditor({

@@ -7,7 +7,7 @@ import { Minus, Plus, Ruler } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Band, Wrap, btnGhost, btnPrimary, h3Class } from "@/components/site/events/ui";
-import { ShopComingSoon, ShopImage, ShopProductNotFound, StaffPreviewNote, stageClass } from "@/components/shop/ShopParts";
+import { FreeDeliveryBanner, ShopComingSoon, ShopImage, ShopProductNotFound, StaffPreviewNote, stageClass } from "@/components/shop/ShopParts";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useShopCart } from "@/lib/shop/shop-cart";
 import { shopProductQuery, useShopViewer } from "@/lib/shop/shop.queries";
@@ -18,6 +18,7 @@ import {
   peso,
   priceSummary,
   variantChoiceLabel,
+  type FreeDelivery,
   type ShopProductDetail,
   type SizeChartRow,
 } from "@/lib/shop/shop-rules";
@@ -60,7 +61,7 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
   );
 }
 
-function SizeChart({ rows }: { rows: SizeChartRow[] }) {
+function SizeChart({ rows, image, productName }: { rows: SizeChartRow[] | null; image: string | null; productName: string }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -68,11 +69,13 @@ function SizeChart({ rows }: { rows: SizeChartRow[] }) {
           <Ruler className="size-4" aria-hidden="true" /> Size chart
         </button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" {...(rows ? {} : { "aria-describedby": undefined })}>
         <DialogHeader>
           <DialogTitle>Size chart</DialogTitle>
-          <DialogDescription>Measured flat, in inches: chest across, length from shoulder to hem.</DialogDescription>
+          {rows && <DialogDescription>Measured flat, in inches: chest across, length from shoulder to hem.</DialogDescription>}
         </DialogHeader>
+        {image && <ShopImage src={image} alt={`Size chart for ${productName}`} className="h-auto w-full object-contain" />}
+        {rows && (
         <table className="w-full text-left text-[15px]">
           <thead>
             <tr className="border-b border-ink/15">
@@ -91,6 +94,7 @@ function SizeChart({ rows }: { rows: SizeChartRow[] }) {
             ))}
           </tbody>
         </table>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -100,11 +104,14 @@ export function ShopProductView({
   product,
   readyInText,
   staffPreview,
+  freeDelivery = null,
   preview = false,
 }: {
   product: ShopProductDetail;
   readyInText: string;
   staffPreview: boolean;
+  /** Null unless free delivery over a minimum order is offered right now. */
+  freeDelivery?: FreeDelivery | null;
   /** Admin preview of a product that may not be live: nothing can be added to the cart. */
   preview?: boolean;
 }) {
@@ -168,6 +175,7 @@ export function ShopProductView({
             <p className="mt-3 text-[26px] font-black text-ink" aria-live="polite">
               {selected ? peso(selected.price) : summary ? `${summary.hasPriceRange ? "From " : ""}${peso(summary.fromPrice)}` : ""}
             </p>
+            {freeDelivery && <FreeDeliveryBanner freeDelivery={freeDelivery} className="mt-4" />}
 
             {soldOut ? (
               <p className="mt-6 rounded-xl bg-ink/[0.06] px-4 py-3 text-[17px] font-bold text-ink">
@@ -204,7 +212,9 @@ export function ShopProductView({
                 <div>
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <p className={`${labelClass} mb-0`} id="shop-size">Size</p>
-                    {product.sizeChart && <SizeChart rows={product.sizeChart} />}
+                    {(product.sizeChart || product.sizeChartImage) && (
+                      <SizeChart rows={product.sizeChart} image={product.sizeChartImage} productName={product.name} />
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2.5" role="group" aria-labelledby="shop-size">
                     {choices.map((v) => (
@@ -307,5 +317,5 @@ export function ShopProductPage({ slug }: { slug: string }) {
   const { data } = useQuery({ ...shopProductQuery(slug, useShopViewer()), placeholderData: keepPreviousData });
   if (!data || data.status === "hidden") return <ShopComingSoon />;
   if (data.status === "not_found") return <ShopProductNotFound />;
-  return <ShopProductView key={data.product.id} product={data.product} readyInText={data.readyInText} staffPreview={data.staffPreview} />;
+  return <ShopProductView key={data.product.id} product={data.product} readyInText={data.readyInText} staffPreview={data.staffPreview} freeDelivery={data.freeDelivery} />;
 }

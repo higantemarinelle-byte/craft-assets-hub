@@ -136,6 +136,15 @@ const paymentQrSchema = z.object({
   accountName: z.string().trim().min(1, "Enter the account name.").max(120),
 });
 
+const minimumOrder = z
+  .number({ invalid_type_error: "Enter the minimum order as a number." })
+  .positive("The minimum order must be above 0.")
+  .max(1000000, "That minimum is too high.")
+  .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Use at most 2 decimal places.");
+
+export const FREE_DELIVERY_TITLE_MAX = 80;
+export const FREE_DELIVERY_NOTE_MAX = 120;
+
 export const shopSettingsSchema = z.object({
   shopVisible: z.boolean(),
   pickupEnabled: z.boolean(),
@@ -154,8 +163,17 @@ export const shopSettingsSchema = z.object({
       });
     }),
   areas: z.array(deliveryAreaSchema).max(30),
+  freeDeliveryEnabled: z.boolean(),
+  freeDeliveryMin: minimumOrder.nullable(),
+  freeDeliveryTitle: shortText(FREE_DELIVERY_TITLE_MAX),
+  freeDeliveryNote: shortText(FREE_DELIVERY_NOTE_MAX),
   policies: z.object({ delivery: shortText(4000), exchanges: shortText(4000), refunds: shortText(4000) }),
   business: z.object({ name: shortText(200), address: shortText(200), mobile: shortText(200), dti: shortText(200), tin: shortText(200) }),
+}).superRefine((s, ctx) => {
+  // Free delivery can be offered only once its minimum order is set.
+  if (s.freeDeliveryEnabled && s.freeDeliveryMin === null) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["freeDeliveryMin"], message: "Enter a minimum order above 0 to offer free delivery." });
+  }
 });
 export type ShopSettingsInput = z.input<typeof shopSettingsSchema>;
 export type ShopSettingsData = z.output<typeof shopSettingsSchema>;

@@ -2,10 +2,11 @@
 // Craft Studio colours and Lato keep applying.
 
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { Shirt } from "lucide-react";
+import { Shirt, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { Band, Wrap, btnGhost, btnPrimary, h1Class, leadClass } from "@/components/site/events/ui";
+import { freeDeliveryTitle, type FreeDelivery } from "@/lib/shop/shop-rules";
 
 const ASSET_PREFIX = "asset:";
 
@@ -32,6 +33,22 @@ export function ShopImage({
   return (
     <div className="grid h-full w-full place-items-center text-ink/25" role="img" aria-label={`${alt}: photo coming soon`}>
       <Shirt className="size-[38%]" strokeWidth={1.25} aria-hidden="true" />
+    </div>
+  );
+}
+
+/** The free delivery offer: headline, with the owner's small line under it. */
+export function FreeDeliveryBanner({ freeDelivery, className = "" }: { freeDelivery: FreeDelivery; className?: string }) {
+  const note = freeDelivery.note.trim();
+  return (
+    <div className={`flex items-center gap-3 rounded-2xl border border-cyan/50 bg-cyan/10 px-4 py-3 ${className}`}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-cyan text-white">
+        <Truck className="size-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[16px] leading-snug font-black text-ink">{freeDeliveryTitle(freeDelivery)}</span>
+        {note && <span className="block text-[14px] leading-snug text-ink/70">{note}</span>}
+      </span>
     </div>
   );
 }

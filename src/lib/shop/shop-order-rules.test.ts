@@ -82,7 +82,7 @@ describe("checkout form", () => {
 describe("checkout availability", () => {
   const qr = { method: "gcash" as const, assetId: ASSET, accountName: "TEST" };
   const area = { id: AREA, name: "Pampanga", fee: 120, daysText: null };
-  const options = (o: Partial<CheckoutOptions>): CheckoutOptions => ({ pickupEnabled: false, pickupLabel: "Pick up in Angeles", areas: [], qrs: [], ...o });
+  const options = (o: Partial<CheckoutOptions>): CheckoutOptions => ({ pickupEnabled: false, pickupLabel: "Pick up in Angeles", areas: [], qrs: [], freeDelivery: null, ...o });
 
   it("is closed without a payment QR", () => {
     expect(checkoutReady(options({ pickupEnabled: true, areas: [area] }))).toBe(false);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { MediaPicker } from "@/components/admin/craft-studio/MediaPicker";
+import { FreeDeliveryBanner } from "@/components/shop/ShopParts";
 import { StorefrontAssetImage } from "@/components/site/StorefrontAssetImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ownerGetShopSettings, ownerSaveShopSettings } from "@/lib/shop/shop-admin.functions";
 import {
   BUSINESS_FIELDS,
+  FREE_DELIVERY_NOTE_MAX,
+  FREE_DELIVERY_TITLE_MAX,
   POLICY_SECTIONS,
   settingsFieldErrors,
   shopSettingsSchema,
@@ -24,6 +27,7 @@ import {
   type ShopPolicies,
 } from "@/lib/shop/shop-admin-rules";
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from "@/lib/shop/shop-order-rules";
+import { freeDeliveryTitle } from "@/lib/shop/shop-rules";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/shop-settings")({
   head: () => ({ meta: [{ title: "Shop Settings — Craft & Cling admin" }, { name: "robots", content: "noindex" }] }),
@@ -39,6 +43,10 @@ type Form = {
   readyInText: string;
   paymentQrs: QrRow[];
   areas: AreaRow[];
+  freeDeliveryEnabled: boolean;
+  freeDeliveryMin: string;
+  freeDeliveryTitle: string;
+  freeDeliveryNote: string;
   policies: ShopPolicies;
   business: ShopBusiness;
 };
@@ -54,10 +62,16 @@ function toForm(s: AdminShopSettings): Form {
     readyInText: s.readyInText,
     paymentQrs: s.paymentQrs.map((q) => ({ ...q })),
     areas: s.areas.map((a, i) => ({ key: a.id ?? `saved-${i}`, ...(a.id ? { id: a.id } : {}), name: a.name, fee: String(a.fee), daysText: a.daysText, isActive: a.isActive })),
+    freeDeliveryEnabled: s.freeDeliveryEnabled,
+    freeDeliveryMin: s.freeDeliveryMin === null ? "" : String(s.freeDeliveryMin),
+    freeDeliveryTitle: s.freeDeliveryTitle,
+    freeDeliveryNote: s.freeDeliveryNote,
     policies: { ...s.policies },
     business: { ...s.business },
   };
 }
+
+const NOTE_PLACEHOLDER = "Applied automatically at checkout.";
 
 function move<T>(list: T[], index: number, by: number): T[] {
   const to = index + by;
@@ -109,10 +123,17 @@ function ShopSettings() {
       })
     : [];
 
+  // What the banner would say for the minimum typed so far.
+  const typedMin = Number(form.freeDeliveryMin);
+  const previewMin = form.freeDeliveryMin.trim() !== "" && Number.isFinite(typedMin) && typedMin > 0 ? typedMin : null;
+  const defaultHeadline = previewMin === null ? "Free delivery on orders of ₱… or more" : freeDeliveryTitle({ minimum: previewMin, title: "", note: "" });
+  const anyAreaOn = form.areas.some((a) => a.isActive);
+
   const submit = () => {
     const parsed = shopSettingsSchema.safeParse({
       ...form,
       areas: form.areas.map((a) => ({ ...(a.id ? { id: a.id } : {}), name: a.name, fee: a.fee.trim() === "" ? Number.NaN : Number(a.fee), daysText: a.daysText, isActive: a.isActive })),
+      freeDeliveryMin: form.freeDeliveryMin.trim() === "" ? null : Number(form.freeDeliveryMin),
     });
     if (!parsed.success) {
       setErrors(settingsFieldErrors(parsed.error));
@@ -270,6 +291,72 @@ function ShopSettings() {
           >
             <Plus className="mr-1 h-4 w-4" /> Add an area
           </Button>
+        </section>
+
+        <section className={card} aria-labelledby="ss-free">
+          <h2 id="ss-free" className="text-lg font-black">Free delivery</h2>
+          <p className="text-sm text-muted-foreground">
+            Applies to every delivery area. Pickup is always free. The banner only shows while at least one delivery area is switched on.
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <Switch id="ss-free-on" checked={form.freeDeliveryEnabled} onCheckedChange={(v) => set("freeDeliveryEnabled", v)} />
+            <Label htmlFor="ss-free-on">Offer free delivery</Label>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <div>
+              <Label htmlFor="ss-free-min">Minimum order (₱)</Label>
+              <Input
+                id="ss-free-min"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                value={form.freeDeliveryMin}
+                aria-invalid={!!errors["freeDeliveryMin"]}
+                onChange={(e) => set("freeDeliveryMin", e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="ss-free-title">Banner headline (optional)</Label>
+              <Input
+                id="ss-free-title"
+                value={form.freeDeliveryTitle}
+                maxLength={FREE_DELIVERY_TITLE_MAX}
+                placeholder={defaultHeadline}
+                onChange={(e) => set("freeDeliveryTitle", e.target.value)}
+              />
+              {errors["freeDeliveryTitle"] && <p className={errorText}>{errors["freeDeliveryTitle"]}</p>}
+            </div>
+          </div>
+          {errors["freeDeliveryMin"] && <p role="alert" className={errorText}>{errors["freeDeliveryMin"]}</p>}
+          <div className="mt-3">
+            <Label htmlFor="ss-free-note">Small line under it (optional)</Label>
+            <Input
+              id="ss-free-note"
+              value={form.freeDeliveryNote}
+              maxLength={FREE_DELIVERY_NOTE_MAX}
+              placeholder={NOTE_PLACEHOLDER}
+              onChange={(e) => set("freeDeliveryNote", e.target.value)}
+            />
+            {errors["freeDeliveryNote"] && <p className={errorText}>{errors["freeDeliveryNote"]}</p>}
+          </div>
+          <div className="mt-4">
+            <p className="text-sm font-bold">Preview</p>
+            {previewMin === null ? (
+              <p className="mt-1 text-sm text-muted-foreground">Enter a minimum order to see the banner.</p>
+            ) : (
+              <FreeDeliveryBanner
+                className="mt-1 max-w-md"
+                freeDelivery={{ minimum: previewMin, title: form.freeDeliveryTitle, note: form.freeDeliveryNote }}
+              />
+            )}
+            {form.freeDeliveryEnabled && !anyAreaOn && (
+              <p className="mt-2 text-sm font-semibold">No delivery area is switched on, so buyers will not see this banner yet.</p>
+            )}
+            {!form.freeDeliveryEnabled && previewMin !== null && (
+              <p className="mt-2 text-sm text-muted-foreground">Free delivery is off, so buyers do not see this.</p>
+            )}
+          </div>
         </section>
 
         <section className={card} aria-labelledby="ss-policies">

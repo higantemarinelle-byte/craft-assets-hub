@@ -118,6 +118,41 @@ export function clampQty(quantity: number, maxQty: number): number {
   return Math.min(max, Math.max(1, q));
 }
 
+// ---------- free delivery over a minimum order ----------
+
+export type FreeDelivery = { minimum: number; title: string; note: string };
+
+/** Free delivery is offered only when it is switched on, has a minimum above 0
+ *  and at least one delivery area is on. */
+export function freeDeliveryFrom(
+  settings:
+    | { free_delivery_enabled?: unknown; free_delivery_min?: unknown; free_delivery_title?: unknown; free_delivery_note?: unknown }
+    | null
+    | undefined,
+  hasActiveDeliveryArea: boolean,
+): FreeDelivery | null {
+  if (!settings || settings.free_delivery_enabled !== true || !hasActiveDeliveryArea) return null;
+  const raw = settings.free_delivery_min;
+  const minimum = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : Number.NaN;
+  if (!Number.isFinite(minimum) || toCentavos(minimum) <= 0) return null;
+  const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+  return { minimum: toCentavos(minimum) / 100, title: text(settings.free_delivery_title), note: text(settings.free_delivery_note) };
+}
+
+/** The same comparison the database makes when the order is placed. */
+export function freeDeliveryApplies(subtotal: number, fd: FreeDelivery | null): boolean {
+  return fd !== null && toCentavos(subtotal) >= toCentavos(fd.minimum);
+}
+
+/** How much more to add before delivery is free; 0 once it is. */
+export function amountToFreeDelivery(subtotal: number, fd: FreeDelivery): number {
+  return Math.max(0, toCentavos(fd.minimum) - toCentavos(subtotal)) / 100;
+}
+
+export function freeDeliveryTitle(fd: FreeDelivery): string {
+  return fd.title.trim() || `Free delivery on orders of ${peso(fd.minimum)} or more`;
+}
+
 // ---------- products ----------
 
 export type ShopVariant = {
@@ -157,6 +192,8 @@ export type ShopProductDetail = {
   images: string[];
   category: string | null;
   sizeChart: SizeChartRow[] | null;
+  /** A picture of the size chart: a Media Library ID ("asset:<id>") or a plain address. */
+  sizeChartImage: string | null;
   /** Priced variants only; sold-out ones have maxQty 0. */
   variants: ShopVariant[];
 };
@@ -284,7 +321,10 @@ export type ShopListingResult =
   | { status: "hidden" }
   | (Open & { products: ShopProductSummary[]; categories: Array<{ slug: string; name: string }> });
 
-export type ShopProductResult = { status: "hidden" } | { status: "not_found" } | (Open & { product: ShopProductDetail });
+export type ShopProductResult =
+  | { status: "hidden" }
+  | { status: "not_found" }
+  | (Open & { product: ShopProductDetail; freeDelivery: FreeDelivery | null });
 
 /** What staff get when previewing a shop product that may not be live yet. */
 export type ShopProductPreviewResult =
@@ -297,6 +337,7 @@ export type ShopProductPreviewResult =
       state: PublishState;
       publishAt: string | null;
       shopVisible: boolean;
+      freeDelivery: FreeDelivery | null;
     };
 
-export type ShopCartResult = { status: "hidden" } | { status: "open"; staffPreview: boolean; lines: ShopCartServerLine[] };
+export type ShopCartResult = { status: "hidden" } | { status: "open"; staffPreview: boolean; lines: ShopCartServerLine[]; freeDelivery: FreeDelivery | null };

@@ -53,6 +53,23 @@ describe("allowed status moves", () => {
 });
 
 describe("shop settings", () => {
+  it("needs a minimum order above 0 before free delivery can be offered", () => {
+    const off = shopSettingsSchema.safeParse({ ...base, freeDeliveryEnabled: true, freeDeliveryMin: null });
+    expect(off.success).toBe(false);
+    if (!off.success) expect(settingsFieldErrors(off.error)["freeDeliveryMin"]).toBe("Enter a minimum order above 0 to offer free delivery.");
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryEnabled: true, freeDeliveryMin: 0 }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryEnabled: true, freeDeliveryMin: Number.NaN }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryEnabled: true, freeDeliveryMin: 1500 }).success).toBe(true);
+    // Switched off: the minimum may be empty, but never 0 or below.
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryMin: null }).success).toBe(true);
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryMin: 0 }).success).toBe(false);
+  });
+  it("keeps the free delivery headline to 80 and the small line to 120 characters", () => {
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryTitle: "x".repeat(80), freeDeliveryNote: "x".repeat(120) }).success).toBe(true);
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryTitle: "x".repeat(81) }).success).toBe(false);
+    expect(shopSettingsSchema.safeParse({ ...base, freeDeliveryNote: "x".repeat(121) }).success).toBe(false);
+  });
+
   const base = {
     shopVisible: false,
     pickupEnabled: true,
@@ -60,6 +77,10 @@ describe("shop settings", () => {
     readyInText: "",
     paymentQrs: [{ method: "gcash", assetId: ASSET, accountName: "TEST" }],
     areas: [{ name: "Pampanga", fee: 0, daysText: "", isActive: false }],
+    freeDeliveryEnabled: false,
+    freeDeliveryMin: null,
+    freeDeliveryTitle: "",
+    freeDeliveryNote: "",
     policies: { delivery: "", exchanges: "", refunds: "" },
     business: { name: "", address: "", mobile: "", dti: "", tin: "" },
   };

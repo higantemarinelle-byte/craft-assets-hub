@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { getOptionalUserId } from "@/lib/optional-auth.server";
 import { sendTemplateEmail } from "../email-templates/send-email";
 import { shopAccess } from "./shop.server";
+import { freeDeliveryFrom } from "./shop-rules";
 import { SHOP_OWNER_EMAIL, shopOrderConfirmationData, shopOrderOwnerAlertData } from "./shop.email";
 import {
   SHOP_PROOF_BUCKET,
@@ -58,7 +59,7 @@ export async function publicQrs(raw: unknown): Promise<PaymentQr[]> {
 
 async function readCheckoutOptions(): Promise<CheckoutOptions> {
   const [settings, areas] = await Promise.all([
-    supabaseAdmin.from("shop_settings").select("pickup_enabled, pickup_label, payment_qrs").maybeSingle(),
+    supabaseAdmin.from("shop_settings").select("pickup_enabled, pickup_label, payment_qrs, free_delivery_enabled, free_delivery_min, free_delivery_title, free_delivery_note").maybeSingle(),
     supabaseAdmin
       .from("shop_delivery_areas")
       .select("id, name, fee, days_text")
@@ -73,6 +74,7 @@ async function readCheckoutOptions(): Promise<CheckoutOptions> {
     pickupLabel: settings.data?.pickup_label || "Pick up in Angeles",
     qrs: await publicQrs(settings.data?.payment_qrs),
     areas: (areas.data ?? []).map((a) => ({ id: a.id, name: a.name, fee: Number(a.fee), daysText: a.days_text })),
+    freeDelivery: freeDeliveryFrom(settings.data, (areas.data ?? []).length > 0),
   };
 }
 

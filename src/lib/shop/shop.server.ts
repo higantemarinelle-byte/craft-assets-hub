@@ -9,11 +9,13 @@ import { hasPolicies, parsePolicies } from "./shop-admin-rules";
 import {
   canSeeShop,
   colorsOf,
+  freeDeliveryFrom,
   isProductLive,
   parseSizeChart,
   priceSummary,
   publishState,
   variantMaxQty,
+  type FreeDelivery,
   type ShopCartResult,
   type ShopCartServerLine,
   type ShopConfig,
@@ -48,6 +50,7 @@ type ProductRow = {
   care_instructions: string | null;
   images: string[] | null;
   size_chart: unknown;
+  size_chart_image: string | null;
   channel: string;
   is_published: boolean;
   publish_at: string | null;
@@ -56,7 +59,7 @@ type ProductRow = {
 };
 
 const PRODUCT_COLUMNS =
-  "id, slug, name, description, care_instructions, images, size_chart, channel, is_published, publish_at, " +
+  "id, slug, name, description, care_instructions, images, size_chart, size_chart_image, channel, is_published, publish_at, " +
   "categories:category_id(slug, name), product_variants(id, label, size, color, color_hex, price, stock, sort_order)";
 
 function fail(context: string, error: unknown): never {
@@ -64,10 +67,25 @@ function fail(context: string, error: unknown): never {
   throw new Error("The shop is unavailable right now. Please try again.");
 }
 
-async function readSettings(): Promise<{ visible: boolean; readyInText: string; hasPolicies: boolean }> {
-  const { data, error } = await db().from("shop_settings").select("shop_visible, ready_in_text, policies").maybeSingle();
+async function readSettings(): Promise<{ visible: boolean; readyInText: string; hasPolicies: boolean; freeDelivery: FreeDelivery | null }> {
+  const { data, error } = await db()
+    .from("shop_settings")
+    .select("shop_visible, ready_in_text, policies, free_delivery_enabled, free_delivery_min, free_delivery_title, free_delivery_note")
+    .maybeSingle();
   if (error) fail("settings", error);
-  return { visible: data?.shop_visible === true, readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "", hasPolicies: hasPolicies(parsePolicies(data?.policies)) };
+  // Delivery areas are looked up only while free delivery is switched on with a minimum.
+  let freeDelivery = freeDeliveryFrom(data, true);
+  if (freeDelivery) {
+    const areas = await db().from("shop_delivery_areas").select("id").eq("is_active", true).limit(1);
+    if (areas.error) fail("areas", areas.error);
+    freeDelivery = freeDeliveryFrom(data, ((areas.data ?? []) as unknown[]).length > 0);
+  }
+  return {
+    visible: data?.shop_visible === true,
+    readyInText: typeof data?.ready_in_text === "string" ? data.ready_in_text : "",
+    hasPolicies: hasPolicies(parsePolicies(data?.policies)),
+    freeDelivery,
+  };
 }
 
 export async function viewerIsStaff(): Promise<boolean> {
@@ -78,7 +96,7 @@ export async function viewerIsStaff(): Promise<boolean> {
   return ((data ?? []) as Array<{ role: string }>).some((r) => r.role === "owner" || r.role === "employee");
 }
 
-export type ShopAccess = { open: boolean; staffPreview: boolean; readyInText: string; visible: boolean };
+export type ShopAccess = { open: boolean; staffPreview: boolean; readyInText: string; visible: boolean; freeDelivery: FreeDelivery | null };
 
 /** Decided on the server for every shop read. Staff are only looked up while the shop is hidden. */
 export async function shopAccess(): Promise<ShopAccess> {
@@ -89,6 +107,7 @@ export async function shopAccess(): Promise<ShopAccess> {
     open: canSeeShop(settings.visible, staff),
     staffPreview: !settings.visible && staff,
     readyInText: settings.readyInText,
+    freeDelivery: settings.freeDelivery,
   };
 }
 
@@ -170,9 +189,10 @@ export async function readShopProduct(slug: string): Promise<ShopProductResult> 
     images: p.images ?? [],
     category: p.categories?.name ?? null,
     sizeChart: parseSizeChart(p.size_chart),
+    sizeChartImage: p.size_chart_image?.trim() || null,
     variants,
   };
-  return { status: "open", staffPreview: access.staffPreview, readyInText: access.readyInText, product };
+  return { status: "open", staffPreview: access.staffPreview, readyInText: access.readyInText, product, freeDelivery: access.freeDelivery };
 }
 
 /** Staff preview of one shop product by ID: drafts and scheduled products
@@ -195,12 +215,14 @@ export async function readShopProductPreview(id: string): Promise<ShopProductPre
       images: p.images ?? [],
       category: p.categories?.name ?? null,
       sizeChart: parseSizeChart(p.size_chart),
+      sizeChartImage: p.size_chart_image?.trim() || null,
       variants: toVariants(p.product_variants),
     },
     readyInText: settings.readyInText,
     state: publishState(p),
     publishAt: p.publish_at,
     shopVisible: settings.visible,
+    freeDelivery: settings.freeDelivery,
   };
 }
 
@@ -220,7 +242,7 @@ type CartVariantRow = VariantRow & {
 export async function readShopCartLines(variantIds: string[]): Promise<ShopCartResult> {
   const access = await shopAccess();
   if (!access.open) return { status: "hidden" };
-  if (!variantIds.length) return { status: "open", staffPreview: access.staffPreview, lines: [] };
+  if (!variantIds.length) return { status: "open", staffPreview: access.staffPreview, lines: [], freeDelivery: access.freeDelivery };
 
   const { data, error } = await db()
     .from("product_variants")
@@ -244,7 +266,7 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
       maxQty: variantMaxQty(v.stock),
     });
   }
-  return { status: "open", staffPreview: access.staffPreview, lines };
+  return { status: "open", staffPreview: access.staffPreview, lines, freeDelivery: access.freeDelivery };
 }
 
 /** Sitemap entries: nothing while the shop is hidden. */

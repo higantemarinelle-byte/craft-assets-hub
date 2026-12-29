@@ -85,7 +85,7 @@ function ProductPreview() {
         {back}
       </div>
       <StorefrontThemeScope className="overflow-hidden rounded-lg border bg-background">
-        <ShopProductView key={data.product.id} product={data.product} readyInText={data.readyInText} staffPreview={false} preview />
+        <ShopProductView key={data.product.id} product={data.product} readyInText={data.readyInText} staffPreview={false} freeDelivery={data.freeDelivery} preview />
       </StorefrontThemeScope>
     </div>
   );

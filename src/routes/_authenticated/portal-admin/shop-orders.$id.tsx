@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { adminChangeShopOrderStatus, adminGetShopOrder, adminSaveShopOrderNotes } from "@/lib/shop/shop-admin.functions";
 import { ACTION_LABELS, allowedNextStatuses, isStatusEmailStatus, statusChangeSchema } from "@/lib/shop/shop-admin-rules";
-import { PAYMENT_METHOD_LABELS, formatOrderTime, statusLabel, type PaymentMethod, type ShopOrderStatus } from "@/lib/shop/shop-order-rules";
+import { PAYMENT_METHOD_LABELS, feeLabel, formatOrderTime, statusLabel, type PaymentMethod, type ShopOrderStatus } from "@/lib/shop/shop-order-rules";
 import { peso } from "@/lib/shop/shop-rules";
 
 export const Route = createFileRoute("/_authenticated/portal-admin/shop-orders/$id")({
@@ -189,7 +189,7 @@ function ShopOrderDetail() {
               </tbody>
               <tfoot>
                 <tr className="border-t border-border"><td colSpan={3} className="py-2 text-right">Subtotal</td><td className="py-2 text-right">{peso(o.subtotal)}</td></tr>
-                <tr><td colSpan={3} className="py-1 text-right">{o.fulfilment === "pickup" ? "Pickup" : `Delivery (${o.areaName ?? "area removed"})`}</td><td className="py-1 text-right">{peso(o.deliveryFee)}</td></tr>
+                <tr><td colSpan={3} className="py-1 text-right">{o.fulfilment === "pickup" ? "Pickup" : `Delivery (${o.areaName ?? "area removed"})`}</td><td className="py-1 text-right">{feeLabel(o.deliveryFee)}</td></tr>
                 <tr><td colSpan={3} className="py-2 text-right font-black">Total</td><td className="py-2 text-right text-base font-black">{peso(o.total)}</td></tr>
               </tfoot>
             </table>

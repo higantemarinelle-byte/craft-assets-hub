@@ -24,7 +24,7 @@ import {
   type Fulfilment,
 } from "@/lib/shop/shop-order-rules";
 import { shopCartQuery, shopCheckoutQuery, shopConfigQuery, useShopViewer } from "@/lib/shop/shop.queries";
-import { lineTotal, peso, reconcileCart, reconciledTotals, type ShopCartLine } from "@/lib/shop/shop-rules";
+import { amountToFreeDelivery, freeDeliveryApplies, lineTotal, peso, reconcileCart, reconciledTotals, type ShopCartLine } from "@/lib/shop/shop-rules";
 import { PREVIEW_FORM_NOTE, useStudioPreview } from "@/lib/studio-preview/context";
 
 type Values = {
@@ -133,8 +133,12 @@ export function ShopCheckoutForm({
   const left = lines.filter((l) => l.state === "unavailable");
   const delivery = v.fulfilment === "delivery";
   const area = delivery ? options.areas.find((a) => a.id === v.areaId) : undefined;
-  const fee = delivery ? (area ? area.fee : null) : 0;
-  const totals = orderTotals(reconciledTotals(lines).subtotal, fee ?? 0);
+  // Free delivery is shown here and decided again by the database when the order is placed.
+  const subtotal = reconciledTotals(lines).subtotal;
+  const freeDelivery = options.freeDelivery;
+  const deliveryIsFree = freeDeliveryApplies(subtotal, freeDelivery);
+  const fee = delivery ? (area ? (deliveryIsFree ? 0 : area.fee) : null) : 0;
+  const totals = orderTotals(subtotal, fee ?? 0);
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -234,7 +238,7 @@ export function ShopCheckoutForm({
                     <input type="radio" name="fulfilment" className={radio} checked={delivery} onChange={() => set("fulfilment", "delivery")} />
                     <span className="min-w-0">
                       <span className="block font-black text-ink">Delivery</span>
-                      <span className="block text-[15px] text-ink/70">The fee depends on your area</span>
+                      <span className="block text-[15px] text-ink/70">{deliveryIsFree ? "Free on this order" : "The fee depends on your area"}</span>
                     </span>
                   </label>
                 )}
@@ -260,7 +264,13 @@ export function ShopCheckoutForm({
                               <span className="block font-black text-ink">{a.name}</span>
                               {a.daysText && <span className="block text-[15px] text-ink/70">{a.daysText}</span>}
                             </span>
-                            <span className="font-black text-ink">{feeLabel(a.fee)}</span>
+                            {deliveryIsFree && a.fee > 0 ? (
+                              <span className="text-right font-black text-ink">
+                                Free <s className="block text-[14px] font-bold text-ink/50">{peso(a.fee)}</s>
+                              </span>
+                            ) : (
+                              <span className="font-black text-ink">{feeLabel(a.fee)}</span>
+                            )}
                           </span>
                         </label>
                       ))}
@@ -320,6 +330,9 @@ export function ShopCheckoutForm({
                 totalLabel="Total to pay"
               />
             </div>
+            {freeDelivery && !deliveryIsFree && (
+              <p className="mt-2 text-[15px] font-bold text-ink">Add {peso(amountToFreeDelivery(subtotal, freeDelivery))} more for free delivery</p>
+            )}
             <p className="mt-3 text-[15px] text-ink/70">You pay by QR (QR Ph, GCash or Maya) on the next page. We hold your items once the order is placed.</p>
 
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-[15px] text-ink">

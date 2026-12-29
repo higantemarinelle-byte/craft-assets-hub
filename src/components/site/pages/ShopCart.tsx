@@ -3,23 +3,35 @@
 
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2, Truck } from "lucide-react";
 import { Band, Wrap, btnPrimary, h1Class, leadClass } from "@/components/site/events/ui";
 import { ShopComingSoon, ShopImage, StaffPreviewNote } from "@/components/shop/ShopParts";
 import { useShopCart } from "@/lib/shop/shop-cart";
 import { shopCartQuery, shopConfigQuery, useShopViewer } from "@/lib/shop/shop.queries";
-import { lineTotal, peso, reconcileCart, reconciledTotals, type ShopCartLine } from "@/lib/shop/shop-rules";
+import {
+  amountToFreeDelivery,
+  freeDeliveryApplies,
+  lineTotal,
+  peso,
+  reconcileCart,
+  reconciledTotals,
+  type FreeDelivery,
+  type ShopCartLine,
+} from "@/lib/shop/shop-rules";
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-cyan";
 
 export function ShopCartView({
   lines,
   staffPreview,
+  freeDelivery = null,
   onQty,
   onRemove,
 }: {
   lines: ShopCartLine[];
   staffPreview: boolean;
+  /** Null unless free delivery over a minimum order is offered right now. */
+  freeDelivery?: FreeDelivery | null;
   onQty: (variantId: string, quantity: number) => void;
   onRemove: (variantId: string) => void;
 }) {
@@ -111,6 +123,24 @@ export function ShopCartView({
                 </dt>
                 <dd className="text-[24px] font-black text-ink">{peso(totals.subtotal)}</dd>
               </dl>
+              {freeDelivery && totals.count > 0 &&
+                (freeDeliveryApplies(totals.subtotal, freeDelivery) ? (
+                  <p className="mt-3 flex items-center gap-2 text-[15px] font-bold text-ink">
+                    <Truck className="size-5 shrink-0 text-cyan" aria-hidden="true" /> Your order gets free delivery.
+                  </p>
+                ) : (
+                  <div className="mt-3">
+                    <p className="text-[15px] font-bold text-ink">
+                      Add {peso(amountToFreeDelivery(totals.subtotal, freeDelivery))} more to get free delivery
+                    </p>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+                      <div
+                        className="h-full rounded-full bg-cyan"
+                        style={{ width: `${Math.min(100, Math.max(0, (totals.subtotal / freeDelivery.minimum) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
               <p className="mt-2 text-[15px] text-ink/70">Pickup or delivery is chosen at checkout, where you see the full total before paying.</p>
               {totals.count > 0 ? (
                 <Link to="/shop/checkout" className={`${btnPrimary} mt-5 w-full`}>
@@ -159,6 +189,7 @@ export function ShopCartPage() {
     <ShopCartView
       lines={reconcileCart(cart.items, server)}
       staffPreview={config.data.staffPreview}
+      freeDelivery={lines.data?.status === "open" ? lines.data.freeDelivery : null}
       onQty={cart.setQty}
       onRemove={cart.remove}
     />
