@@ -1014,6 +1014,7 @@ export type Database = {
           name: string
           publish_at: string | null
           size_chart: Json | null
+          size_chart_image: string | null
           slug: string
           sort_order: number
           tags: string[]
@@ -1034,6 +1035,7 @@ export type Database = {
           name: string
           publish_at?: string | null
           size_chart?: Json | null
+          size_chart_image?: string | null
           slug: string
           sort_order?: number
           tags?: string[]
@@ -1053,6 +1055,7 @@ export type Database = {
           name?: string
           publish_at?: string | null
           size_chart?: Json | null
+          size_chart_image?: string | null
           slug?: string
           sort_order?: number
           tags?: string[]
@@ -1452,6 +1455,10 @@ export type Database = {
         Row: {
           business: NonNullable<Json>
           created_at: string
+          free_delivery_enabled: boolean
+          free_delivery_min: number | null
+          free_delivery_note: string
+          free_delivery_title: string
           id: string
           payment_qrs: NonNullable<Json>
           pickup_enabled: boolean
@@ -1467,6 +1474,10 @@ export type Database = {
         Insert: {
           business?: NonNullable<Json>
           created_at?: string
+          free_delivery_enabled?: boolean
+          free_delivery_min?: number | null
+          free_delivery_note?: string
+          free_delivery_title?: string
           id?: string
           payment_qrs?: NonNullable<Json>
           pickup_enabled?: boolean
@@ -1481,6 +1492,10 @@ export type Database = {
         Update: {
           business?: NonNullable<Json>
           created_at?: string
+          free_delivery_enabled?: boolean
+          free_delivery_min?: number | null
+          free_delivery_note?: string
+          free_delivery_title?: string
           id?: string
           payment_qrs?: NonNullable<Json>
           pickup_enabled?: boolean
