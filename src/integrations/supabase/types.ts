@@ -1005,6 +1005,7 @@ export type Database = {
           care_instructions: string | null
           category_id: string | null
           channel: string
+          color_images: Json | null
           created_at: string
           description: string | null
           id: string
@@ -1026,6 +1027,7 @@ export type Database = {
           care_instructions?: string | null
           category_id?: string | null
           channel?: string
+          color_images?: Json | null
           created_at?: string
           description?: string | null
           id?: string
@@ -1046,6 +1048,7 @@ export type Database = {
           care_instructions?: string | null
           category_id?: string | null
           channel?: string
+          color_images?: Json | null
           created_at?: string
           description?: string | null
           id?: string
