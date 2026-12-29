@@ -22,6 +22,11 @@ const sizeChartRowSchema = z.object({
   length: z.string().trim().max(40).default(""),
 });
 
+const colorImagesSchema = z.record(
+  z.string().trim().min(1).max(60),
+  z.string().trim().min(1).max(500),
+).refine((value) => Object.keys(value).length <= 30, "Choose photos for at most 30 colours");
+
 export const productSchema = z.object({
   id: z.string().uuid().optional(),
   slug: z.string().trim().min(1)
@@ -47,6 +52,9 @@ export const productSchema = z.object({
     .transform((rows) => (rows === undefined ? undefined : rows && rows.length ? rows : null)),
   // One picture reference, same format as an entry in images; empty is saved as null.
   size_chart_image: optionalText(500),
+  // Colour name -> one of the product Images; an empty object is saved as null.
+  color_images: colorImagesSchema.nullable().optional()
+    .transform((value) => (value === undefined ? undefined : value && Object.keys(value).length ? value : null)),
   variants: z.array(z.object({
     id: z.string().uuid().optional(),
     label: z.string().min(1),
@@ -74,13 +82,14 @@ type ProductInput = z.output<typeof productSchema>;
 
 /** Product columns to write: fields left out of the request are not touched. */
 export function productColumns(product: ProductInput) {
-  const { id: _id, variants: _variants, channel, publish_at, size_chart, size_chart_image, ...rest } = product;
+  const { id: _id, variants: _variants, channel, publish_at, size_chart, size_chart_image, color_images, ...rest } = product;
   return {
     ...rest,
     ...(channel !== undefined ? { channel } : {}),
     ...(publish_at !== undefined ? { publish_at } : {}),
     ...(size_chart !== undefined ? { size_chart } : {}),
     ...(size_chart_image !== undefined ? { size_chart_image } : {}),
+    ...(color_images !== undefined ? { color_images } : {}),
   };
 }
 

@@ -8,8 +8,10 @@ import {
   freeDeliveryTitle,
   cartTotals,
   clampQty,
+  colorImageFor,
   isProductLive,
   lineTotal,
+  parseColorImages,
   parseSizeChart,
   peso,
   priceSummary,
@@ -114,6 +116,25 @@ describe("parseSizeChart", () => {
     ]);
     expect(parseSizeChart(null)).toBeNull();
     expect(parseSizeChart({ size: "L" })).toBeNull();
+  });
+});
+
+describe("colour photos", () => {
+  const images = ["asset:black", "asset:white"];
+
+  it("keeps only non-empty colour names that point at a gallery photo", () => {
+    expect(parseColorImages({ Black: "asset:black", " ": "asset:white", White: "asset:missing", Blue: 42 }, images)).toEqual({
+      Black: "asset:black",
+    });
+    expect(parseColorImages(null, images)).toEqual({});
+    expect(parseColorImages(["asset:black"], images)).toEqual({});
+  });
+
+  it("matches colour names trimmed and case-insensitively", () => {
+    const photos = parseColorImages({ " Black ": "asset:black" }, images);
+    expect(colorImageFor(photos, " black ")).toBe("asset:black");
+    expect(colorImageFor(photos, "white")).toBeNull();
+    expect(colorImageFor(photos, " ")).toBeNull();
   });
 });
 

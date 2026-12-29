@@ -53,6 +53,17 @@ describe("product save rules", () => {
     expect(productSchema.safeParse({ ...base, variants: [{ ...v, color_hex: "black" }] }).success).toBe(false);
   });
 
+  it("validates colour photos and saves an empty mapping as null", () => {
+    const parsed = productSchema.parse({ ...base, color_images: { " Black ": " asset:black " } });
+    expect(parsed.color_images).toEqual({ Black: "asset:black" });
+    expect(productSchema.parse({ ...base, color_images: {} }).color_images).toBeNull();
+    expect(productSchema.parse({ ...base, color_images: null }).color_images).toBeNull();
+    expect(productSchema.safeParse({ ...base, color_images: { "": "asset:black" } }).success).toBe(false);
+    expect(productSchema.safeParse({ ...base, color_images: { Black: "" } }).success).toBe(false);
+    const tooMany = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`Colour ${i}`, "asset:photo"]));
+    expect(productSchema.safeParse({ ...base, color_images: tooMany }).success).toBe(false);
+  });
+
   it("leaves shop fields untouched when a request does not send them", () => {
     const columns = productColumns(productSchema.parse({ ...base, id: "6c09ede3-94c5-4c13-894e-82e5ac46837d" }));
     expect(columns).not.toHaveProperty("id");
@@ -61,9 +72,12 @@ describe("product save rules", () => {
     expect(columns).not.toHaveProperty("publish_at");
     expect(columns).not.toHaveProperty("size_chart");
     expect(columns).not.toHaveProperty("size_chart_image");
+    expect(columns).not.toHaveProperty("color_images");
     expect(productColumns(productSchema.parse({ ...base, size_chart_image: " asset:abc " }))).toMatchObject({ size_chart_image: "asset:abc" });
     expect(productColumns(productSchema.parse({ ...base, size_chart_image: "" }))).toMatchObject({ size_chart_image: null });
     expect(productSchema.safeParse({ ...base, size_chart_image: "x".repeat(501) }).success).toBe(false);
+    expect(productColumns(productSchema.parse({ ...base, color_images: { Black: "asset:black" } }))).toMatchObject({ color_images: { Black: "asset:black" } });
+    expect(productColumns(productSchema.parse({ ...base, color_images: {} }))).toMatchObject({ color_images: null });
     const sent = productColumns(productSchema.parse({ ...base, channel: "shop", publish_at: null, size_chart: null }));
     expect(sent).toMatchObject({ channel: "shop", publish_at: null, size_chart: null });
     const variant = productSchema.parse({ ...base, variants: [{ label: "2XL", price: 700, stock: 1 }] }).variants[0]!;

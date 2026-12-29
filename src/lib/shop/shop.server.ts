@@ -8,9 +8,11 @@ import { getOptionalUserId } from "@/lib/optional-auth.server";
 import { hasPolicies, parsePolicies } from "./shop-admin-rules";
 import {
   canSeeShop,
+  colorImageFor,
   colorsOf,
   freeDeliveryFrom,
   isProductLive,
+  parseColorImages,
   parseSizeChart,
   priceSummary,
   publishState,
@@ -49,6 +51,7 @@ type ProductRow = {
   description: string | null;
   care_instructions: string | null;
   images: string[] | null;
+  color_images: unknown;
   size_chart: unknown;
   size_chart_image: string | null;
   channel: string;
@@ -59,7 +62,7 @@ type ProductRow = {
 };
 
 const PRODUCT_COLUMNS =
-  "id, slug, name, description, care_instructions, images, size_chart, size_chart_image, channel, is_published, publish_at, " +
+  "id, slug, name, description, care_instructions, images, color_images, size_chart, size_chart_image, channel, is_published, publish_at, " +
   "categories:category_id(slug, name), product_variants(id, label, size, color, color_hex, price, stock, sort_order)";
 
 function fail(context: string, error: unknown): never {
@@ -187,6 +190,7 @@ export async function readShopProduct(slug: string): Promise<ShopProductResult> 
     description: p.description,
     careInstructions: p.care_instructions,
     images: p.images ?? [],
+    colorImages: parseColorImages(p.color_images, p.images ?? []),
     category: p.categories?.name ?? null,
     sizeChart: parseSizeChart(p.size_chart),
     sizeChartImage: p.size_chart_image?.trim() || null,
@@ -213,6 +217,7 @@ export async function readShopProductPreview(id: string): Promise<ShopProductPre
       description: p.description,
       careInstructions: p.care_instructions,
       images: p.images ?? [],
+      colorImages: parseColorImages(p.color_images, p.images ?? []),
       category: p.categories?.name ?? null,
       sizeChart: parseSizeChart(p.size_chart),
       sizeChartImage: p.size_chart_image?.trim() || null,
@@ -232,6 +237,7 @@ type CartVariantRow = VariantRow & {
     slug: string;
     name: string;
     images: string[] | null;
+    color_images: unknown;
     channel: string;
     is_published: boolean;
     publish_at: string | null;
@@ -246,7 +252,7 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
 
   const { data, error } = await db()
     .from("product_variants")
-    .select("id, label, size, color, color_hex, price, stock, sort_order, products!inner(id, slug, name, images, channel, is_published, publish_at)")
+    .select("id, label, size, color, color_hex, price, stock, sort_order, products!inner(id, slug, name, images, color_images, channel, is_published, publish_at)")
     .in("id", variantIds);
   if (error) fail("cart", error);
 
@@ -255,6 +261,8 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
   for (const v of (data ?? []) as CartVariantRow[]) {
     const p = v.products;
     if (!p || !isProductLive(p, now)) continue;
+    const images = p.images ?? [];
+    const colorImages = parseColorImages(p.color_images, images);
     lines.push({
       variantId: v.id,
       productId: p.id,
@@ -262,7 +270,7 @@ export async function readShopCartLines(variantIds: string[]): Promise<ShopCartR
       name: p.name,
       variantLabel: v.label,
       unitPrice: Number(v.price),
-      image: p.images?.[0] ?? null,
+      image: colorImageFor(colorImages, v.color ?? "") ?? images[0] ?? null,
       maxQty: variantMaxQty(v.stock),
     });
   }

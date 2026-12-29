@@ -13,7 +13,7 @@ import { Trash2, Plus, ArrowUp, ArrowDown, ImagePlus, ExternalLink } from "lucid
 import { toast } from "sonner";
 import { resolvePublicAssets } from "@/lib/storefront/assets.functions";
 import { isReservedProductSlug } from "@/lib/admin.schemas";
-import { isoToManilaInput, manilaInputToIso, parseSizeChart, type SizeChartRow } from "@/lib/shop/shop-rules";
+import { colorImageFor, isoToManilaInput, manilaInputToIso, parseColorImages, parseSizeChart, type SizeChartRow } from "@/lib/shop/shop-rules";
 import { ProductCostingPanel } from "@/components/admin/costing/ProductCostingPanel";
 
 type Variant = {
@@ -26,6 +26,7 @@ type Variant = {
   color?: string | null;
   color_hex?: string | null;
 };
+type VariantColor = { name: string; hex: string | null };
 type Channel = "shop" | "project";
 const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 type Initial = {
@@ -37,6 +38,7 @@ type Initial = {
   category_id?: string | null;
   base_price?: number;
   images?: string[];
+  color_images?: unknown;
   tags?: string[];
   is_featured?: boolean;
   is_published?: boolean;
@@ -89,6 +91,7 @@ export function ProductForm({
   const [sizeChart, setSizeChart] = useState<SizeChartRow[]>(() => parseSizeChart(initial?.size_chart) ?? []);
   const [sizeChartImage, setSizeChartImage] = useState<string | null>(initial?.size_chart_image || null);
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
+  const [colorImages, setColorImages] = useState<Record<string, string>>(() => parseColorImages(initial?.color_images, initial?.images ?? []));
   const [variants, setVariants] = useState<Variant[]>(
     initial?.product_variants?.length
       ? initial.product_variants
@@ -110,7 +113,7 @@ export function ProductForm({
   // Mark dirty on any state change after mount.
   useEffect(() => {
     setDirty(true);
-  }, [form, images, variants, sizeChart, sizeChartImage]);
+  }, [form, images, colorImages, variants, sizeChart, sizeChartImage]);
   // Reset dirty flag once on mount.
   useEffect(() => {
     setDirty(false);
@@ -181,6 +184,10 @@ export function ProductForm({
         ? [...cleanTags.filter((t) => t !== ARCHIVED_TAG), ARCHIVED_TAG]
         : cleanTags.filter((t) => t !== ARCHIVED_TAG);
       const finalPublished = isArchived ? false : form.is_published;
+      const colorNames = new Set(variantColors.map((color) => color.name.toLowerCase()));
+      const cleanColorImages = Object.fromEntries(
+        Object.entries(colorImages).filter(([name, image]) => colorNames.has(name.trim().toLowerCase()) && images.includes(image)),
+      );
 
       const result = await save({
         data: {
@@ -201,6 +208,7 @@ export function ProductForm({
             .map((r) => ({ size: r.size.trim(), chest: r.chest.trim(), length: r.length.trim() }))
             .filter((r) => r.size),
           size_chart_image: sizeChartImage,
+          ...(form.channel === "shop" ? { color_images: cleanColorImages } : {}),
           variants: variants.map((v, i) => ({
             ...v,
             price: Number(v.price),
@@ -240,6 +248,17 @@ export function ProductForm({
   const previewId = initial?.id && initial.channel === "shop" ? initial.id : null;
   const patchVariant = (idx: number, patch: Partial<Variant>) =>
     setVariants((prev) => prev.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
+
+  const variantColors = useMemo(() => {
+    const seen = new Map<string, VariantColor>();
+    for (const variant of variants) {
+      const name = variant.color?.trim() ?? "";
+      if (!name || seen.has(name.toLowerCase())) continue;
+      const hex = variant.color_hex?.trim() ?? "";
+      seen.set(name.toLowerCase(), { name, hex: HEX_PATTERN.test(hex) ? hex : null });
+    }
+    return [...seen.values()];
+  }, [variants]);
 
   return (
     <form onSubmit={(e) => submit(e, "close")} className="space-y-6">
@@ -472,9 +491,119 @@ export function ProductForm({
         </div>
       </div>
 
+      {form.channel === "shop" && (
+        <ColorImagesEditor colors={variantColors} images={images} value={colorImages} onChange={setColorImages} />
+      )}
+
       {/* Private costing: renders nothing for staff without costing access. */}
       <ProductCostingPanel productId={initial?.id} basePrice={Number(form.base_price) || 0} variants={variants} onUsePrice={(idx, price) => patchVariant(idx, { price })} />
     </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Colour photos (Craft Shop products): one gallery photo per colour.
+// ---------------------------------------------------------------------------
+
+function ColorImagesEditor({
+  colors,
+  images,
+  value,
+  onChange,
+}: {
+  colors: VariantColor[];
+  images: string[];
+  value: Record<string, string>;
+  onChange: (next: Record<string, string>) => void;
+}) {
+  const assetIds = useMemo(() => images.filter(isAssetRef).map(assetIdFromRef), [images]);
+  const resolveFn = useServerFn(resolvePublicAssets);
+  const { data: resolved } = useQuery({
+    queryKey: ["admin", "catalog", "product-images", assetIds],
+    queryFn: () => resolveFn({ data: { ids: assetIds } }),
+    enabled: assetIds.length > 0,
+    staleTime: 5 * 60_000,
+  });
+  const urlByAsset = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const asset of resolved?.assets ?? []) if (asset?.url) map.set(asset.id, asset.url);
+    return map;
+  }, [resolved]);
+
+  const setPhoto = (name: string, photo: string | null) => {
+    const next = Object.fromEntries(
+      Object.entries(value).filter(([key]) => key.trim().toLowerCase() !== name.trim().toLowerCase()),
+    );
+    if (photo) next[name] = photo;
+    onChange(next);
+  };
+
+  return (
+    <div className="rounded-lg border-2 border-ink bg-cream p-5">
+      <div className="text-sm font-bold uppercase tracking-widest">Photo for each colour</div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Pick the photo shoppers see when they choose this colour. Add the photos under Images first.
+      </p>
+      {colors.length === 0 && (
+        <p className="mt-4 rounded border-2 border-dashed border-ink/20 p-4 text-sm text-muted-foreground">
+          Add a colour name to your variants to match photos to colours.
+        </p>
+      )}
+      {images.length === 0 && (
+        <p className="mt-4 rounded border-2 border-dashed border-ink/20 p-4 text-sm text-muted-foreground">
+          Add photos under Images first.
+        </p>
+      )}
+      {colors.length > 0 && images.length > 0 && (
+        <div className="mt-4 space-y-3">
+          {colors.map((color) => {
+            const mapped = colorImageFor(value, color.name);
+            const selected = mapped && images.includes(mapped) ? mapped : null;
+            return (
+              <div key={color.name.toLowerCase()} className="rounded-md border-2 border-ink/10 bg-white p-3">
+                <div className="mb-3 flex items-center gap-2">
+                  <span
+                    className="size-5 rounded-full border border-ink/25 bg-white"
+                    style={color.hex ? { backgroundColor: color.hex } : undefined}
+                  />
+                  <span className="text-sm font-bold">{color.name}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {images.map((entry, idx) => {
+                    const url = isAssetRef(entry) ? urlByAsset.get(assetIdFromRef(entry)) ?? "" : entry;
+                    const active = selected === entry;
+                    return (
+                      <button
+                        key={`${entry}-${idx}`}
+                        type="button"
+                        aria-label={`${color.name}: photo ${idx + 1}`}
+                        aria-pressed={active}
+                        onClick={() => setPhoto(color.name, active ? null : entry)}
+                        className={`grid size-14 place-items-center overflow-hidden rounded border-2 bg-white text-xs text-muted-foreground ${
+                          active ? "border-ink" : "border-ink/15 hover:border-ink"
+                        }`}
+                      >
+                        {url ? <img src={url} alt="" className="h-full w-full object-cover" /> : "…"}
+                      </button>
+                    );
+                  })}
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={!selected}
+                    onClick={() => setPhoto(color.name, null)}
+                    className={`h-14 border-2 ${selected ? "border-ink/20" : "border-ink"}`}
+                  >
+                    None
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

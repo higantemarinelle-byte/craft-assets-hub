@@ -183,6 +183,26 @@ export type ShopProductSummary = {
 
 export type SizeChartRow = { size: string; chest: string; length: string };
 
+export function parseColorImages(raw: unknown, images: string[]): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const available = new Set(images);
+  const parsed: Record<string, string> = {};
+  for (const [name, image] of Object.entries(raw)) {
+    if (!name.trim() || typeof image !== "string" || !available.has(image)) continue;
+    parsed[name] = image;
+  }
+  return parsed;
+}
+
+export function colorImageFor(colorImages: Record<string, string>, colorName: string): string | null {
+  const wanted = colorName.trim().toLowerCase();
+  if (!wanted) return null;
+  for (const [name, image] of Object.entries(colorImages)) {
+    if (name.trim().toLowerCase() === wanted) return image;
+  }
+  return null;
+}
+
 export type ShopProductDetail = {
   id: string;
   slug: string;
@@ -190,6 +210,7 @@ export type ShopProductDetail = {
   description: string | null;
   careInstructions: string | null;
   images: string[];
+  colorImages: Record<string, string>;
   category: string | null;
   sizeChart: SizeChartRow[] | null;
   /** A picture of the size chart: a Media Library ID ("asset:<id>") or a plain address. */

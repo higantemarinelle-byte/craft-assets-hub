@@ -14,6 +14,7 @@ import { shopProductQuery, useShopViewer } from "@/lib/shop/shop.queries";
 import {
   buyableVariants,
   clampQty,
+  colorImageFor,
   colorsOf,
   peso,
   priceSummary,
@@ -30,9 +31,9 @@ const option = (on: boolean) =>
   }`;
 const labelClass = "mb-2 text-sm font-black tracking-wide text-ink/70 uppercase";
 
-function Gallery({ images, name }: { images: string[]; name: string }) {
-  const [index, setIndex] = useState(0);
-  const current = images[index] ?? images[0] ?? null;
+function Gallery({ images, name, index, onIndexChange }: { images: string[]; name: string; index: number; onIndexChange: (index: number) => void }) {
+  const currentIndex = index >= 0 && index < images.length ? index : 0;
+  const current = images[currentIndex] ?? null;
   return (
     <div>
       <div className={stageClass}>
@@ -45,10 +46,10 @@ function Gallery({ images, name }: { images: string[]; name: string }) {
               <button
                 type="button"
                 aria-label={`Photo ${i + 1} of ${images.length}`}
-                aria-pressed={i === index}
-                onClick={() => setIndex(i)}
+                aria-pressed={i === currentIndex}
+                onClick={() => onIndexChange(i)}
                 className={`block size-[68px] overflow-hidden rounded-xl border-2 bg-ink/[0.06] ${focus} ${
-                  i === index ? "border-ink" : "border-transparent hover:border-ink/30"
+                  i === currentIndex ? "border-ink" : "border-transparent hover:border-ink/30"
                 }`}
               >
                 <ShopImage src={src} alt="" />
@@ -119,6 +120,11 @@ export function ShopProductView({
   const buyable = useMemo(() => buyableVariants(product.variants), [product.variants]);
   const colors = useMemo(() => colorsOf(buyable), [buyable]);
   const [color, setColor] = useState<string | null>(colors[0]?.name ?? null);
+  const [imageIndex, setImageIndex] = useState(() => {
+    const photo = colorImageFor(product.colorImages, colors[0]?.name ?? "");
+    const index = photo ? product.images.indexOf(photo) : -1;
+    return index >= 0 ? index : 0;
+  });
   const choices = colors.length ? buyable.filter((v) => v.color === color) : buyable;
   const [variantId, setVariantId] = useState<string | null>(choices.length === 1 ? (choices[0]?.id ?? null) : null);
   const selected = choices.find((v) => v.id === variantId) ?? (choices.length === 1 ? choices[0] : undefined);
@@ -131,6 +137,9 @@ export function ShopProductView({
 
   const pickColor = (name: string) => {
     setColor(name);
+    const photo = colorImageFor(product.colorImages, name);
+    const photoIndex = photo ? product.images.indexOf(photo) : -1;
+    if (photoIndex >= 0) setImageIndex(photoIndex);
     const next = buyable.filter((v) => v.color === name);
     // Keep the same size when the new colour has it.
     const same = selected ? next.find((v) => variantChoiceLabel(v) === variantChoiceLabel(selected)) : undefined;
@@ -147,7 +156,7 @@ export function ShopProductView({
       name: product.name,
       variantLabel: [selected.color, selected.size].filter(Boolean).join(" / ") || selected.label,
       unitPrice: selected.price,
-      image: product.images[0] ?? null,
+      image: colorImageFor(product.colorImages, selected.color ?? "") ?? product.images[0] ?? null,
       quantity,
     });
     setAdded(true);
@@ -165,7 +174,7 @@ export function ShopProductView({
         </nav>
 
         <div className="grid gap-[clamp(24px,4vw,56px)] md:grid-cols-2">
-          <Gallery images={product.images} name={product.name} />
+          <Gallery images={product.images} name={product.name} index={imageIndex} onIndexChange={setImageIndex} />
 
           <div className="min-w-0">
             {product.category && <p className="text-sm font-black tracking-wide text-magenta uppercase">{product.category}</p>}
