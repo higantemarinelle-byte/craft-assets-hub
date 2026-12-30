@@ -429,7 +429,7 @@ export function ProductForm({
         <div className="space-y-2">
           {variants.map((v, idx) => (
             <div key={v.id ?? `new-${idx}`} className="rounded-md border-2 border-ink/10 bg-white p-2">
-              <div className="grid grid-cols-[64px_minmax(0,1fr)_110px_90px_40px] items-end gap-2">
+              <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[64px_minmax(0,1fr)_110px_90px_40px]">
               <div className="flex gap-1">
                 <Button type="button" size="icon" variant="ghost" onClick={() => moveVariant(idx, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></Button>
                 <Button type="button" size="icon" variant="ghost" onClick={() => moveVariant(idx, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></Button>
@@ -651,7 +651,7 @@ function SizeChartEditor({ rows, onChange }: { rows: SizeChartRow[]; onChange: (
       ) : (
         <div className="space-y-2">
           {rows.map((r, idx) => (
-            <div key={idx} className="grid grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_40px] items-center gap-2">
+            <div key={idx} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_40px]">
               <div className="flex gap-1">
                 <Button type="button" size="icon" variant="ghost" onClick={() => move(idx, -1)} aria-label="Move size up"><ArrowUp className="h-4 w-4" /></Button>
                 <Button type="button" size="icon" variant="ghost" onClick={() => move(idx, 1)} aria-label="Move size down"><ArrowDown className="h-4 w-4" /></Button>

@@ -13,6 +13,7 @@ import { publishBadgeLabel, publishState } from "@/lib/shop/shop-rules";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { ShopImage } from "@/components/shop/ShopParts";
 import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Star, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
@@ -33,6 +34,17 @@ function PublishBadge({ product }: { product: { is_published: boolean; publish_a
     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE_TONE[publishState(product)]}`}>
       {publishBadgeLabel(product)}
     </span>
+  );
+}
+
+function ProductThumbnail({ product }: { product: { image?: string | null } }) {
+  if (!product.image) {
+    return <div className="h-10 w-10 shrink-0 rounded border bg-gradient-to-br from-cyan via-magenta to-yellow" />;
+  }
+  return (
+    <div className="h-10 w-10 shrink-0 overflow-hidden rounded border">
+      <ShopImage src={product.image} alt="" className="h-full w-full object-cover" />
+    </div>
   );
 }
 
@@ -118,12 +130,12 @@ function ProductsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name…"
-          className="max-w-xs"
+          className="w-full sm:w-auto sm:max-w-xs"
         />
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="rounded-md border bg-white px-3 py-2 text-sm"
+          className="max-w-full rounded-md border bg-white px-3 py-2 text-sm"
         >
           <option value="">All categories</option>
           {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -132,7 +144,7 @@ function ProductsPage() {
           value={channelFilter}
           onChange={(e) => setChannelFilter(e.target.value as "" | "shop" | "project")}
           aria-label="Filter by where it is sold"
-          className="rounded-md border bg-white px-3 py-2 text-sm"
+          className="max-w-full rounded-md border bg-white px-3 py-2 text-sm"
         >
           <option value="">Shop and project</option>
           <option value="shop">Craft Shop</option>
@@ -141,7 +153,7 @@ function ProductsPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as any)}
-          className="rounded-md border bg-white px-3 py-2 text-sm"
+          className="max-w-full rounded-md border bg-white px-3 py-2 text-sm"
         >
           <option value="all">All statuses</option>
           <option value="published">Live</option>
@@ -154,7 +166,78 @@ function ProductsPage() {
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-lg border bg-white">
+      <div className="mt-4 space-y-3 md:hidden">
+        {filtered.map((p: any, i: number) => (
+          <div key={p.id} className="rounded-lg border bg-white p-4">
+            <div className="flex items-start gap-3">
+              <ProductThumbnail product={p} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold">{p.name}</span>
+                  <PublishBadge product={p} />
+                </div>
+                <div className="mt-1 break-words text-xs text-slate-500">
+                  {p.channel === "shop" ? "Craft Shop" : "Project catalogue"} · /{p.slug}
+                </div>
+                <div className="mt-1 text-xs text-slate-500">{p.category ?? "—"}</div>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-center justify-between gap-3 text-sm">
+              <span className="font-semibold">{money(p.base_price)}</span>
+              <span className="text-slate-500">Stock: {p.total_stock}</span>
+            </div>
+
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <label htmlFor={`live-${p.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm font-medium">
+                Live
+                <Switch
+                  id={`live-${p.id}`}
+                  checked={p.is_published}
+                  onCheckedChange={(v) => onToggle(p.id, "is_published", v)}
+                  aria-label={`Live: ${p.name}`}
+                />
+              </label>
+              <label htmlFor={`popular-${p.id}`} className="flex min-h-11 items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm font-medium">
+                Popular
+                <Switch
+                  id={`popular-${p.id}`}
+                  checked={p.is_featured}
+                  onCheckedChange={(v) => onToggle(p.id, "is_featured", v)}
+                  aria-label={`Popular: ${p.name}`}
+                />
+              </label>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
+              {p.channel === "shop" && (
+                <Link to="/portal-admin/products/$id/preview" params={{ id: p.id }}>
+                  <Button variant="outline" className="h-11 px-3"><Eye className="mr-1 h-4 w-4" />Preview</Button>
+                </Link>
+              )}
+              <Link to="/portal-admin/products/$id" params={{ id: p.id }}>
+                <Button variant="outline" className="h-11 px-3"><Pencil className="mr-1 h-4 w-4" />Edit</Button>
+              </Link>
+              <Button variant="outline" className="h-11 px-3" onClick={() => onDelete(p.id)}>
+                <Trash2 className="mr-1 h-4 w-4" />Delete
+              </Button>
+              <div className="ml-auto flex gap-1">
+                <Button size="icon" variant="ghost" className="h-11 w-11" onClick={() => move(i, -1)} aria-label="Move up">
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
+                <Button size="icon" variant="ghost" className="h-11 w-11" onClick={() => move(i, 1)} aria-label="Move down">
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div className="rounded-lg border bg-white p-10 text-center text-slate-500">No products match your filters.</div>
+        )}
+      </div>
+
+      <div className="mt-4 hidden overflow-hidden rounded-lg border bg-white md:block">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-slate-700">
             <tr>
@@ -183,11 +266,7 @@ function ProductsPage() {
                 </td>
                 <td className="p-3">
                   <div className="flex items-center gap-3">
-                    {p.image ? (
-                      <img src={p.image} alt="" className="h-10 w-10 shrink-0 rounded border object-cover" />
-                    ) : (
-                      <div className="h-10 w-10 shrink-0 rounded border bg-gradient-to-br from-cyan via-magenta to-yellow" />
-                    )}
+                    <ProductThumbnail product={p} />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{p.name}</span>
